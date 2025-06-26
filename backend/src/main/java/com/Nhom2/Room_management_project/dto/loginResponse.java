@@ -2,9 +2,11 @@ package com.Nhom2.Room_management_project.dto;
 
 public class LoginResponse {
 
-    public LoginResponse(String token1) {
-    }
     private String token;
+
+    public LoginResponse(String token) {
+        this.token = token;
+    }
 
     public String getToken() {
         return token;
@@ -13,7 +15,4 @@ public class LoginResponse {
     public void setToken(String token) {
         this.token = token;
     }
-
-
-
 }
