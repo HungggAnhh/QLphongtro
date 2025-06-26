@@ -1,6 +1,9 @@
 package com.Nhom2.Room_management_project.dto;
 
-public class loginResponse {
+public class LoginResponse {
+
+    public LoginResponse(String token1) {
+    }
     private String token;
 
     public String getToken() {
