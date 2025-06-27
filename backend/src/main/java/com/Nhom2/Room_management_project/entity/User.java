@@ -21,6 +21,14 @@ public class User {
     @Column(name = "MatKhau", nullable = false)
     private String matKhau;
 
+    
+
+    public User(Integer id, String tenDangNhap, String matKhau) {
+        this.id = id;
+        this.tenDangNhap = tenDangNhap;
+        this.matKhau = matKhau;
+    }
+
     public Integer getId() {
         return id;
     }
