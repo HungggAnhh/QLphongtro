@@ -5,6 +5,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.JwtException;
@@ -16,8 +17,8 @@ import io.jsonwebtoken.security.Keys;
 // Class nay dùng để tạo, xác thực và giải mã JWT (JSON Web Token)
 @Component
 public class JwtUtil {
-
-    private final String SECRET_KEY = "SECRET_KEY_PHONG_TRO_SECRET_KEY_PHONG_TRO"; // nên >=256 bit
+    @Value("${jwt.secret}")
+    private String SECRET_KEY; // nên >=256 bit
     private final long EXPIRATION_TIME = 86400000; // 1 ngày
 
     private SecretKey getSigningKey() {
