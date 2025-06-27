@@ -20,8 +20,9 @@ const DangNhap = () => {
 
       localStorage.setItem("token", token);
       alert("Đăng nhập thành công!");
-      navigator("/"); 
+      navigator("/");
     } catch (error) {
+      console.error("Lỗi chi tiết:", error);
       if (error.response && error.response.status === 401) {
         alert("Tên đăng nhập hoặc mật khẩu không đúng.");
       } else {
