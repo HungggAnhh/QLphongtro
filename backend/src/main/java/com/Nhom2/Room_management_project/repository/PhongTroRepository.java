@@ -24,11 +24,12 @@ public interface PhongTroRepository extends JpaRepository<PhongTro, String> {
     List<PhongTro> findByKhu_MaKhu(String maKhu); //tim theo khu
     
     // Optional<PhongTro> findByMaPT(String maPT);
-    List<PhongTro> findByTrangThaiThue(boolean trangThaiThue);
+    List<PhongTro> findByTrangThaiThue(boolean trangThaiThue);  
     
     List<PhongTro> findBySlToiDaGreaterThanEqual(int slToiDa);
     
-    @Query("SELECT pt FROM PhongTro pt WHERE pt.TrangThaiThue = true AND pt.khu.MaKhu = ?1")
+    @Query("SELECT pt FROM PhongTro pt WHERE pt.trangThaiThue = true AND pt.khu.maKhu = ?1")
     List<PhongTro> findActiveRoomsByKhuMaKhu(String maKhu);
+
 
 }

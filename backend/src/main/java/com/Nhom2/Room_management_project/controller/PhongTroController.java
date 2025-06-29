@@ -28,41 +28,39 @@ import com.Nhom2.Room_management_project.service.PhongTroService;
  * @author ASUS
  */
 @RestController
-@RequestMapping("/api/phongtro")
+@RequestMapping("/api/phong")
 public class PhongTroController {
 
-    @Autowired
-    private PhongTroService service;
+    private final PhongTroService phongTroService;
 
-    @GetMapping
-    public ResponseEntity<List<PhongTroDTO>> getAll() {
-        List<PhongTroDTO> dtos = service.getAll();
-        return new ResponseEntity<>(dtos, HttpStatus.OK);
+    @Autowired
+    public PhongTroController(PhongTroService phongTroService) {
+        this.phongTroService = phongTroService;
     }
 
-    @GetMapping("/{maPT}")
-    public ResponseEntity<PhongTroDTO> getById(@PathVariable String maPT) {
-        PhongTroDTO dto = service.getById(maPT);
-        return new ResponseEntity<>(dto, HttpStatus.OK);
+    @GetMapping
+    public List<PhongTroDTO> getAll() {
+        return phongTroService.getAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PhongTroDTO> getById(@PathVariable String id) {
+        return ResponseEntity.ok(phongTroService.getById(id));
     }
 
     @PostMapping
-    public ResponseEntity<PhongTroDTO> create(@Validated @RequestBody PhongTroDTO dto) {
-        PhongTroDTO createdDto = service.create(dto);
-        return new ResponseEntity<>(createdDto, HttpStatus.CREATED);
+    public ResponseEntity<PhongTroDTO> create(@RequestBody PhongTroDTO dto) {
+        return new ResponseEntity<>(phongTroService.create(dto), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{maPT}")
-    public ResponseEntity<PhongTroDTO> update(@PathVariable String maPT, @Validated @RequestBody PhongTroDTO dto) {
-        PhongTroDTO updatedDto = service.update(maPT, dto);
-        return new ResponseEntity<>(updatedDto, HttpStatus.OK);
+    @PutMapping("/{id}")
+    public ResponseEntity<PhongTroDTO> update(@PathVariable String id, @RequestBody PhongTroDTO dto) {
+        return ResponseEntity.ok(phongTroService.update(id, dto));
     }
 
-    @DeleteMapping("/{maPT}")
-    public ResponseEntity<Void> delete(@PathVariable String maPT) {
-        service.delete(maPT);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        phongTroService.delete(id);
+        return ResponseEntity.noContent().build();
     }
-
-
 }

@@ -5,19 +5,21 @@
 
 package com.Nhom2.Room_management_project.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.Nhom2.Room_management_project.dto.PhongTroDTO;
-import com.Nhom2.Room_management_project.entity.Khu;
+
 import com.Nhom2.Room_management_project.entity.PhongTro;
-import com.Nhom2.Room_management_project.mapper.PhongTroMapper;
+
 import com.Nhom2.Room_management_project.repository.KhuRepository;
 import com.Nhom2.Room_management_project.repository.PhongTroRepository;
 
-import org.springframework.transaction.annotation.Transactional;
+
 
 /**
  *
@@ -34,67 +36,80 @@ public class PhongTroServiceImpl implements PhongTroService {
     // }
 
     // Other methods would follow the same pattern
+   private final PhongTroRepository phongTroRepository;
+    private final KhuRepository khuRepository;
+
     @Autowired
-    private PhongTroRepository repo;
-    @Autowired
-    private KhuRepository khuRepo;
+    public PhongTroServiceImpl(PhongTroRepository phongTroRepository, KhuRepository khuRepository) {
+        this.phongTroRepository = phongTroRepository;
+        this.khuRepository = khuRepository;
+    }
 
     @Override
-    @Transactional(readOnly = true)
     public List<PhongTroDTO> getAll() {
-        return repo.findAll().stream()
-                .map(PhongTroMapper::toDTO)
-                .toList();
+        List<PhongTro> list = phongTroRepository.findAll();
+        List<PhongTroDTO> result = new ArrayList<>();
+        for (PhongTro pt : list) {
+            result.add(toDTO(pt));
+        }
+        return result;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public PhongTroDTO getById(String maPT) {
-        PhongTro entity = repo.findById(maPT)
-                .orElseThrow(() -> new RuntimeException("Phòng trọ với mã " + maPT + " không tồn tại"));
-        return PhongTroMapper.toDTO(entity);
+        Optional<PhongTro> phong = phongTroRepository.findById(maPT);
+        if (phong.isPresent()) {
+            return toDTO(phong.get());
+        }
+        throw new RuntimeException("Không tìm thấy phòng có mã: " + maPT);
     }
 
     @Override
-    @Transactional
     public PhongTroDTO create(PhongTroDTO dto) {
-        if (dto == null || dto.getMaKhu() == null || dto.getMaKhu().isEmpty()) {
-            throw new IllegalArgumentException("Dữ liệu không hợp lệ: maKhu không được rỗng");
-        }
-        Khu khu = khuRepo.findById(dto.getMaKhu())
-                .orElseThrow(() -> new RuntimeException("Khu với mã " + dto.getMaKhu() + " không tồn tại"));
-        PhongTro entity = PhongTroMapper.toEntity(dto, khu);
-        return PhongTroMapper.toDTO(repo.save(entity));
+        PhongTro entity = toEntity(dto);
+        phongTroRepository.save(entity);
+        return toDTO(entity);
     }
 
     @Override
-    @Transactional
     public PhongTroDTO update(String maPT, PhongTroDTO dto) {
-        if (dto == null || maPT == null || maPT.isEmpty()) {
-            throw new IllegalArgumentException("Dữ liệu không hợp lệ: maPT hoặc dto không được rỗng");
-        }
-        PhongTro existingEntity = repo.findById(maPT)
-                .orElseThrow(() -> new RuntimeException("Phòng trọ với mã " + maPT + " không tồn tại"));
-        if (!existingEntity.getMaPT().equals(maPT)) {
-            throw new IllegalArgumentException("Mã phòng trọ không khớp");
-        }
-        Khu khu = khuRepo.findById(dto.getMaKhu())
-                .orElseThrow(() -> new RuntimeException("Khu với mã " + dto.getMaKhu() + " không tồn tại"));
-        PhongTro updatedEntity = PhongTroMapper.toEntity(dto, khu);
-        updatedEntity.setMaPT(maPT); // Giữ nguyên mã phòng trọ
-        return PhongTroMapper.toDTO(repo.save(updatedEntity));
+        PhongTro entity = phongTroRepository.findById(maPT).orElseThrow(
+                () -> new RuntimeException("Không tìm thấy phòng để cập nhật"));
+        entity.setTenPhong(dto.getTenPhong());
+        entity.setSlToiDa(dto.getSlToiDa());
+
+        entity.setTrangThaiThue(dto.isTrangThaiThue());
+        phongTroRepository.save(entity);
+        return toDTO(entity);
     }
 
     @Override
-    @Transactional
     public void delete(String maPT) {
-        if (maPT == null || maPT.isEmpty()) {
-            throw new IllegalArgumentException("Mã phòng trọ không được rỗng");
-        }
-        PhongTro entity = repo.findById(maPT)
-                .orElseThrow(() -> new RuntimeException("Phòng trọ với mã " + maPT + " không tồn tại"));
-        repo.delete(entity);
+        phongTroRepository.deleteById(maPT);
     }
-    
 
+    private PhongTroDTO toDTO(PhongTro pt) {
+        return new PhongTroDTO(
+                pt.getMaPT(),
+                pt.getKhu().getMaKhu(),
+                pt.getTenPhong(),
+                pt.getSlToiDa(),
+                pt.isTrangThai(),
+                pt.isTrangThaiThue(),
+                pt.getSoLuongHienTai()
+        );
+    }
+
+    private PhongTro toEntity(PhongTroDTO dto) {
+        PhongTro pt = new PhongTro();
+        pt.setMaPT(dto.getMaPT());
+        pt.setKhu(khuRepository.findById(dto.getMaKhu()).orElseThrow(() ->
+                new RuntimeException("Không tìm thấy khu")));
+        pt.setTenPhong(dto.getTenPhong());
+        pt.setSlToiDa(dto.getSLToiDa());
+        pt.setTrangThai(dto.isTrangThaiThue());
+        pt.setTrangThaiThue(dto.isTrangThaiThue());
+        pt.setSoLuongHienTai(dto.getSoLuongHienTai());
+        return pt;
+    }
 }

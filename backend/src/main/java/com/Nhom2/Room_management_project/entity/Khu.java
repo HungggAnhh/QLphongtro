@@ -18,40 +18,38 @@ import jakarta.persistence.Table;
 public class Khu {
 
     @Id
-    private String MaKhu;
-    private String TenKhu;
-    private Integer GiaTien;
+    private String maKhu;
 
-    public Khu(Integer GiaTien, String MaKhu, String TenKhu) {
-        this.GiaTien = GiaTien;
-        this.MaKhu = MaKhu;
-        this.TenKhu = TenKhu;
+    private String tenKhu;
+    private Integer giaTien;
+
+    public Khu(Integer giaTien, String maKhu, String tenKhu) {
+        this.giaTien = giaTien;
+        this.maKhu = maKhu;
+        this.tenKhu = tenKhu;
     }
 
     public String getMaKhu() {
-        return MaKhu;
+        return maKhu;
     }
 
-    public void setMaKhu(String MaKhu) {
-        this.MaKhu = MaKhu;
+    public void setMaKhu(String maKhu) {
+        this.maKhu = maKhu;
     }
 
     public String getTenKhu() {
-        return TenKhu;
+        return tenKhu;
     }
 
-    public void setTenKhu(String TenKhu) {
-        this.TenKhu = TenKhu;
+    public void setTenKhu(String tenKhu) {
+        this.tenKhu = tenKhu;
     }
 
     public Integer getGiaTien() {
-        return GiaTien;
+        return giaTien;
     }
 
-    public void setGiaTien(Integer GiaTien) {
-        this.GiaTien = GiaTien;
+    public void setGiaTien(Integer giaTien) {
+        this.giaTien = giaTien;
     }
-
-
-
 }
