@@ -1,36 +1,24 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 
 package com.Nhom2.Room_management_project.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import com.Nhom2.Room_management_project.dto.PhongTroDTO;
 
-import com.Nhom2.Room_management_project.entity.PhongTro;
-import com.Nhom2.Room_management_project.repository.PhongTroRepository;
+/**
+ *
+ * @author ASUS
+ */
+public interface PhongTroService {
+    List<PhongTroDTO> getAll();
+    PhongTroDTO getById(String maPT);
+    PhongTroDTO create(PhongTroDTO dto);
+    PhongTroDTO update(String maPT, PhongTroDTO dto);
+    void delete(String maPT);
 
-
-@Service
-public class PhongTroService {
-
-    @Autowired
-    private PhongTroRepository phongTroRepo;
-
-    public List<PhongTro> getAll() {
-        return phongTroRepo.findAll();
-    }
-
-    public PhongTro getById(String maPT) {
-        return phongTroRepo.findById(maPT).orElse(null);
-    }
-
-    public PhongTro save(PhongTro phongTro) {
-        return phongTroRepo.save(phongTro);
-    }
-
-    public void delete(String maPT) {
-        phongTroRepo.deleteById(maPT);
-    }
-
-
-}
+    
+} 
