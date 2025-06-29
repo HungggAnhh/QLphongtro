@@ -28,81 +28,86 @@ const PhongTro = () => {
   };
 
   return (
-    <section className="fade-in px-4 py-6 max-w-6xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Quản lý phòng trọ</h2>
+    <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
+      <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
+        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-6">
+          Quản lý Phòng trọ
+        </h2>
 
-      {/* Form thêm phòng */}
-      <div className="mb-6 bg-white dark:bg-gray-800 p-4 rounded-lg shadow flex flex-col sm:flex-row gap-4">
-        <input
-          type="text"
-          placeholder="Mã phòng"
-          value={newPhong.maPhong}
-          onChange={(e) => setNewPhong({ ...newPhong, maPhong: e.target.value })}
-          className="rounded-md border border-gray-300 dark:border-gray-600 p-2 w-full sm:w-1/5 dark:bg-gray-700 text-gray-900 dark:text-white"
-        />
-        <input
-          type="text"
-          placeholder="Tên khu"
-          value={newPhong.tenKhu}
-          onChange={(e) => setNewPhong({ ...newPhong, tenKhu: e.target.value })}
-          className="rounded-md border border-gray-300 dark:border-gray-600 p-2 w-full sm:w-1/3 dark:bg-gray-700 text-gray-900 dark:text-white"
-        />
-        <input
-          type="number"
-          min={1}
-          value={newPhong.sucChua}
-          onChange={(e) => setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })}
-          className="rounded-md border border-gray-300 dark:border-gray-600 p-2 w-full sm:w-1/6 dark:bg-gray-700 text-gray-900 dark:text-white"
-        />
-        <button
-          onClick={handleAddPhong}
-          className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700"
-        >
-          Thêm phòng
-        </button>
-      </div>
+        {/* Form thêm phòng */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Mã phòng"
+            value={newPhong.maPhong}
+            onChange={(e) => setNewPhong({ ...newPhong, maPhong: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <input
+            type="text"
+            placeholder="Tên khu"
+            value={newPhong.tenKhu}
+            onChange={(e) => setNewPhong({ ...newPhong, tenKhu: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <input
+            type="number"
+            min={1}
+            placeholder="Sức chứa"
+            value={newPhong.sucChua}
+            onChange={(e) => setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <button
+            onClick={handleAddPhong}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-md"
+          >
+            Thêm phòng
+          </button>
+        </div>
 
-      {/* Bảng danh sách phòng */}
-      <div className="overflow-x-auto bg-white dark:bg-gray-800 rounded-lg shadow">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead className="bg-gray-50 dark:bg-gray-700">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Mã phòng</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Tên khu</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Sức chứa</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Số người</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Trạng thái</th>
-              <th className="px-6 py-3"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-            {phongTro.length === 0 ? (
+        {/* Bảng danh sách phòng */}
+        <div className="overflow-x-auto bg-white dark:bg-gray-800 rounded-lg shadow">
+          <table className="min-w-full text-base">
+            <thead className="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
               <tr>
-                <td colSpan="6" className="text-center py-4 text-gray-500 dark:text-gray-400">
-                  Chưa có phòng nào.
-                </td>
+                <th className="py-2 px-4 text-left">Mã phòng</th>
+                <th className="py-2 px-4 text-left">Tên khu</th>
+                <th className="py-2 px-4 text-left">Sức chứa</th>
+                <th className="py-2 px-4 text-left">Số người</th>
+                <th className="py-2 px-4 text-left">Trạng thái</th>
+                <th className="py-2 px-4 text-right">Thao tác</th>
               </tr>
-            ) : (
-              phongTro.map((phong) => (
-                <tr key={phong.maPhong}>
-                  <td className="px-6 py-4 text-sm text-gray-900 dark:text-white">{phong.maPhong}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{phong.tenKhu}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{phong.sucChua}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{phong.soNguoi}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{phong.trangThai}</td>
-                  <td className="px-6 py-4 text-right">
-                    <button
-                      onClick={() => deletePhong(phong.maPhong)}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <i className="fas fa-trash-alt"></i>
-                    </button>
+            </thead>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              {phongTro.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="text-center py-4 text-gray-500 dark:text-gray-400">
+                    Chưa có phòng nào.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                phongTro.map((phong) => (
+                  <tr key={phong.maPhong}>
+                    <td className="px-4 py-2">{phong.maPhong}</td>
+                    <td className="px-4 py-2">{phong.tenKhu}</td>
+                    <td className="px-4 py-2">{phong.sucChua}</td>
+                    <td className="px-4 py-2">{phong.soNguoi}</td>
+                    <td className="px-4 py-2">{phong.trangThai}</td>
+                    <td className="px-4 py-2 text-right">
+                      <button
+                        onClick={() => deletePhong(phong.maPhong)}
+                        className="text-red-600 hover:underline"
+                      >
+                        <i className="fas fa-trash-alt"></i> Xoá
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

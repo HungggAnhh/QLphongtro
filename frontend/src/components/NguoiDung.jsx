@@ -14,82 +14,105 @@ const NguoiDung = () => {
       alert('Vui lòng nhập đầy đủ thông tin.');
       return;
     }
+
     setNguoiDungs([...nguoiDungs, newUser]);
     setNewUser({ maNguoiDung: '', tenDangNhap: '', matKhau: '', vaiTro: 'Quản trị' });
   };
 
   const handleDelete = (maNguoiDung) => {
-    setNguoiDungs(nguoiDungs.filter(u => u.maNguoiDung !== maNguoiDung));
+    if (confirm(`Xoá người dùng ${maNguoiDung}?`)) {
+      setNguoiDungs(nguoiDungs.filter(u => u.maNguoiDung !== maNguoiDung));
+    }
   };
 
   return (
-    <section className="p-4 max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Quản lý tài khoản</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-4">
-        <input
-          type="text"
-          placeholder="Mã người dùng"
-          value={newUser.maNguoiDung}
-          onChange={(e) => setNewUser({ ...newUser, maNguoiDung: e.target.value })}
-          className="input"
-        />
-        <input
-          type="text"
-          placeholder="Tên đăng nhập"
-          value={newUser.tenDangNhap}
-          onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })}
-          className="input"
-        />
-        <input
-          type="password"
-          placeholder="Mật khẩu"
-          value={newUser.matKhau}
-          onChange={(e) => setNewUser({ ...newUser, matKhau: e.target.value })}
-          className="input"
-        />
-        <select
-          value={newUser.vaiTro}
-          onChange={(e) => setNewUser({ ...newUser, vaiTro: e.target.value })}
-          className="input"
-        >
-          <option value="Quản trị">Quản trị</option>
-          <option value="Nhân viên">Nhân viên</option>
-        </select>
-      </div>
-      <button
-        onClick={handleAdd}
-        className="px-4 py-2 mb-4 bg-primary-600 text-white rounded hover:bg-primary-700"
-      >
-        Thêm tài khoản
-      </button>
+    <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
+      <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
+        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-6">
+          Quản lý tài khoản người dùng
+        </h2>
 
-      <table className="w-full text-sm text-left">
-        <thead className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-          <tr>
-            <th className="px-4 py-2">Mã</th>
-            <th>Tên đăng nhập</th>
-            <th>Vai trò</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {nguoiDungs.map((user, idx) => (
-            <tr key={idx} className="border-t dark:border-gray-700">
-              <td className="px-4 py-2">{user.maNguoiDung}</td>
-              <td>{user.tenDangNhap}</td>
-              <td>{user.vaiTro}</td>
-              <td>
-                <button
-                  onClick={() => handleDelete(user.maNguoiDung)}
-                  className="text-red-500 hover:text-red-700"
-                >
-                  Xoá
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        {/* Form thêm tài khoản */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Mã người dùng"
+            value={newUser.maNguoiDung}
+            onChange={(e) => setNewUser({ ...newUser, maNguoiDung: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <input
+            type="text"
+            placeholder="Tên đăng nhập"
+            value={newUser.tenDangNhap}
+            onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <input
+            type="password"
+            placeholder="Mật khẩu"
+            value={newUser.matKhau}
+            onChange={(e) => setNewUser({ ...newUser, matKhau: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+          <select
+            value={newUser.vaiTro}
+            onChange={(e) => setNewUser({ ...newUser, vaiTro: e.target.value })}
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          >
+            <option value="Quản trị">Quản trị</option>
+            <option value="Nhân viên">Nhân viên</option>
+          </select>
+        </div>
+
+        <div className="text-right mb-6">
+          <button
+            onClick={handleAdd}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-md"
+          >
+            Thêm tài khoản
+          </button>
+        </div>
+
+        {/* Bảng tài khoản */}
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-base">
+            <thead className="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+              <tr>
+                <th className="px-4 py-2 text-left">Mã</th>
+                <th className="px-4 py-2 text-left">Tên đăng nhập</th>
+                <th className="px-4 py-2 text-left">Vai trò</th>
+                <th className="px-4 py-2 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              {nguoiDungs.length === 0 ? (
+                <tr>
+                  <td colSpan="4" className="text-center py-4 text-gray-500 dark:text-gray-400">
+                    Chưa có tài khoản nào.
+                  </td>
+                </tr>
+              ) : (
+                nguoiDungs.map((user) => (
+                  <tr key={user.maNguoiDung}>
+                    <td className="px-4 py-2">{user.maNguoiDung}</td>
+                    <td className="px-4 py-2">{user.tenDangNhap}</td>
+                    <td className="px-4 py-2">{user.vaiTro}</td>
+                    <td className="px-4 py-2 text-right">
+                      <button
+                        onClick={() => handleDelete(user.maNguoiDung)}
+                        className="text-red-600 hover:underline"
+                      >
+                        Xoá
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   );
 };

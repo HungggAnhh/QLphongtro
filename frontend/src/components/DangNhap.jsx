@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 const DangNhap = () => {
   const [isQuenMatKhau, setIsQuenMatKhau] = useState(false);
+  const [mode, setMode] = useState("login");
   const [loginForm, setLoginForm] = useState({ tenDangNhap: "", matKhau: "" });
   const [resetForm, setResetForm] = useState({ tenDangNhap: "", email: "" });
 
@@ -32,21 +33,33 @@ const DangNhap = () => {
     }
   };
 
-  const handleReset = (e) => {
+  // Xử lý quên mật khẩu
+  const handleForgot = (e) => {
+    e.preventDefault();
+    alert(
+      `Yêu cầu khôi phục: ${resetForm.tenDangNhap}, Email: ${resetForm.email}`
+    );
+    setMode("login");
+  };
+
+  // Xử lý đăng ký
+  const handleRegister = (e) => {
     e.preventDefault();
 
     alert(`Yêu cầu đặt lại mật khẩu cho: ${resetForm.tenDangNhap}`);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 w-full max-w-md">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-10 w-full max-w-md">
+        {/* Tiêu đề */}
         <h2 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-6">
           {isQuenMatKhau ? "Quên mật khẩu" : "Đăng nhập hệ thống"}
         </h2>
 
-        {isQuenMatKhau ? (
-          <form onSubmit={handleReset} className="space-y-4">
+        {/* ==== FORM ĐĂNG NHẬP ==== */}
+        {mode === "login" && (
+          <form onSubmit={handleLogin} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Tên đăng nhập
@@ -75,11 +88,12 @@ const DangNhap = () => {
                 required
               />
             </div>
-            <div className="flex justify-between items-center">
+
+            <div className="flex justify-between">
               <button
                 type="button"
-                onClick={() => setIsQuenMatKhau(false)}
-                className="text-sm text-blue-600 hover:underline"
+                onClick={() => setMode("login")}
+                className="text-sm text-gray-600 hover:underline dark:text-gray-300"
               >
                 Quay lại đăng nhập
               </button>
@@ -91,8 +105,11 @@ const DangNhap = () => {
               </button>
             </div>
           </form>
-        ) : (
-          <form onSubmit={handleLogin} className="space-y-4">
+        )}
+
+        {/* ==== FORM ĐĂNG KÝ ==== */}
+        {mode === "register" && (
+          <form onSubmit={handleRegister} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Tên đăng nhập
@@ -121,13 +138,14 @@ const DangNhap = () => {
                 required
               />
             </div>
-            <div className="flex justify-between items-center">
+
+            <div className="flex justify-between mt-6">
               <button
                 type="button"
-                onClick={() => setIsQuenMatKhau(true)}
-                className="text-sm text-blue-600 hover:underline"
+                onClick={() => setMode("login")}
+                className="text-base text-gray-600 dark:text-gray-300 hover:underline"
               >
-                Quên mật khẩu?
+                ← Quay lại đăng nhập
               </button>
               <button
                 type="submit"
