@@ -23,7 +23,7 @@ server:
   port: 8080
 
 jwt:
-  secret: PhongTroJWT123456
+  secret: mysecretkeymysecretkeymysecretkey12
 
 logging:
   level:

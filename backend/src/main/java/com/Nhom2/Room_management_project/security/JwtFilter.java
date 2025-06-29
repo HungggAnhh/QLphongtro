@@ -19,6 +19,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Autowired private JwtUtil jwtUtil;
 
+    @Autowired private CustomUserDetailsService userDetailsService; // bạn cần tạo/đã có
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -27,8 +29,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // ✅ BỎ QUA KIỂM TRA TOKEN cho login
-        if (path.equals("/api/auth/login") ||  path.equals("/error")) {
+        if (path.equals("/api/auth/login") || path.equals("/error")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -38,17 +39,18 @@ public class JwtFilter extends OncePerRequestFilter {
             String jwt = authHeader.substring(7);
             if (jwtUtil.validateToken(jwt)) {
                 String username = jwtUtil.extractUsername(jwt);
-                UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
-                SecurityContextHolder.getContext().setAuthentication(auth);
+
+                // ✅ Lấy UserDetails và set vào Authentication
+                var userDetails = userDetailsService.loadUserByUsername(username);
+                var authToken = new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities());
+
+                SecurityContextHolder.getContext().setAuthentication(authToken);
             } else {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token không hợp lệ");
                 return;
             }
-        }
-
-        // ❌ Không có token → chặn
-        else {
+        } else {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Thiếu token");
             return;
         }

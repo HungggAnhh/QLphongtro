@@ -8,13 +8,14 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtUtil {
 
-    private final SecretKey secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256); // ✅ sinh key đủ mạnh
+    private final String secret = "mysecretkeymysecretkeymysecretkey12"; // phải đủ dài với HS256
+    private final SecretKey secretKey = Keys.hmacShaKeyFor(secret.getBytes());
+    //private final SecretKey secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256); // ✅ sinh key đủ mạnh
 
     public String generateToken(String username) {
         return Jwts.builder()
