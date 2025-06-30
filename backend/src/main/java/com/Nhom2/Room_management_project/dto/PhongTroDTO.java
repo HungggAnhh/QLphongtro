@@ -5,19 +5,20 @@ package com.Nhom2.Room_management_project.dto;
 
 public class PhongTroDTO {
 
-    private String maPT;
+    private String maPt;
     private String maKhu;
     private String tenPhong;
-    private int slToiDa;
-    private boolean trangThai;
-    private boolean trangThaiThue;
-    private int soLuongHienTai;
+    private Integer slToiDa;
+    private Boolean trangThai;
+    private Boolean trangThaiThue;
+    private Integer soLuongHienTai;
 
-    public PhongTroDTO() {}
+    public PhongTroDTO() {
+    }
 
-    public PhongTroDTO(String maPT, String maKhu, String tenPhong, int slToiDa,
-                       boolean trangThai, boolean trangThaiThue, int soLuongHienTai) {
-        this.maPT = maPT;
+    public PhongTroDTO(String maPt, String maKhu, String tenPhong, Integer slToiDa,
+                       Boolean trangThai, Boolean trangThaiThue, Integer soLuongHienTai) {
+        this.maPt = maPt;
         this.maKhu = maKhu;
         this.tenPhong = tenPhong;
         this.slToiDa = slToiDa;
@@ -26,15 +27,12 @@ public class PhongTroDTO {
         this.soLuongHienTai = soLuongHienTai;
     }
 
-    // Getter + Setter (tự viết hoặc dùng IDE Generate)
-    // ...
-
-    public String getMaPT() {
-        return maPT;
+    public String getMaPt() {
+        return maPt;
     }
 
-    public void setMaPT(String maPT) {
-        this.maPT = maPT;
+    public void setMaPt(String maPt) {
+        this.maPt = maPt;
     }
 
     public String getMaKhu() {
@@ -53,40 +51,35 @@ public class PhongTroDTO {
         this.tenPhong = tenPhong;
     }
 
-    public int getSlToiDa() {
+    public Integer getSlToiDa() {
         return slToiDa;
     }
 
-    public void setSlToiDa(int slToiDa) {
+    public void setSlToiDa(Integer slToiDa) {
         this.slToiDa = slToiDa;
     }
 
-    public boolean isTrangThai() {
+    public Boolean getTrangThai() {
         return trangThai;
     }
 
-    public void setTrangThai(boolean trangThai) {
+    public void setTrangThai(Boolean trangThai) {
         this.trangThai = trangThai;
     }
 
-    public boolean isTrangThaiThue() {
+    public Boolean getTrangThaiThue() {
         return trangThaiThue;
     }
 
-    public void setTrangThaiThue(boolean trangThaiThue) {
+    public void setTrangThaiThue(Boolean trangThaiThue) {
         this.trangThaiThue = trangThaiThue;
     }
 
-    public int getSoLuongHienTai() {
+    public Integer getSoLuongHienTai() {
         return soLuongHienTai;
     }
 
-    public void setSoLuongHienTai(int soLuongHienTai) {
+    public void setSoLuongHienTai(Integer soLuongHienTai) {
         this.soLuongHienTai = soLuongHienTai;
     }
-
-    public Integer getSLToiDa() {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
 }

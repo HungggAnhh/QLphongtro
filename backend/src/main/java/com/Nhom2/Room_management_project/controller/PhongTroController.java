@@ -1,66 +1,71 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+        /*
+        * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+        * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+        */
 
 package com.Nhom2.Room_management_project.controller;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.Nhom2.Room_management_project.dto.PhongTroDTO;
 import com.Nhom2.Room_management_project.service.PhongTroService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
- *
- * @author ASUS
+ * Controller chịu trách nhiệm định nghĩa các endpoint REST API
+ * để frontend (hoặc Postman) gọi vào
  */
 @RestController
-@RequestMapping("/api/phong")
+@RequestMapping("/api/phong-tro")
+//@CrossOrigin(origins = "*") // Cho phép gọi API từ bất kỳ domain nào (frontend React/Angular)
 public class PhongTroController {
 
-    private final PhongTroService phongTroService;
-
     @Autowired
-    public PhongTroController(PhongTroService phongTroService) {
-        this.phongTroService = phongTroService;
-    }
+    private PhongTroService phongTroService;
 
+    /**
+     * GET /api/phong-tro
+     * Lấy tất cả phòng trọ
+     */
     @GetMapping
     public List<PhongTroDTO> getAll() {
         return phongTroService.getAll();
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<PhongTroDTO> getById(@PathVariable String id) {
-        return ResponseEntity.ok(phongTroService.getById(id));
+    /**
+     * GET /api/phong-tro/{maPt}
+     * Lấy phòng trọ theo mã
+     */
+    @GetMapping("/{maPt}")
+    public PhongTroDTO getById(@PathVariable String maPt) {
+        return phongTroService.getById(maPt);
     }
 
+    /**
+     * POST /api/phong-tro
+     * Thêm mới phòng trọ
+     */
     @PostMapping
-    public ResponseEntity<PhongTroDTO> create(@RequestBody PhongTroDTO dto) {
-        return new ResponseEntity<>(phongTroService.create(dto), HttpStatus.CREATED);
+    public PhongTroDTO create(@RequestBody PhongTroDTO dto) {
+        return phongTroService.create(dto);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<PhongTroDTO> update(@PathVariable String id, @RequestBody PhongTroDTO dto) {
-        return ResponseEntity.ok(phongTroService.update(id, dto));
+    /**
+     * PUT /api/phong-tro/{maPt}
+     * Cập nhật phòng trọ
+     */
+    @PutMapping("/{maPt}")
+    public PhongTroDTO update(@PathVariable String maPt, @RequestBody PhongTroDTO dto) {
+        return phongTroService.update(maPt, dto);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        phongTroService.delete(id);
-        return ResponseEntity.noContent().build();
+    /**
+     * DELETE /api/phong-tro/{maPt}
+     * Xoá phòng trọ theo mã
+     */
+    @DeleteMapping("/{maPt}")
+    public void delete(@PathVariable String maPt) {
+        phongTroService.delete(maPt);
     }
 }

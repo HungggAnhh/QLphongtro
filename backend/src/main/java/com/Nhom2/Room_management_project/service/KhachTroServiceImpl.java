@@ -5,108 +5,66 @@
 
 package com.Nhom2.Room_management_project.service;
 
-import java.util.ArrayList;
-import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import com.Nhom2.Room_management_project.dto.KhachTroDTO;
 import com.Nhom2.Room_management_project.entity.KhachTro;
+import com.Nhom2.Room_management_project.mapper.KhachTroMapper;
 import com.Nhom2.Room_management_project.repository.KhachTroRepository;
-import com.Nhom2.Room_management_project.repository.PhongTroRepository;
-/**
- *
- * @author ASUS
- */
-@Service
+import com.Nhom2.Room_management_project.service.KhachTroService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service // Spring sẽ tự động quản lý Bean này
 public class KhachTroServiceImpl implements KhachTroService {
 
-    private final KhachTroRepository khachTroRepo;
-    private final PhongTroRepository phongTroRepo;
-
     @Autowired
-    public KhachTroServiceImpl(KhachTroRepository khachTroRepo, PhongTroRepository phongTroRepo) {
-        this.khachTroRepo = khachTroRepo;
-        this.phongTroRepo = phongTroRepo;
-    }
+    private KhachTroRepository khachTroRepository;
 
     @Override
     public List<KhachTroDTO> getAll() {
-        List<KhachTro> list = khachTroRepo.findAll();
-        List<KhachTroDTO> result = new ArrayList<>();
-        for (KhachTro kt : list) {
-            result.add(toDTO(kt));
-        }
-        return result;
+        List<KhachTro> list = khachTroRepository.findAll();
+        return list.stream()
+                .map(KhachTroMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public KhachTroDTO getById(String maKT) {
-        return khachTroRepo.findById(maKT)
-                .map(this::toDTO)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách trọ"));
-    }
-
-    @Override
-    public List<KhachTroDTO> getByMaPhong(String maPT) {
-        List<KhachTro> list = khachTroRepo.findByPhongTro_MaPT(maPT);
-        List<KhachTroDTO> result = new ArrayList<>();
-        for (KhachTro kt : list) {
-            result.add(toDTO(kt));
-        }
-        return result;
+    public KhachTroDTO getById(String maKt) {
+        KhachTro khachTro = khachTroRepository.findById(maKt)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách trọ với mã: " + maKt));
+        return KhachTroMapper.toDTO(khachTro);
     }
 
     @Override
     public KhachTroDTO create(KhachTroDTO dto) {
-        KhachTro entity = toEntity(dto);
-        khachTroRepo.save(entity);
-        return toDTO(entity);
+        KhachTro entity = KhachTroMapper.toEntity(dto);
+        khachTroRepository.save(entity);
+        return KhachTroMapper.toDTO(entity);
     }
 
     @Override
-    public KhachTroDTO update(String maKT, KhachTroDTO dto) {
-        KhachTro entity = khachTroRepo.findById(maKT).orElseThrow(() -> new RuntimeException("Không tìm thấy khách"));
-        entity.setHoTen(dto.getHoTen());
-        entity.setNgaySinh(dto.getNgaySinh());
-        entity.setCccd(dto.getCccd());
-        entity.setGioiTinh(dto.getGioiTinh());
-        entity.setQueQuan(dto.getQueQuan());
-        entity.setSdt(dto.getSdt());
-        khachTroRepo.save(entity);
-        return toDTO(entity);
+    public KhachTroDTO update(String maKt, KhachTroDTO dto) {
+        KhachTro existing = khachTroRepository.findById(maKt)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách trọ để cập nhật"));
+
+        existing.setMaPt(dto.getMaPt());
+        existing.setHoTen(dto.getHoTen());
+        existing.setNgaySinh(dto.getNgaySinh());
+        existing.setCccd(dto.getCccd());
+        existing.setGioiTinh(dto.getGioiTinh());
+        existing.setQueQuan(dto.getQueQuan());
+        existing.setSdt(dto.getSdt());
+
+        khachTroRepository.save(existing);
+        return KhachTroMapper.toDTO(existing);
     }
 
     @Override
-    public void delete(String maKT) {
-        khachTroRepo.deleteById(maKT);
-    }
-
-    // Mapping
-    private KhachTroDTO toDTO(KhachTro entity) {
-        return new KhachTroDTO(
-                entity.getMaKT(),
-                entity.getPhongTro().getMaPT(),
-                entity.getHoTen(),
-                entity.getNgaySinh(),
-                entity.getCccd(),
-                entity.getGioiTinh(),
-                entity.getQueQuan(),
-                entity.getSdt()
-        );
-    }
-
-    private KhachTro toEntity(KhachTroDTO dto) {
-        KhachTro kt = new KhachTro();
-        kt.setMaKT(dto.getMaKT());
-        kt.setPhongTro(phongTroRepo.findById(dto.getMaPT()).orElseThrow(() -> new RuntimeException("Không tìm thấy phòng")));
-        kt.setHoTen(dto.getHoTen());
-        kt.setNgaySinh(dto.getNgaySinh());
-        kt.setCccd(dto.getCccd());
-        kt.setGioiTinh(dto.getGioiTinh());
-        kt.setQueQuan(dto.getQueQuan());
-        kt.setSdt(dto.getSdt());
-        return kt;
+    public void delete(String maKt) {
+        khachTroRepository.deleteById(maKt);
     }
 }

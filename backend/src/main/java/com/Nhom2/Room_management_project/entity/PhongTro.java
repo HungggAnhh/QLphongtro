@@ -8,8 +8,6 @@ package com.Nhom2.Room_management_project.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
@@ -21,44 +19,55 @@ import jakarta.persistence.Table;
 public class PhongTro {
 
     @Id
-    @Column(name = "ma_pt")
-    private String maPT;
+    @Column(name = "ma_pt", length = 10)
+    private String maPt;
 
-    @ManyToOne
-    @JoinColumn(name = "ma_khu")
-    private Khu khu;
+    @Column(name = "ma_khu", length = 10)
+    private String maKhu;
 
-    @Column(name = "ten_phong")
+    @Column(name = "ten_phong", length = 20)
     private String tenPhong;
 
     @Column(name = "sl_toi_da")
-    private int slToiDa;
+    private Integer slToiDa;
 
     @Column(name = "trang_thai")
-    private boolean trangThai;
+    private Boolean trangThai;
 
     @Column(name = "trang_thai_thue")
-    private boolean trangThaiThue;
+    private Boolean trangThaiThue;
 
     @Column(name = "so_luong_hien_tai")
-    private int soLuongHienTai;
+    private Integer soLuongHienTai;
 
-    public PhongTro() {}
-
-    public String getMaPT() {
-        return maPT;
+    public PhongTro() {
     }
 
-    public void setMaPT(String maPT) {
-        this.maPT = maPT;
+    public PhongTro(String maPt, String maKhu, String tenPhong, Integer slToiDa,
+                    Boolean trangThai, Boolean trangThaiThue, Integer soLuongHienTai) {
+        this.maPt = maPt;
+        this.maKhu = maKhu;
+        this.tenPhong = tenPhong;
+        this.slToiDa = slToiDa;
+        this.trangThai = trangThai;
+        this.trangThaiThue = trangThaiThue;
+        this.soLuongHienTai = soLuongHienTai;
     }
 
-    public Khu getKhu() {
-        return khu;
+    public String getMaPt() {
+        return maPt;
     }
 
-    public void setKhu(Khu khu) {
-        this.khu = khu;
+    public void setMaPt(String maPt) {
+        this.maPt = maPt;
+    }
+
+    public String getMaKhu() {
+        return maKhu;
+    }
+
+    public void setMaKhu(String maKhu) {
+        this.maKhu = maKhu;
     }
 
     public String getTenPhong() {
@@ -69,35 +78,35 @@ public class PhongTro {
         this.tenPhong = tenPhong;
     }
 
-    public int getSlToiDa() {
+    public Integer getSlToiDa() {
         return slToiDa;
     }
 
-    public void setSlToiDa(int slToiDa) {
+    public void setSlToiDa(Integer slToiDa) {
         this.slToiDa = slToiDa;
     }
 
-    public boolean isTrangThai() {
+    public Boolean getTrangThai() {
         return trangThai;
     }
 
-    public void setTrangThai(boolean trangThai) {
+    public void setTrangThai(Boolean trangThai) {
         this.trangThai = trangThai;
     }
 
-    public boolean isTrangThaiThue() {
+    public Boolean getTrangThaiThue() {
         return trangThaiThue;
     }
 
-    public void setTrangThaiThue(boolean trangThaiThue) {
+    public void setTrangThaiThue(Boolean trangThaiThue) {
         this.trangThaiThue = trangThaiThue;
     }
 
-    public int getSoLuongHienTai() {
+    public Integer getSoLuongHienTai() {
         return soLuongHienTai;
     }
 
-    public void setSoLuongHienTai(int soLuongHienTai) {
+    public void setSoLuongHienTai(Integer soLuongHienTai) {
         this.soLuongHienTai = soLuongHienTai;
     }
 }

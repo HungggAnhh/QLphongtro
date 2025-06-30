@@ -10,9 +10,9 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 /**
  *
@@ -23,47 +23,59 @@ import jakarta.persistence.Table;
 public class KhachTro {
 
     @Id
-    @Column(name = "ma_kt")
-    private String maKT;
+    @Column(name = "ma_kt", length = 10)
+    private String maKt;
 
-    @ManyToOne
-    @JoinColumn(name = "ma_pt")
-    private PhongTro phongTro;
+    @Column(name = "ma_pt", length = 10)
+    private String maPt;
 
-    @Column(name = "ho_ten")
+    @Column(name = "ho_ten", length = 50)
     private String hoTen;
 
     @Column(name = "ngay_sinh")
+    @Temporal(TemporalType.TIMESTAMP)
     private Date ngaySinh;
 
-    @Column(name = "cccd")
+    @Column(name = "cccd", length = 12)
     private String cccd;
 
-    @Column(name = "gioi_tinh")
+    @Column(name = "gioi_tinh", length = 5)
     private String gioiTinh;
 
-    @Column(name = "que_quan")
+    @Column(name = "que_quan", length = 50)
     private String queQuan;
 
-    @Column(name = "sdt")
+    @Column(name = "sdt", length = 10)
     private String sdt;
 
-    public KhachTro() {}
-
-    public String getMaKT() {
-        return maKT;
+    public KhachTro() {
     }
 
-    public void setMaKT(String maKT) {
-        this.maKT = maKT;
+    public KhachTro(String maKt, String maPt, String hoTen, Date ngaySinh, String cccd, String gioiTinh, String queQuan, String sdt) {
+        this.maKt = maKt;
+        this.maPt = maPt;
+        this.hoTen = hoTen;
+        this.ngaySinh = ngaySinh;
+        this.cccd = cccd;
+        this.gioiTinh = gioiTinh;
+        this.queQuan = queQuan;
+        this.sdt = sdt;
     }
 
-    public PhongTro getPhongTro() {
-        return phongTro;
+    public String getMaKt() {
+        return maKt;
     }
 
-    public void setPhongTro(PhongTro phongTro) {
-        this.phongTro = phongTro;
+    public void setMaKt(String maKt) {
+        this.maKt = maKt;
+    }
+
+    public String getMaPt() {
+        return maPt;
+    }
+
+    public void setMaPt(String maPt) {
+        this.maPt = maPt;
     }
 
     public String getHoTen() {
@@ -113,6 +125,4 @@ public class KhachTro {
     public void setSdt(String sdt) {
         this.sdt = sdt;
     }
-
-    
 }

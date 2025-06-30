@@ -13,8 +13,8 @@ import java.util.Date;
  */
 public class KhachTroDTO {
 
-    private String maKT;
-    private String maPT;
+    private String maKt;
+    private String maPt;
     private String hoTen;
     private Date ngaySinh;
     private String cccd;
@@ -22,12 +22,13 @@ public class KhachTroDTO {
     private String queQuan;
     private String sdt;
 
-    public KhachTroDTO() {}
+    public KhachTroDTO() {
+    }
 
-    public KhachTroDTO(String maKT, String maPT, String hoTen, Date ngaySinh,
-                       String cccd, String gioiTinh, String queQuan, String sdt) {
-        this.maKT = maKT;
-        this.maPT = maPT;
+    public KhachTroDTO(String maKt, String maPt, String hoTen, Date ngaySinh, String cccd,
+                       String gioiTinh, String queQuan, String sdt) {
+        this.maKt = maKt;
+        this.maPt = maPt;
         this.hoTen = hoTen;
         this.ngaySinh = ngaySinh;
         this.cccd = cccd;
@@ -36,22 +37,20 @@ public class KhachTroDTO {
         this.sdt = sdt;
     }
 
-    // Getter & Setter 
-
-    public String getMaKT() {
-        return maKT;
+    public String getMaKt() {
+        return maKt;
     }
 
-    public void setMaKT(String maKT) {
-        this.maKT = maKT;
+    public void setMaKt(String maKt) {
+        this.maKt = maKt;
     }
 
-    public String getMaPT() {
-        return maPT;
+    public String getMaPt() {
+        return maPt;
     }
 
-    public void setMaPT(String maPT) {
-        this.maPT = maPT;
+    public void setMaPt(String maPt) {
+        this.maPt = maPt;
     }
 
     public String getHoTen() {
@@ -101,5 +100,4 @@ public class KhachTroDTO {
     public void setSdt(String sdt) {
         this.sdt = sdt;
     }
-
 }

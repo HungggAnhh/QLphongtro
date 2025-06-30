@@ -8,6 +8,7 @@ package com.Nhom2.Room_management_project.service;
 import java.util.List;
 
 import com.Nhom2.Room_management_project.dto.PhongTroDTO;
+import com.Nhom2.Room_management_project.entity.PhongTro;
 
 /**
  *
@@ -15,10 +16,12 @@ import com.Nhom2.Room_management_project.dto.PhongTroDTO;
  */
 public interface PhongTroService {
     List<PhongTroDTO> getAll();
-    PhongTroDTO getById(String maPT);
-    PhongTroDTO create(PhongTroDTO dto);
-    PhongTroDTO update(String maPT, PhongTroDTO dto);
-    void delete(String maPT);
 
-    
-} 
+    PhongTroDTO getById(String maPt);
+
+    PhongTroDTO create(PhongTroDTO dto);
+
+    PhongTroDTO update(String maPt, PhongTroDTO dto);
+
+    void delete(String maPt);
+}
