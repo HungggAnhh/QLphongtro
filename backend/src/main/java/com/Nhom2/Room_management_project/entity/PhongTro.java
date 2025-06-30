@@ -17,30 +17,30 @@ import jakarta.persistence.Table;
  * @author ASUS
  */
 @Entity
-@Table(name = "PhongTro")
+@Table(name = "phong_tro")
 public class PhongTro {
 
     @Id
-    @Column(name = "MaPT")
+    @Column(name = "ma_pt")
     private String maPT;
 
     @ManyToOne
-    @JoinColumn(name = "MaKhu")
+    @JoinColumn(name = "ma_khu")
     private Khu khu;
 
-    @Column(name = "TenPhong")
+    @Column(name = "ten_phong")
     private String tenPhong;
 
-    @Column(name = "SLToiDa")
+    @Column(name = "sl_toi_da")
     private int slToiDa;
 
-    @Column(name = "TrangThai")
+    @Column(name = "trang_thai")
     private boolean trangThai;
 
-    @Column(name = "TrangThaiThue")
+    @Column(name = "trang_thai_thue")
     private boolean trangThaiThue;
 
-    @Column(name = "SoLuongHienTai")
+    @Column(name = "so_luong_hien_tai")
     private int soLuongHienTai;
 
     public PhongTro() {}

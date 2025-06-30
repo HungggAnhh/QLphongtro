@@ -1,6 +1,6 @@
 
-
-package com.Nhom2.Room_management_project.controller;
+/*
+ package com.Nhom2.Room_management_project.controller;
 
 import java.util.Map;
 
@@ -46,3 +46,6 @@ public class AuthController {
 
 }
 // Note: The LoginRequest and LoginResponse classes should be defined in the dto package.
+
+
+ */

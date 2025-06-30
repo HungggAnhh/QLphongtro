@@ -5,6 +5,7 @@
 
 package com.Nhom2.Room_management_project.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -14,19 +15,21 @@ import jakarta.persistence.Table;
  * @author ASUS
  */
 @Entity
-@Table(name = "Khu")
+@Table(name = "khu")
 public class Khu {
 
     @Id
+    @Column(name = "ma_khu")
     private String maKhu;
 
+    @Column(name = "ten_khu")
     private String tenKhu;
+
+    @Column(name = "gia_tien")
     private Integer giaTien;
 
-    public Khu(Integer giaTien, String maKhu, String tenKhu) {
-        this.giaTien = giaTien;
-        this.maKhu = maKhu;
-        this.tenKhu = tenKhu;
+    public Khu() {
+      
     }
 
     public String getMaKhu() {

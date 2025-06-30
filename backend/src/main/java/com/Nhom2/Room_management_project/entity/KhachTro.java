@@ -19,33 +19,33 @@ import jakarta.persistence.Table;
  * @author ASUS
  */
 @Entity
-@Table(name = "KhachTro")
+@Table(name = "khach_tro")
 public class KhachTro {
 
     @Id
-    @Column(name = "MaKT")
+    @Column(name = "ma_kt")
     private String maKT;
 
     @ManyToOne
-    @JoinColumn(name = "MaPT")
+    @JoinColumn(name = "ma_pt")
     private PhongTro phongTro;
 
-    @Column(name = "HoTen")
+    @Column(name = "ho_ten")
     private String hoTen;
 
-    @Column(name = "NgaySinh")
+    @Column(name = "ngay_sinh")
     private Date ngaySinh;
 
-    @Column(name = "CCCD")
+    @Column(name = "cccd")
     private String cccd;
 
-    @Column(name = "GioiTinh")
+    @Column(name = "gioi_tinh")
     private String gioiTinh;
 
-    @Column(name = "QueQuan")
+    @Column(name = "que_quan")
     private String queQuan;
 
-    @Column(name = "SDT")
+    @Column(name = "sdt")
     private String sdt;
 
     public KhachTro() {}

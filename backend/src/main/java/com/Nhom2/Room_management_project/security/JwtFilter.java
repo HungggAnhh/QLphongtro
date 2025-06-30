@@ -1,7 +1,7 @@
-package com.Nhom2.Room_management_project.security;
+/* Ngat tam thoi
+ package com.Nhom2.Room_management_project.security;
 
 import java.io.IOException;
-import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -58,3 +58,5 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+
+ */
