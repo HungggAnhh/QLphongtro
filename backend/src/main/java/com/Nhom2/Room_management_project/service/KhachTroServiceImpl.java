@@ -7,16 +7,16 @@ package com.Nhom2.Room_management_project.service;
 
 
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.Nhom2.Room_management_project.dto.KhachTroDTO;
 import com.Nhom2.Room_management_project.entity.KhachTro;
 import com.Nhom2.Room_management_project.mapper.KhachTroMapper;
 import com.Nhom2.Room_management_project.repository.KhachTroRepository;
-import com.Nhom2.Room_management_project.service.KhachTroService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service // Spring sẽ tự động quản lý Bean này
 public class KhachTroServiceImpl implements KhachTroService {
