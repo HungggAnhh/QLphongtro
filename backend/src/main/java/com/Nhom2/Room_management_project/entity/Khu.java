@@ -19,17 +19,22 @@ import jakarta.persistence.Table;
 public class Khu {
 
     @Id
-    @Column(name = "ma_khu")
+    @Column(name = "ma_khu", length = 10)
     private String maKhu;
 
-    @Column(name = "ten_khu")
+    @Column(name = "ten_khu", length = 20)
     private String tenKhu;
 
     @Column(name = "gia_tien")
     private Integer giaTien;
 
     public Khu() {
-      
+    }
+
+    public Khu(String maKhu, String tenKhu, Integer giaTien) {
+        this.maKhu = maKhu;
+        this.tenKhu = tenKhu;
+        this.giaTien = giaTien;
     }
 
     public String getMaKhu() {
