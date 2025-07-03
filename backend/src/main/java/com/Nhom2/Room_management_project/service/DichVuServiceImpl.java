@@ -4,7 +4,7 @@ import com.Nhom2.Room_management_project.dto.DichVuDTO;
 import com.Nhom2.Room_management_project.entity.DichVu;
 import com.Nhom2.Room_management_project.mapper.DichVuMapper;
 import com.Nhom2.Room_management_project.repository.DichVuRepository;
-import com.Nhom2.Room_management_project.service.DichVuService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
