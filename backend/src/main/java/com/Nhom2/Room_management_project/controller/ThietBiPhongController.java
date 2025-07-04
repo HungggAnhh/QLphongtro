@@ -9,7 +9,6 @@ package com.Nhom2.Room_management_project.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,7 +23,7 @@ import com.Nhom2.Room_management_project.service.ThietBiPhongService;
 
 @RestController
 @RequestMapping("/api/thiet-bi-phong")
-@CrossOrigin(origins = "*")
+//@CrossOrigin(origins = "*")
 public class ThietBiPhongController {
 
     @Autowired
