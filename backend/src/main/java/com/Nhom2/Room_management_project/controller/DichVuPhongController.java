@@ -13,7 +13,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/dich-vu-phong")
-//@CrossOrigin(origins = "*")
+// @CrossOrigin(origins = "*")
 public class DichVuPhongController {
 
     @Autowired
