@@ -35,6 +35,7 @@ public class SecurityConfig {
  */
 // TEST TẠM THỜI ---------------------------------------------------
 package com.Nhom2.Room_management_project.config;
+import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,6 +43,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -50,19 +54,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Tắt CSRF để không bị lỗi 403 khi gọi POST từ Postman hoặc frontend
+            .cors(cors -> cors.configurationSource(corsConfigurationSource())) // 🔥 Quan trọng
             .csrf(csrf -> csrf.disable())
-            
-            // Cho phép tất cả các request truy cập không cần đăng nhập
             .authorizeHttpRequests(auth -> auth
                 .anyRequest().permitAll()
             )
-            
-            // Không sử dụng session để lưu trạng thái đăng nhập
             .sessionManagement(sess -> sess
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             );
 
         return http.build();
+    }
+
+    // ✅ Cấu hình CORS chính xác cho React
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:5173")); // hoặc 3000 nếu dùng React CRA
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true); // Cho phép cookie & JWT
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }
