@@ -8,6 +8,7 @@ package com.Nhom2.Room_management_project.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.Nhom2.Room_management_project.dto.PhongTroChiTietDTO;
 import com.Nhom2.Room_management_project.dto.PhongTroDTO;
+import com.Nhom2.Room_management_project.service.PhongTroChiTietService;
 import com.Nhom2.Room_management_project.service.PhongTroService;
 
 /**
@@ -33,6 +36,13 @@ public class PhongTroController {
     @Autowired
     private PhongTroService phongTroService;
 
+    @Autowired
+    private PhongTroChiTietService chiTietService;
+
+    @GetMapping("/{maPt}/chi-tiet")
+    public ResponseEntity<PhongTroChiTietDTO> getChiTiet(@PathVariable String maPt) {
+        return ResponseEntity.ok(chiTietService.getChiTietPhong(maPt));
+    }
     /**
      * GET /api/phong-tro
      * Lấy tất cả phòng trọ

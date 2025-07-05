@@ -4,6 +4,7 @@ import axios from "axios";
 const PhongTro = () => {
   const { phongTro, setPhongTro } = useContext(AppContext);
   const [editingPhong, setEditingPhong] = useState(null);
+  const [chiTietPhong, setChiTietPhong] = useState(null);
   const [newPhong, setNewPhong] = useState({
     maPt: "",
     maKhu: "",
@@ -18,7 +19,7 @@ const PhongTro = () => {
       .then((res) => setKhuList(res.data))
       .catch((err) => console.error(err));
   }, []);
-
+  // ----------noi xu ly handle-------------
   const handleAddPhong = () => {
     if (!newPhong.maPt || !newPhong.maKhu || !newPhong.tenPhong) {
       alert("Vui lòng nhập đầy đủ Mã phòng, Tên phòng và chọn Khu.");
@@ -44,12 +45,43 @@ const PhongTro = () => {
       .catch((err) => console.error(err));
   };
 
+  const handleUpdatePhong = () => {
+    const updated = { ...editingPhong };
+
+    axios
+      .put("http://localhost:8080/api/phong-tro/${updated.maPt}", updated)
+      .then((res) => {
+        const updatedList = phongTro.map((pt) =>
+          pt.maPt === updated.maPt ? res.data : pt
+        );
+        setPhongTro(updatedList);
+        setEditingPhong(null);
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Lỗi khi cập nhật phòng.");
+      });
+  };
+
+  const handleViewChiTiet = (maPt) => {
+    console.log("maPt gửi lên:", maPt);
+    axios
+      .get(`http://localhost:8080/api/phong-tro/${maPt}/chi-tiet`)
+      .then((res) => {
+        setChiTietPhong({ ...res.data, maPt });
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Không lấy được chi tiết phòng.");
+      });
+  };
+
   const deletePhong = (maPt) => {
     if (confirm(`Xoá phòng ${maPt}?`)) {
       setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
     }
   };
-
+  //---------------------------------
   return (
     <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
       <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
@@ -113,6 +145,55 @@ const PhongTro = () => {
           >
             Thêm phòng
           </button>
+
+          {editingPhong && (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 border-t pt-4">
+              <input
+                type="text"
+                value={editingPhong.tenPhong}
+                onChange={(e) =>
+                  setEditingPhong({ ...editingPhong, tenPhong: e.target.value })
+                }
+                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+                placeholder="Tên phòng"
+              />
+
+              <input
+                type="number"
+                value={editingPhong.slToiDa}
+                onChange={(e) =>
+                  setEditingPhong({
+                    ...editingPhong,
+                    slToiDa: parseInt(e.target.value),
+                  })
+                }
+                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+                placeholder="Sức chứa"
+                min={1}
+              />
+
+              <select
+                value={editingPhong.trangThaiThue}
+                onChange={(e) =>
+                  setEditingPhong({
+                    ...editingPhong,
+                    trangThaiThue: e.target.value === "true",
+                  })
+                }
+                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+              >
+                <option value="true">Đã thuê</option>
+                <option value="false">Trống</option>
+              </select>
+
+              <button
+                onClick={() => handleUpdatePhong()}
+                className="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2 rounded-md"
+              >
+                Cập nhật
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Bảng danh sách phòng */}
@@ -158,6 +239,19 @@ const PhongTro = () => {
                     </td>
                     <td className="px-4 py-2 text-right">
                       <button
+                        onClick={() => handleViewChiTiet(phong.maPt)}
+                        className="text-indigo-600 hover:underline mr-4"
+                      >
+                        <i className="fas fa-eye"></i> Xem
+                      </button>
+
+                      <button
+                        onClick={() => setEditingPhong(phong)}
+                        className="text-blue-600 hover:underline mr-4"
+                      >
+                        <i className="fas fa-edit"></i> Sửa
+                      </button>
+                      <button
                         onClick={() => deletePhong(phong.maPt)}
                         className="text-red-600 hover:underline"
                       >
@@ -165,12 +259,72 @@ const PhongTro = () => {
                       </button>
                     </td>
                   </tr>
-
-                  
                 ))
               )}
             </tbody>
           </table>
+
+          {chiTietPhong && (
+            <div className="mt-10 bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+                Chi tiết phòng: {chiTietPhong.maPt}
+              </h3>
+
+              {/* Khách trọ */}
+              <div className="mb-4">
+                <h4 className="font-semibold text-gray-800 dark:text-white">
+                  👤 Khách trọ
+                </h4>
+                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                  {chiTietPhong.khachTro.length === 0 ? (
+                    <li>Không có khách trọ.</li>
+                  ) : (
+                    chiTietPhong.khachTro.map((kt) => (
+                      <li key={kt.maKT}>
+                        {kt.hoTen} - {kt.cccd} - {kt.sdt}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+
+              {/* Thiết bị */}
+              <div className="mb-4">
+                <h4 className="font-semibold text-gray-800 dark:text-white">
+                  🧰 Thiết bị
+                </h4>
+                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                  {chiTietPhong.thietBiPhong.length === 0 ? (
+                    <li>Không có thiết bị được cấp.</li>
+                  ) : (
+                    chiTietPhong.thietBiPhong.map((tb, i) => (
+                      <li key={i}>
+                        {tb.tenTB} - SL: {tb.soLuong}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+
+              {/* Dịch vụ */}
+              <div className="mb-4">
+                <h4 className="font-semibold text-gray-800 dark:text-white">
+                  🧾 Dịch vụ
+                </h4>
+                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                  {chiTietPhong.dichVuPhong.length === 0 ? (
+                    <li>Không có dịch vụ đang dùng.</li>
+                  ) : (
+                    chiTietPhong.dichVuPhong.map((dv, i) => (
+                      <li key={i}>
+                        {dv.tenDV} - {dv.donGia} VNĐ / {dv.donViTinh}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
