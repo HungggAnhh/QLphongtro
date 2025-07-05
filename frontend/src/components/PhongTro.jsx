@@ -1,29 +1,47 @@
-import React, { useContext, useState } from 'react';
-import { AppContext } from '../context/AppContext';
-
+import React, { useContext, useEffect, useState } from "react";
+import { AppContext } from "../context/AppContext";
+import axios from "axios";
 const PhongTro = () => {
   const { phongTro, setPhongTro } = useContext(AppContext);
-  const [newPhong, setNewPhong] = useState({ maPhong: '', tenKhu: '', sucChua: 1 });
+  const [newPhong, setNewPhong] = useState({
+    maPT: '',
+    maKhu: '',
+    tenPhong: '',
+    slToiDa: 1
+  });
+
+  const [khuList, setKhuList] = useState([]);
+  useEffect(() => {
+    axios.get('http://localhost:8080/api/khu').then(res => setKhuList(res.data)).catch(err => console.error(err));
+  },[])
 
   const handleAddPhong = () => {
-    if (!newPhong.maPhong || !newPhong.tenKhu) {
-      alert('Vui lòng nhập đầy đủ mã phòng và tên khu.');
+    if (!newPhong.maPT || !newPhong.maKhu || !newPhong.tenPhong) {
+      alert('Vui lòng nhập đầy đủ Mã phòng, Tên phòng và chọn Khu.');
       return;
     }
 
-    const newItem = {
-      ...newPhong,
-      soNguoi: 0,
-      trangThai: 'Trống'
+    const data = {
+      maPT: newPhong.maPT,
+      maKhu: newPhong.maKhu,
+      tenPhong: newPhong.tenPhong,
+      slToiDa: newPhong.slToiDa,
+      trangThai: true,
+      trangThaiThue: false,
+      soLuongHienTai: 0
     };
 
-    setPhongTro([...phongTro, newItem]);
-    setNewPhong({ maPhong: '', tenKhu: '', sucChua: 1 });
+    axios.post('http://localhost:8080/api/phong-tro', data)
+      .then(res => {
+        setPhongTro([...phongTro, res.data]);
+        setNewPhong({ maPT: '', maKhu: '', tenPhong: '', slToiDa: 1 });
+      })
+      .catch(err => console.error(err));
   };
 
   const deletePhong = (maPhong) => {
     if (confirm(`Xoá phòng ${maPhong}?`)) {
-      setPhongTro(phongTro.filter(p => p.maPhong !== maPhong));
+      setPhongTro(phongTro.filter((p) => p.maPhong !== maPhong));
     }
   };
 
@@ -40,22 +58,31 @@ const PhongTro = () => {
             type="text"
             placeholder="Mã phòng"
             value={newPhong.maPhong}
-            onChange={(e) => setNewPhong({ ...newPhong, maPhong: e.target.value })}
+            onChange={(e) =>
+              setNewPhong({ ...newPhong, maPhong: e.target.value })
+            }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
-          <input
-            type="text"
-            placeholder="Tên khu"
-            value={newPhong.tenKhu}
-            onChange={(e) => setNewPhong({ ...newPhong, tenKhu: e.target.value })}
+          <select
+            value={newPhong.maKhu}
+            onChange={(e) => setNewPhong({ ...newPhong, maKhu: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
-          />
+          >
+            <option value="">-- Chọn khu --</option>
+            {khuList.map(khu => (
+              <option key={khu.maKhu} value={khu.maKhu}>
+                {khu.tenKhu}
+              </option>
+            ))}
+          </select>
           <input
             type="number"
             min={1}
             placeholder="Sức chứa"
             value={newPhong.sucChua}
-            onChange={(e) => setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })}
+            onChange={(e) =>
+              setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })
+            }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
           <button
@@ -82,7 +109,10 @@ const PhongTro = () => {
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {phongTro.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-4 text-gray-500 dark:text-gray-400">
+                  <td
+                    colSpan="6"
+                    className="text-center py-4 text-gray-500 dark:text-gray-400"
+                  >
                     Chưa có phòng nào.
                   </td>
                 </tr>
