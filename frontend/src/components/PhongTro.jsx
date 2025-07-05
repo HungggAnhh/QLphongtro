@@ -1,10 +1,17 @@
 import React, { useContext, useEffect, useState } from "react";
 import { AppContext } from "../context/AppContext";
 import axios from "axios";
+import * as XLSX from "xlsx";
 const PhongTro = () => {
   const { phongTro, setPhongTro } = useContext(AppContext);
   const [editingPhong, setEditingPhong] = useState(null);
   const [chiTietPhong, setChiTietPhong] = useState(null);
+  const [filterSL, setFilterSL] = useState(0);
+  const [sortField, setSortField] = useState("maPt");
+  const [sortAsc, setSortAsc] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
   const [newPhong, setNewPhong] = useState({
     maPt: "",
     maKhu: "",
@@ -81,6 +88,51 @@ const PhongTro = () => {
       setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
     }
   };
+
+  const toggleTrangThaiThue = (phong) => {
+    const updated = { ...phong, trangThaiThue: !phong.trangThaiThue };
+    axios
+      .put(`http://localhost:8080/api/phong-tro/${phong.maPt}`, updated)
+      .then((res) => {
+        const updatedList = phongTro.map((p) =>
+          p.maPt === phong.maPt ? res.data : p
+        );
+        setPhongTro(updatedList);
+      })
+      .catch(() => alert("không cập nhật được trạng thái"));
+  };
+
+  const exportToExcel = () => {
+    const data = phongTro.map(
+      ({ maPt, maKhu, tenPhong, slToiDa, soLuongHienTai, trangThaiThue }) => ({
+        maPt,
+        maKhu,
+        tenPhong,
+        slToiDa,
+        soLuongHienTai,
+        trangThaiThue: trangThaiThue ? "Đã thuê" : "Trống",
+      })
+    );
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "DanhSachPhong");
+    XLSX.writeFile(workbook, "DanhSachPhong.xlsx");
+  };
+
+  const filteredList = phongTro
+    .filter((pt) => pt.slToiDa >= filterSL)
+    .sort((a, b) => {
+      const fieldA = a[sortField];
+      const fieldB = b[sortField];
+      return sortAsc ? (fieldA > fieldB ? 1 : -1) : fieldA < fieldB ? 1 : -1;
+    });
+
+  const paginated = filteredList.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+  const totalPages = Math.ceil(filteredList.length / itemsPerPage);
+
   //---------------------------------
   return (
     <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
@@ -145,6 +197,36 @@ const PhongTro = () => {
           >
             Thêm phòng
           </button>
+          {/*moi them  vao --------- !!!!*/}
+          <input
+            type="number"
+            placeholder="Lọc theo sức chứa tối thiểu"
+            value={filterSL}
+            onChange={(e) => setFilterSL(parseInt(e.target.value))}
+            className="border px-3 py-1 mr-4"
+          />
+          <select
+            value={sortField}
+            onChange={(e) => setSortField(e.target.value)}
+            className="border px-3 py-1 mr-2"
+          >
+            <option value="maPt">Sắp xếp theo mã</option>
+            <option value="trangThaiThue">Sắp xếp theo trạng thái</option>
+          </select>
+          <button
+            onClick={() => setSortAsc(!sortAsc)}
+            className="border px-3 py-1 mr-2"
+          >
+            {sortAsc ? "⬆️" : "⬇️"}
+          </button>
+          <button
+            onClick={exportToExcel}
+            className="bg-green-600 text-white px-4 py-1 rounded"
+          >
+            Xuất Excel
+          </button>
+
+          {/*moi them  vao --------- !!!!*/}
 
           {editingPhong && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 border-t pt-4">
@@ -220,22 +302,21 @@ const PhongTro = () => {
                   </td>
                 </tr>
               ) : (
-                phongTro.map((phong) => (
+                paginated.map((phong) => (
                   <tr key={phong.maPt}>
                     <td className="px-4 py-2">{phong.maPt}</td>
                     <td className="px-4 py-2">{phong.maKhu}</td>
                     <td className="px-4 py-2">{phong.slToiDa}</td>
                     <td className="px-4 py-2">{phong.soLuongHienTai}</td>
                     <td className="px-4 py-2">
-                      {phong.trangThaiThue ? (
-                        <span className="text-red-500 font-semibold">
-                          Đã thuê
-                        </span>
-                      ) : (
-                        <span className="text-green-600 font-semibold">
-                          Trống
-                        </span>
-                      )}
+                      <button
+                        onClick={() => toggleTrangThaiThue(phong)}
+                        className={`px-2 py-1 text-white rounded ${
+                          phong.trangThaiThue ? "bg-red-500" : "bg-green-500"
+                        }`}
+                      >
+                        {phong.trangThaiThue ? "Đã thuê" : "Trống"}
+                      </button>
                     </td>
                     <td className="px-4 py-2 text-right">
                       <button
@@ -263,7 +344,19 @@ const PhongTro = () => {
               )}
             </tbody>
           </table>
-
+          <div className="mt-4 flex gap-2">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+              <button
+                key={num}
+                onClick={() => setCurrentPage(num)}
+                className={`px-3 py-1 border rounded ${
+                  currentPage === num ? "bg-blue-500 text-white" : ""
+                }`}
+              >
+                {num}
+              </button>
+            ))}
+          </div>
           {chiTietPhong && (
             <div className="mt-10 bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow">
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
