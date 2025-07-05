@@ -5,7 +5,6 @@
 
 package com.Nhom2.Room_management_project.service;
 
-
 import com.Nhom2.Room_management_project.dto.ThietBiDTO;
 import com.Nhom2.Room_management_project.entity.ThietBi;
 import com.Nhom2.Room_management_project.mapper.ThietBiMapper;
@@ -16,10 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-/**
- *
- * @author ASUS
- */
+
 @Service
 public class ThietBiServiceImpl implements ThietBiService {
 
@@ -30,7 +26,8 @@ public class ThietBiServiceImpl implements ThietBiService {
     public List<ThietBiDTO> getAll() {
         List<ThietBi> list = thietBiRepository.findAll();
         return list.stream()
-                .map(ThietBiMapper::toDTO).collect(Collectors.toList());
+                .map(ThietBiMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -50,7 +47,8 @@ public class ThietBiServiceImpl implements ThietBiService {
     @Override
     public ThietBiDTO update(String maTb, ThietBiDTO dto) {
         ThietBi existing = thietBiRepository.findById(maTb)
-                .orElseThrow(() -> new RuntimeException("không tìm thấy thiết bị để cập nhật"));
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy thiết bị để cập nhật"));
+
         existing.setTenTb(dto.getTenTb());
         existing.setSoLuong(dto.getSoLuong());
         existing.setTinhTrang(dto.getTinhTrang());

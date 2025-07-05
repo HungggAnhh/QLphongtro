@@ -7,10 +7,6 @@ package com.Nhom2.Room_management_project.dto;
 
 import java.util.Date;
 
-import com.Nhom2.Room_management_project.entity.ThietBi;
-
-import jakarta.persistence.Column;
-
 /**
  *
  * @author ASUS

@@ -3,45 +3,50 @@ import { AppContext } from "../context/AppContext";
 import axios from "axios";
 const PhongTro = () => {
   const { phongTro, setPhongTro } = useContext(AppContext);
+  const [editingPhong, setEditingPhong] = useState(null);
   const [newPhong, setNewPhong] = useState({
-    maPT: '',
-    maKhu: '',
-    tenPhong: '',
-    slToiDa: 1
+    maPt: "",
+    maKhu: "",
+    tenPhong: "",
+    slToiDa: 1,
   });
 
   const [khuList, setKhuList] = useState([]);
   useEffect(() => {
-    axios.get('http://localhost:8080/api/khu').then(res => setKhuList(res.data)).catch(err => console.error(err));
-  },[])
+    axios
+      .get("http://localhost:8080/api/khu")
+      .then((res) => setKhuList(res.data))
+      .catch((err) => console.error(err));
+  }, []);
 
   const handleAddPhong = () => {
-    if (!newPhong.maPT || !newPhong.maKhu || !newPhong.tenPhong) {
-      alert('Vui lòng nhập đầy đủ Mã phòng, Tên phòng và chọn Khu.');
+    if (!newPhong.maPt || !newPhong.maKhu || !newPhong.tenPhong) {
+      alert("Vui lòng nhập đầy đủ Mã phòng, Tên phòng và chọn Khu.");
       return;
     }
 
     const data = {
-      maPT: newPhong.maPT,
+      maPt: newPhong.maPt,
       maKhu: newPhong.maKhu,
       tenPhong: newPhong.tenPhong,
       slToiDa: newPhong.slToiDa,
       trangThai: true,
       trangThaiThue: false,
-      soLuongHienTai: 0
+      soLuongHienTai: 0,
     };
 
-    axios.post('http://localhost:8080/api/phong-tro', data)
-      .then(res => {
+    axios
+      .post("http://localhost:8080/api/phong-tro", data)
+      .then((res) => {
         setPhongTro([...phongTro, res.data]);
-        setNewPhong({ maPT: '', maKhu: '', tenPhong: '', slToiDa: 1 });
+        setNewPhong({ maPt: "", maKhu: "", tenPhong: "", slToiDa: 1 });
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error(err));
   };
 
-  const deletePhong = (maPhong) => {
-    if (confirm(`Xoá phòng ${maPhong}?`)) {
-      setPhongTro(phongTro.filter((p) => p.maPhong !== maPhong));
+  const deletePhong = (maPt) => {
+    if (confirm(`Xoá phòng ${maPt}?`)) {
+      setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
     }
   };
 
@@ -54,37 +59,54 @@ const PhongTro = () => {
 
         {/* Form thêm phòng */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {/* Mã phòng */}
           <input
             type="text"
             placeholder="Mã phòng"
-            value={newPhong.maPhong}
-            onChange={(e) =>
-              setNewPhong({ ...newPhong, maPhong: e.target.value })
-            }
+            value={newPhong.maPt}
+            onChange={(e) => setNewPhong({ ...newPhong, maPt: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
+
+          {/* Dropdown khu */}
           <select
             value={newPhong.maKhu}
-            onChange={(e) => setNewPhong({ ...newPhong, maKhu: e.target.value })}
+            onChange={(e) =>
+              setNewPhong({ ...newPhong, maKhu: e.target.value })
+            }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           >
             <option value="">-- Chọn khu --</option>
-            {khuList.map(khu => (
+            {khuList.map((khu) => (
               <option key={khu.maKhu} value={khu.maKhu}>
                 {khu.tenKhu}
               </option>
             ))}
           </select>
+
+          {/* Tên phòng */}
+          <input
+            type="text"
+            placeholder="Tên phòng"
+            value={newPhong.tenPhong}
+            onChange={(e) =>
+              setNewPhong({ ...newPhong, tenPhong: e.target.value })
+            }
+            className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+          />
+
+          {/* Sức chứa */}
           <input
             type="number"
             min={1}
             placeholder="Sức chứa"
-            value={newPhong.sucChua}
+            value={newPhong.slToiDa}
             onChange={(e) =>
-              setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })
+              setNewPhong({ ...newPhong, slToiDa: parseInt(e.target.value) })
             }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
+
           <button
             onClick={handleAddPhong}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-md"
@@ -118,21 +140,33 @@ const PhongTro = () => {
                 </tr>
               ) : (
                 phongTro.map((phong) => (
-                  <tr key={phong.maPhong}>
-                    <td className="px-4 py-2">{phong.maPhong}</td>
-                    <td className="px-4 py-2">{phong.tenKhu}</td>
-                    <td className="px-4 py-2">{phong.sucChua}</td>
-                    <td className="px-4 py-2">{phong.soNguoi}</td>
-                    <td className="px-4 py-2">{phong.trangThai}</td>
+                  <tr key={phong.maPt}>
+                    <td className="px-4 py-2">{phong.maPt}</td>
+                    <td className="px-4 py-2">{phong.maKhu}</td>
+                    <td className="px-4 py-2">{phong.slToiDa}</td>
+                    <td className="px-4 py-2">{phong.soLuongHienTai}</td>
+                    <td className="px-4 py-2">
+                      {phong.trangThaiThue ? (
+                        <span className="text-red-500 font-semibold">
+                          Đã thuê
+                        </span>
+                      ) : (
+                        <span className="text-green-600 font-semibold">
+                          Trống
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-2 text-right">
                       <button
-                        onClick={() => deletePhong(phong.maPhong)}
+                        onClick={() => deletePhong(phong.maPt)}
                         className="text-red-600 hover:underline"
                       >
                         <i className="fas fa-trash-alt"></i> Xoá
                       </button>
                     </td>
                   </tr>
+
+                  
                 ))
               )}
             </tbody>
