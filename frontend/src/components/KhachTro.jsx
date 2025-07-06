@@ -1,74 +1,89 @@
-import React, { useContext, useState } from 'react';
-import { AppContext } from '../context/AppContext';
-
+import React, { useState, useEffect } from "react";
+import { AppContext } from "../context/AppContext";
+import axios from "axios";
 const KhachTro = () => {
-  const { khachTro, setKhachTro, phongTro, setPhongTro } = useContext(AppContext);
-
+  const [khachList, setKhachList] = useState([]);
+  const [phongList, setPhongList] = useState([]);
   const [newKhach, setNewKhach] = useState({
-    maKhach: '',
-    hoTen: '',
-    cccd: '',
-    soDienThoai: '',
-    gioiTinh: 'Nam',
-    maPhong: ''
+    maKT: "",
+    hoTen: "",
+    cccd: "",
+    sdt: "",
+    gioiTinh: "Nam",
+    maPt: "",
   });
 
+  const [editingKhach, setEditingKhach] = useState(null);
+  const [filterGT, setFilterGT] = useState("");
+  const [sortField, setSortField] = useState("maKt");
+  const [sortAsc, setSortAsc] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/khach-tro")
+      .then((res) => setKhachList(res.data));
+    axios
+      .get("http://localhost:8080/api/phong-tro")
+      .then((res) => setPhongList(res.data));
+  }, []);
+
+  //phan xu lý handle
   const handleAddKhach = () => {
-    if (!newKhach.maKhach || !newKhach.hoTen || !newKhach.maPhong) {
-      alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
-      return;
-    }
-
-    const phong = phongTro.find(p => p.maPhong === newKhach.maPhong);
-    if (!phong) {
-      alert('Mã phòng không tồn tại.');
-      return;
-    }
-    if (phong.soNguoi >= phong.sucChua) {
-      alert('Phòng đã đầy người.');
-      return;
-    }
-
-    const newItem = { ...newKhach };
-    setKhachTro([...khachTro, newItem]);
-
-    // cập nhật số người trong phòng
-    const updatedPhongTro = phongTro.map(p =>
-      p.maPhong === newKhach.maPhong
-        ? { ...p, soNguoi: p.soNguoi + 1, trangThai: 'Đang thuê' }
-        : p
-    );
-    setPhongTro(updatedPhongTro);
-
-    setNewKhach({
-      maKhach: '',
-      hoTen: '',
-      cccd: '',
-      soDienThoai: '',
-      gioiTinh: 'Nam',
-      maPhong: ''
+    axios.post("http://localhost:8080/api/khach-tro", newKhach).then((res) => {
+      setKhachList([...khachList, res.data]);
+      setNewKhach({
+        maKt: "",
+        hoTen: "",
+        cccd: "",
+        sdt: "",
+        gioiTinh: "Nam",
+        maPt: "",
+      });
     });
   };
 
-  const deleteKhach = (maKhach) => {
-    const khach = khachTro.find(k => k.maKhach === maKhach);
-    if (!khach) return;
+  const handleUpdateKhach = () => {
+    axios
+      .put(
+        `http://localhost:8080/api/khach-tro/${editingKhach.maKt}`,
+        editingKhach
+      )
+      .then((res) => {
+        const updated = khachList.map((k) =>
+          k.maKt === editingKhach.maKt ? res.data : k
+        );
+        setKhachList(updated);
+        setEditingKhach(null);
+      });
+  };
 
-    if (confirm(`Xoá khách ${khach.hoTen}?`)) {
-      setKhachTro(khachTro.filter(k => k.maKhach !== maKhach));
-
-      const updatedPhongTro = phongTro.map(p =>
-        p.maPhong === khach.maPhong
-          ? {
-              ...p,
-              soNguoi: p.soNguoi > 0 ? p.soNguoi - 1 : 0,
-              trangThai: (p.soNguoi - 1) <= 0 ? 'Trống' : p.trangThai
-            }
-          : p
-      );
-      setPhongTro(updatedPhongTro);
+  const handleDeleteKhach = (maKt) => {
+    if (window.confirm("Bạn có chắc chắn xoá khách này?")) {
+      axios
+        .delete(`http://localhost:8080/api/khach-tro/${maKt}`)
+        .then(() => {
+          setKhachList(khachList.filter((k) => k.maKt !== maKt));
+        })
+        .catch((err) => {
+          alert("Không thể  xóa vì khách đang có hợp đồng thêu !");
+          console.error(err);
+        });
     }
   };
+  const filteredList = khachList
+    .filter((k) => (filterGT ? k.gioiTinh === filterGT : true))
+    .sort((a, b) => {
+      const aVal = a[sortField];
+      const bVal = b[sortField];
+      return sortAsc ? (aVal > bVal ? 1 : -1) : aVal < bVal ? 1 : -1;
+    });
+  const paginated = filteredList.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+  const totalPages = Math.ceil(filteredList.length / itemsPerPage);
 
   return (
     <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
@@ -82,15 +97,17 @@ const KhachTro = () => {
           <input
             type="text"
             placeholder="Mã khách"
-            value={newKhach.maKhach}
-            onChange={(e) => setNewKhach({ ...newKhach, maKhach: e.target.value })}
+            value={newKhach.maKt}
+            onChange={(e) => setNewKhach({ ...newKhach, maKt: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
           <input
             type="text"
             placeholder="Họ tên"
             value={newKhach.hoTen}
-            onChange={(e) => setNewKhach({ ...newKhach, hoTen: e.target.value })}
+            onChange={(e) =>
+              setNewKhach({ ...newKhach, hoTen: e.target.value })
+            }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
           <input
@@ -103,26 +120,30 @@ const KhachTro = () => {
           <input
             type="text"
             placeholder="Số điện thoại"
-            value={newKhach.soDienThoai}
-            onChange={(e) => setNewKhach({ ...newKhach, soDienThoai: e.target.value })}
+            value={newKhach.sdt}
+            onChange={(e) => setNewKhach({ ...newKhach, sdt: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
           <select
             value={newKhach.gioiTinh}
-            onChange={(e) => setNewKhach({ ...newKhach, gioiTinh: e.target.value })}
+            onChange={(e) =>
+              setNewKhach({ ...newKhach, gioiTinh: e.target.value })
+            }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           >
             <option value="Nam">Nam</option>
             <option value="Nữ">Nữ</option>
           </select>
           <select
-            value={newKhach.maPhong}
-            onChange={(e) => setNewKhach({ ...newKhach, maPhong: e.target.value })}
+            value={newKhach.maPt}
+            onChange={(e) => setNewKhach({ ...newKhach, maPt: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           >
             <option value="">Chọn phòng</option>
-            {phongTro.map(p => (
-              <option key={p.maPhong} value={p.maPhong}>{p.maPhong}</option>
+            {phongList.map((p) => (
+              <option key={p.maPt} value={p.maPt}>
+                {p.maPt}
+              </option>
             ))}
           </select>
           <div className="md:col-span-3 text-right">
@@ -133,6 +154,90 @@ const KhachTro = () => {
               Thêm khách
             </button>
           </div>
+        </div>
+
+        {editingKhach && (
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4 border-t pt-4">
+            <input
+              placeholder="Họ tên"
+              value={editingKhach.hoTen}
+              onChange={(e) =>
+                setEditingKhach({ ...editingKhach, hoTen: e.target.value })
+              }
+              className="border px-2 py-1"
+            />
+            <input
+              placeholder="CCCD"
+              value={editingKhach.cccd}
+              onChange={(e) =>
+                setEditingKhach({ ...editingKhach, cccd: e.target.value })
+              }
+              className="border px-2 py-1"
+            />
+            <input
+              placeholder="SĐT"
+              value={editingKhach.sdt}
+              onChange={(e) =>
+                setEditingKhach({ ...editingKhach, sdt: e.target.value })
+              }
+              className="border px-2 py-1"
+            />
+            <select
+              value={editingKhach.gioiTinh}
+              onChange={(e) =>
+                setEditingKhach({ ...editingKhach, gioiTinh: e.target.value })
+              }
+              className="border px-2 py-1"
+            >
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+            <select
+              value={editingKhach.maPt}
+              onChange={(e) =>
+                setEditingKhach({ ...editingKhach, maPt: e.target.value })
+              }
+              className="border px-2 py-1"
+            >
+              {phongList.map((p) => (
+                <option key={p.maPt} value={p.maPt}>
+                  {p.tenPhong}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handleUpdateKhach}
+              className="bg-green-600 text-white px-3 py-1 rounded"
+            >
+              Cập nhật
+            </button>
+          </div>
+        )}
+
+        <div className="mb-4">
+          <select
+            value={filterGT}
+            onChange={(e) => setFilterGT(e.target.value)}
+            className="border px-2 py-1 mr-2"
+          >
+            <option value="">Lọc giới tính</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+          </select>
+          <select
+            value={sortField}
+            onChange={(e) => setSortField(e.target.value)}
+            className="border px-2 py-1 mr-2"
+          >
+            <option value="maKT">Sắp xếp theo mã</option>
+            <option value="gioiTinh">Sắp xếp theo giới tính</option>
+          </select>
+          <button
+            onClick={() => setSortAsc(!sortAsc)}
+            className="border px-3 py-1"
+          >
+            {sortAsc ? "⬆️" : "⬇️"}
+          </button>
         </div>
 
         {/* Bảng danh sách khách */}
@@ -150,27 +255,36 @@ const KhachTro = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {khachTro.length === 0 ? (
+              {phongList.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="text-center py-4 text-gray-500 dark:text-gray-400">
+                  <td
+                    colSpan="7"
+                    className="text-center py-4 text-gray-500 dark:text-gray-400"
+                  >
                     Chưa có khách nào.
                   </td>
                 </tr>
               ) : (
-                khachTro.map((khach) => (
-                  <tr key={khach.maKhach}>
-                    <td className="px-4 py-2">{khach.maKhach}</td>
+                paginated.map((khach) => (
+                  <tr key={khach.maKt}>
+                    <td className="px-4 py-2">{khach.maKt}</td>
                     <td className="px-4 py-2">{khach.hoTen}</td>
                     <td className="px-4 py-2">{khach.gioiTinh}</td>
                     <td className="px-4 py-2">{khach.cccd}</td>
-                    <td className="px-4 py-2">{khach.soDienThoai}</td>
-                    <td className="px-4 py-2">{khach.maPhong}</td>
+                    <td className="px-4 py-2">{khach.sdt}</td>
+                    <td className="px-4 py-2">{khach.maPt}</td>
                     <td className="px-4 py-2 text-right">
                       <button
-                        onClick={() => deleteKhach(khach.maKhach)}
-                        className="text-red-600 hover:underline"
+                        onClick={() => setEditingKhach(khach)}
+                        className="text-yellow-600 mr-2"
                       >
-                        <i className="fas fa-trash-alt"></i> Xoá
+                        Sửa
+                      </button>
+                      <button
+                        onClick={() => handleDeleteKhach(khach.maKt)}
+                        className="text-red-600"
+                      >
+                        Xoá
                       </button>
                     </td>
                   </tr>
@@ -179,6 +293,19 @@ const KhachTro = () => {
             </tbody>
           </table>
         </div>
+      </div>
+      <div className="mt-4 flex gap-2">
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+          <button
+            key={num}
+            onClick={() => setCurrentPage(num)}
+            className={`px-3 py-1 border rounded ${
+              currentPage === num ? "bg-blue-500 text-white" : ""
+            }`}
+          >
+            {num}
+          </button>
+        ))}
       </div>
     </section>
   );
