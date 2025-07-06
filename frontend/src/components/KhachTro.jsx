@@ -6,7 +6,7 @@ const KhachTro = () => {
   const [phongList, setPhongList] = useState([]);
   const [chuyenPhongKhach, setChuyenPhongKhach] = useState(null);
   const [newKhach, setNewKhach] = useState({
-    maKT: "",
+    maKt: "",
     hoTen: "",
     cccd: "",
     sdt: "",
