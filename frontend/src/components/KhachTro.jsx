@@ -4,6 +4,7 @@ import axios from "axios";
 const KhachTro = () => {
   const [khachList, setKhachList] = useState([]);
   const [phongList, setPhongList] = useState([]);
+  const [chuyenPhongKhach, setChuyenPhongKhach] = useState(null);
   const [newKhach, setNewKhach] = useState({
     maKT: "",
     hoTen: "",
@@ -84,6 +85,25 @@ const KhachTro = () => {
     currentPage * itemsPerPage
   );
   const totalPages = Math.ceil(filteredList.length / itemsPerPage);
+
+  const handleChuyenPhong = () => {
+    axios
+      .put(
+        `http://localhost:8080/api/khach-tro/${chuyenPhongKhach.maKt}`,
+        chuyenPhongKhach
+      )
+      .then((res) => {
+        const updatedList = khachList.map((k) =>
+          k.maKt === chuyenPhongKhach.maKt ? res.data : k
+        );
+        setKhachList(updatedList);
+        setChuyenPhongKhach(null);
+      })
+      .catch((err) => {
+        alert("Không thể chuyển phòng.");
+        console.error(err);
+      });
+  };
 
   return (
     <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
@@ -214,6 +234,43 @@ const KhachTro = () => {
           </div>
         )}
 
+        {chuyenPhongKhach && (
+          <div className="mt-4 p-4 border-t">
+            <h4 className="font-semibold mb-2">
+              Chuyển phòng cho: {chuyenPhongKhach.hoTen} (
+              {chuyenPhongKhach.maKt})
+            </h4>
+            <select
+              value={chuyenPhongKhach.maPt}
+              onChange={(e) =>
+                setChuyenPhongKhach({
+                  ...chuyenPhongKhach,
+                  maPt: e.target.value,
+                })
+              }
+              className="border px-2 py-1 mr-2"
+            >
+              {phongList.map((p) => (
+                <option key={p.maPt} value={p.maPt}>
+                  {p.tenPhong || p.maPt}
+                </option>
+              ))}
+            </select>
+            <button
+              className="bg-blue-600 text-white px-4 py-1 rounded mr-2"
+              onClick={() => handleChuyenPhong()}
+            >
+              Xác nhận
+            </button>
+            <button
+              className="bg-gray-400 text-white px-4 py-1 rounded"
+              onClick={() => setChuyenPhongKhach(null)}
+            >
+              Huỷ
+            </button>
+          </div>
+        )}
+
         <div className="mb-4">
           <select
             value={filterGT}
@@ -285,6 +342,12 @@ const KhachTro = () => {
                         className="text-red-600"
                       >
                         Xoá
+                      </button>
+                      <button
+                        onClick={() => setChuyenPhongKhach(khach)}
+                        className="text-indigo-600 mr-2"
+                      >
+                        Chuyển phòng
                       </button>
                     </td>
                   </tr>

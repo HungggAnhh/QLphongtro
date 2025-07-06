@@ -14,6 +14,9 @@ import com.Nhom2.Room_management_project.dto.KhachTroDTO;
  * @author ASUS
  */
 public interface KhachTroService {
+
+    public void chuyenPhong(String maKt, String maPhongMoi);
+
     List<KhachTroDTO> getAll();
 
     KhachTroDTO getById(String maKt);

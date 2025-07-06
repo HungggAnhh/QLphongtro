@@ -10,6 +10,8 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
@@ -25,6 +27,10 @@ public class KhachTro {
     @Id
     @Column(name = "ma_kt", length = 10)
     private String maKt;
+
+    @ManyToOne
+    @JoinColumn(name = "ma_pt", insertable = false, updatable = false)
+    private PhongTro phongTro;
 
     @Column(name = "ma_pt", length = 10)
     private String maPt;
@@ -51,13 +57,15 @@ public class KhachTro {
     public KhachTro() {
     }
 
-    public KhachTro(String maKt, String maPt, String hoTen, Date ngaySinh, String cccd, String gioiTinh, String queQuan, String sdt) {
-        this.maKt = maKt;
-        this.maPt = maPt;
-        this.hoTen = hoTen;
-        this.ngaySinh = ngaySinh;
+    public KhachTro(String cccd, String gioiTinh, String hoTen, String maKt, String maPt, Date ngaySinh,
+            PhongTro phongTro, String queQuan, String sdt) {
         this.cccd = cccd;
         this.gioiTinh = gioiTinh;
+        this.hoTen = hoTen;
+        this.maKt = maKt;
+        this.maPt = maPt;
+        this.ngaySinh = ngaySinh;
+        this.phongTro = phongTro;
         this.queQuan = queQuan;
         this.sdt = sdt;
     }
@@ -68,6 +76,14 @@ public class KhachTro {
 
     public void setMaKt(String maKt) {
         this.maKt = maKt;
+    }
+
+    public PhongTro getPhongTro() {
+        return phongTro;
+    }
+
+    public void setPhongTro(PhongTro phongTro) {
+        this.phongTro = phongTro;
     }
 
     public String getMaPt() {
@@ -125,4 +141,5 @@ public class KhachTro {
     public void setSdt(String sdt) {
         this.sdt = sdt;
     }
+
 }

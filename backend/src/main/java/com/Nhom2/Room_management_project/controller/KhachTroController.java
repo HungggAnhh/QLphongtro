@@ -8,6 +8,7 @@ package com.Nhom2.Room_management_project.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +42,8 @@ public class KhachTroController {
         return khachTroService.getAll();
     }
 
+
+
     //lay khach tro theo ma
 
     @GetMapping("/{maKt}")
@@ -61,8 +64,14 @@ public class KhachTroController {
     @PutMapping("/{maKt}")
     public KhachTroDTO update(@PathVariable String maKt, @RequestBody KhachTroDTO dto) {
         //TODO: process PUT request
-        
+
         return khachTroService.update(maKt, dto);
+    }
+    
+    @PutMapping("/{maKt}/chuyen-phong/{maPtMoi}")
+    public ResponseEntity<Void> chuyenPhong(@PathVariable String maKt, @PathVariable String maPtMoi) {
+        khachTroService.chuyenPhong(maKt, maPtMoi);
+        return ResponseEntity.ok().build();
     }
 
 

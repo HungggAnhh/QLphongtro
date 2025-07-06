@@ -15,14 +15,50 @@ import org.springframework.stereotype.Service;
 
 import com.Nhom2.Room_management_project.dto.KhachTroDTO;
 import com.Nhom2.Room_management_project.entity.KhachTro;
+import com.Nhom2.Room_management_project.entity.PhongTro;
 import com.Nhom2.Room_management_project.mapper.KhachTroMapper;
 import com.Nhom2.Room_management_project.repository.KhachTroRepository;
+import com.Nhom2.Room_management_project.repository.PhongTroRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service // Spring sẽ tự động quản lý Bean này
 public class KhachTroServiceImpl implements KhachTroService {
-
     @Autowired
     private KhachTroRepository khachTroRepository;
+
+    @Autowired
+    private PhongTroRepository phongTroRepository;
+
+    @Override
+    @Transactional
+    public void chuyenPhong(String maKt, String maPhongMoi) {
+        KhachTro khach = khachTroRepository.findById(maKt)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy khách"));
+
+        String maPhongCu = khach.getPhongTro().getMaPt();
+
+        if (maPhongCu.equals(maPhongMoi)) {
+            throw new RuntimeException("Phòng mới phải khác phòng hiện tại");
+        }
+
+        PhongTro phongCu = phongTroRepository.findById(maPhongCu)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng cũ"));
+        PhongTro phongMoi = phongTroRepository.findById(maPhongMoi)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng mới"));
+
+        // Giảm và tăng số lượng hiện tại
+        phongCu.setSoLuongHienTai(phongCu.getSoLuongHienTai() - 1);
+        phongMoi.setSoLuongHienTai(phongMoi.getSoLuongHienTai() + 1);
+
+        khach.setPhongTro(phongMoi);
+
+        phongTroRepository.save(phongCu);
+        phongTroRepository.save(phongMoi);
+        khachTroRepository.save(khach);
+    }
+
+
 
     @Override
     public List<KhachTroDTO> getAll() {
