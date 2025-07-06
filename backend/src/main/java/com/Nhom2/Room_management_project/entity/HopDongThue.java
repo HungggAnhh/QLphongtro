@@ -10,6 +10,8 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
@@ -21,6 +23,11 @@ public class HopDongThue {
     @Id
     @Column(name = "ma_hdt", length = 10)
     private String maHdt;
+
+    @ManyToOne
+    @JoinColumn(name = "ma_kt")
+    private KhachTro khachTro;
+
 
     @Column(name = "ma_kt", length = 10)
     private String maKt;
@@ -41,13 +48,14 @@ public class HopDongThue {
     public HopDongThue() {
     }
 
-    public HopDongThue(String maHdt, String maKt, Date ngayLap, Boolean trangThai, Integer tienCoc, Boolean daTraCoc) {
+    public HopDongThue(Boolean daTraCoc, KhachTro khachTro, String maHdt, String maKt, Date ngayLap, Integer tienCoc, Boolean trangThai) {
+        this.daTraCoc = daTraCoc;
+        this.khachTro = khachTro;
         this.maHdt = maHdt;
         this.maKt = maKt;
         this.ngayLap = ngayLap;
-        this.trangThai = trangThai;
         this.tienCoc = tienCoc;
-        this.daTraCoc = daTraCoc;
+        this.trangThai = trangThai;
     }
 
     public String getMaHdt() {
@@ -56,6 +64,14 @@ public class HopDongThue {
 
     public void setMaHdt(String maHdt) {
         this.maHdt = maHdt;
+    }
+
+    public KhachTro getKhachTro() {
+        return khachTro;
+    }
+
+    public void setKhachTro(KhachTro khachTro) {
+        this.khachTro = khachTro;
     }
 
     public String getMaKt() {
@@ -97,4 +113,6 @@ public class HopDongThue {
     public void setDaTraCoc(Boolean daTraCoc) {
         this.daTraCoc = daTraCoc;
     }
+
+    
 }
