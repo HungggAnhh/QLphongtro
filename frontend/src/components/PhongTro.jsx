@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { AppContext } from "../context/AppContext";
 import axios from "axios";
 import * as XLSX from "xlsx";
+
 const PhongTro = () => {
   const { phongTro, setPhongTro } = useContext(AppContext);
   const [editingPhong, setEditingPhong] = useState(null);
@@ -20,13 +21,14 @@ const PhongTro = () => {
   });
 
   const [khuList, setKhuList] = useState([]);
+
   useEffect(() => {
     axios
       .get("http://localhost:8080/api/khu")
       .then((res) => setKhuList(res.data))
       .catch((err) => console.error(err));
   }, []);
-  // ----------noi xu ly handle-------------
+
   const handleAddPhong = () => {
     if (!newPhong.maPt || !newPhong.maKhu || !newPhong.tenPhong) {
       alert("Vui lòng nhập đầy đủ Mã phòng, Tên phòng và chọn Khu.");
@@ -48,6 +50,7 @@ const PhongTro = () => {
       .then((res) => {
         setPhongTro([...phongTro, res.data]);
         setNewPhong({ maPt: "", maKhu: "", tenPhong: "", slToiDa: 1 });
+        setCurrentPage(1);
       })
       .catch((err) => console.error(err));
   };
@@ -56,7 +59,7 @@ const PhongTro = () => {
     const updated = { ...editingPhong };
 
     axios
-      .put("http://localhost:8080/api/phong-tro/${updated.maPt}", updated)
+      .put(`http://localhost:8080/api/phong-tro/${updated.maPt}`, updated)
       .then((res) => {
         const updatedList = phongTro.map((pt) =>
           pt.maPt === updated.maPt ? res.data : pt
@@ -71,7 +74,6 @@ const PhongTro = () => {
   };
 
   const handleViewChiTiet = (maPt) => {
-    console.log("maPt gửi lên:", maPt);
     axios
       .get(`http://localhost:8080/api/phong-tro/${maPt}/chi-tiet`)
       .then((res) => {
@@ -84,8 +86,16 @@ const PhongTro = () => {
   };
 
   const deletePhong = (maPt) => {
-    if (confirm(`Xoá phòng ${maPt}?`)) {
-      setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
+    if (window.confirm(`Xoá phòng ${maPt}?`)) {
+      axios
+        .delete(`http://localhost:8080/api/phong-tro/${maPt}`)
+        .then(() => {
+          setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
+        })
+        .catch((err) => {
+          console.error(err);
+          alert("Không thể xoá phòng. Có thể do liên kết dữ liệu.");
+        });
     }
   };
 
@@ -133,7 +143,6 @@ const PhongTro = () => {
   );
   const totalPages = Math.ceil(filteredList.length / itemsPerPage);
 
-  //---------------------------------
   return (
     <section className="w-full min-h-screen bg-gray-100 dark:bg-gray-900 py-10 px-4">
       <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
@@ -143,7 +152,6 @@ const PhongTro = () => {
 
         {/* Form thêm phòng */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          {/* Mã phòng */}
           <input
             type="text"
             placeholder="Mã phòng"
@@ -151,8 +159,6 @@ const PhongTro = () => {
             onChange={(e) => setNewPhong({ ...newPhong, maPt: e.target.value })}
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
-
-          {/* Dropdown khu */}
           <select
             value={newPhong.maKhu}
             onChange={(e) =>
@@ -167,8 +173,6 @@ const PhongTro = () => {
               </option>
             ))}
           </select>
-
-          {/* Tên phòng */}
           <input
             type="text"
             placeholder="Tên phòng"
@@ -178,31 +182,33 @@ const PhongTro = () => {
             }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
-
-          {/* Sức chứa */}
           <input
             type="number"
             min={1}
             placeholder="Sức chứa"
             value={newPhong.slToiDa}
             onChange={(e) =>
-              setNewPhong({ ...newPhong, slToiDa: parseInt(e.target.value) })
+              setNewPhong({
+                ...newPhong,
+                slToiDa: parseInt(e.target.value) || 1,
+              })
             }
             className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
           />
-
           <button
             onClick={handleAddPhong}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-md"
           >
             Thêm phòng
           </button>
-          {/*moi them  vao --------- !!!!*/}
+
           <input
             type="number"
             placeholder="Lọc theo sức chứa tối thiểu"
             value={filterSL}
-            onChange={(e) => setFilterSL(parseInt(e.target.value))}
+            onChange={(e) =>
+              setFilterSL(isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value))
+            }
             className="border px-3 py-1 mr-4"
           />
           <select
@@ -225,58 +231,53 @@ const PhongTro = () => {
           >
             Xuất Excel
           </button>
-
-          {/*moi them  vao --------- !!!!*/}
-
-          {editingPhong && (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 border-t pt-4">
-              <input
-                type="text"
-                value={editingPhong.tenPhong}
-                onChange={(e) =>
-                  setEditingPhong({ ...editingPhong, tenPhong: e.target.value })
-                }
-                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
-                placeholder="Tên phòng"
-              />
-
-              <input
-                type="number"
-                value={editingPhong.slToiDa}
-                onChange={(e) =>
-                  setEditingPhong({
-                    ...editingPhong,
-                    slToiDa: parseInt(e.target.value),
-                  })
-                }
-                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
-                placeholder="Sức chứa"
-                min={1}
-              />
-
-              <select
-                value={editingPhong.trangThaiThue}
-                onChange={(e) =>
-                  setEditingPhong({
-                    ...editingPhong,
-                    trangThaiThue: e.target.value === "true",
-                  })
-                }
-                className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
-              >
-                <option value="true">Đã thuê</option>
-                <option value="false">Trống</option>
-              </select>
-
-              <button
-                onClick={() => handleUpdatePhong()}
-                className="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2 rounded-md"
-              >
-                Cập nhật
-              </button>
-            </div>
-          )}
         </div>
+
+        {editingPhong && (
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 border-t pt-4">
+            <input
+              type="text"
+              value={editingPhong.tenPhong}
+              onChange={(e) =>
+                setEditingPhong({ ...editingPhong, tenPhong: e.target.value })
+              }
+              className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+              placeholder="Tên phòng"
+            />
+            <input
+              type="number"
+              value={editingPhong.slToiDa}
+              onChange={(e) =>
+                setEditingPhong({
+                  ...editingPhong,
+                  slToiDa: parseInt(e.target.value) || 1,
+                })
+              }
+              className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+              placeholder="Sức chứa"
+              min={1}
+            />
+            <select
+              value={editingPhong.trangThaiThue}
+              onChange={(e) =>
+                setEditingPhong({
+                  ...editingPhong,
+                  trangThaiThue: e.target.value === "true",
+                })
+              }
+              className="px-4 py-2 border rounded-md dark:bg-gray-700 dark:text-white"
+            >
+              <option value="true">Đã thuê</option>
+              <option value="false">Trống</option>
+            </select>
+            <button
+              onClick={() => handleUpdatePhong()}
+              className="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2 rounded-md"
+            >
+              Cập nhật
+            </button>
+          </div>
+        )}
 
         {/* Bảng danh sách phòng */}
         <div className="overflow-x-auto bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -305,7 +306,10 @@ const PhongTro = () => {
                 paginated.map((phong) => (
                   <tr key={phong.maPt}>
                     <td className="px-4 py-2">{phong.maPt}</td>
-                    <td className="px-4 py-2">{phong.maKhu}</td>
+                    <td className="px-4 py-2">
+                      {khuList.find((k) => k.maKhu === phong.maKhu)?.tenKhu ||
+                        phong.maKhu}
+                    </td>
                     <td className="px-4 py-2">{phong.slToiDa}</td>
                     <td className="px-4 py-2">{phong.soLuongHienTai}</td>
                     <td className="px-4 py-2">
@@ -323,20 +327,19 @@ const PhongTro = () => {
                         onClick={() => handleViewChiTiet(phong.maPt)}
                         className="text-indigo-600 hover:underline mr-4"
                       >
-                        <i className="fas fa-eye"></i> Xem
+                        👁️ Xem
                       </button>
-
                       <button
                         onClick={() => setEditingPhong(phong)}
                         className="text-blue-600 hover:underline mr-4"
                       >
-                        <i className="fas fa-edit"></i> Sửa
+                        ✏️ Sửa
                       </button>
                       <button
                         onClick={() => deletePhong(phong.maPt)}
                         className="text-red-600 hover:underline"
                       >
-                        <i className="fas fa-trash-alt"></i> Xoá
+                        🗑️ Xoá
                       </button>
                     </td>
                   </tr>
@@ -357,18 +360,15 @@ const PhongTro = () => {
               </button>
             ))}
           </div>
+
           {chiTietPhong && (
             <div className="mt-10 bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow">
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
                 Chi tiết phòng: {chiTietPhong.maPt}
               </h3>
-
-              {/* Khách trọ */}
               <div className="mb-4">
-                <h4 className="font-semibold text-gray-800 dark:text-white">
-                  👤 Khách trọ
-                </h4>
-                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                <h4 className="font-semibold">👤 Khách trọ</h4>
+                <ul className="list-disc pl-6 text-sm">
                   {chiTietPhong.khachTro.length === 0 ? (
                     <li>Không có khách trọ.</li>
                   ) : (
@@ -380,13 +380,9 @@ const PhongTro = () => {
                   )}
                 </ul>
               </div>
-
-              {/* Thiết bị */}
               <div className="mb-4">
-                <h4 className="font-semibold text-gray-800 dark:text-white">
-                  🧰 Thiết bị
-                </h4>
-                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                <h4 className="font-semibold">🧰 Thiết bị</h4>
+                <ul className="list-disc pl-6 text-sm">
                   {chiTietPhong.thietBiPhong.length === 0 ? (
                     <li>Không có thiết bị được cấp.</li>
                   ) : (
@@ -398,13 +394,9 @@ const PhongTro = () => {
                   )}
                 </ul>
               </div>
-
-              {/* Dịch vụ */}
               <div className="mb-4">
-                <h4 className="font-semibold text-gray-800 dark:text-white">
-                  🧾 Dịch vụ
-                </h4>
-                <ul className="list-disc pl-6 text-sm text-gray-700 dark:text-gray-300">
+                <h4 className="font-semibold">🧾 Dịch vụ</h4>
+                <ul className="list-disc pl-6 text-sm">
                   {chiTietPhong.dichVuPhong.length === 0 ? (
                     <li>Không có dịch vụ đang dùng.</li>
                   ) : (

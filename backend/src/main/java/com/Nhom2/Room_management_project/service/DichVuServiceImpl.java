@@ -1,15 +1,16 @@
 package com.Nhom2.Room_management_project.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
 import com.Nhom2.Room_management_project.dto.DichVuDTO;
 import com.Nhom2.Room_management_project.entity.DichVu;
 import com.Nhom2.Room_management_project.mapper.DichVuMapper;
 import com.Nhom2.Room_management_project.repository.DichVuRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class DichVuServiceImpl implements DichVuService {
@@ -54,6 +55,10 @@ public class DichVuServiceImpl implements DichVuService {
 
     @Override
     public void delete(String maDv) {
-        dichVuRepository.deleteById(maDv);
+        try {
+            dichVuRepository.deleteById(maDv);
+        } catch (DataIntegrityViolationException e) {
+            throw new RuntimeException("Không thể xoá dịch vụ vì đang được sử dụng trong phòng.");
+        }
     }
 }

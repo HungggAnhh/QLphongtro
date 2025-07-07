@@ -24,14 +24,12 @@ public class HopDongThue {
     @Column(name = "ma_hdt", length = 10)
     private String maHdt;
 
-    @ManyToOne
-    @JoinColumn(name = "ma_kt")
-    private KhachTro khachTro;
-
-
-    @Column(name = "ma_kt", length = 10)
+   @Column(name = "ma_kt", insertable = false, updatable = false)
     private String maKt;
 
+    @ManyToOne
+    @JoinColumn(name = "ma_kt", nullable = false)
+    private KhachTro khachTro;
     @Column(name = "ngay_lap")
     @Temporal(TemporalType.TIMESTAMP)
     private Date ngayLap;
