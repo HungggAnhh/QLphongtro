@@ -10,5 +10,7 @@ import com.Nhom2.Room_management_project.entity.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByTenDangNhap(String tenDangNhap);
+    boolean existsByTenDangNhap(String tenDangNhap);
+    
     
 }

@@ -8,25 +8,30 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "nguoidung")
+@Table(name = "nguoi_dung")
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "TenDangNhap", nullable = false, unique = true)
+    @Column(name = "ten_dang_nhap", nullable = false, unique = true)
     private String tenDangNhap;
 
-    @Column(name = "MatKhau", nullable = false)
+    @Column(name = "mat_khau", nullable = false)
     private String matKhau;
 
-    
+    @Column(name = "vai_tro")
+    private String vaiTro;
 
-    public User(Integer id, String tenDangNhap, String matKhau) {
+    public User() {
+    }
+
+    public User(Integer id, String matKhau, String tenDangNhap, String vaiTro) {
         this.id = id;
-        this.tenDangNhap = tenDangNhap;
         this.matKhau = matKhau;
+        this.tenDangNhap = tenDangNhap;
+        this.vaiTro = vaiTro;
     }
 
     public Integer getId() {
@@ -52,4 +57,13 @@ public class User {
     public void setMatKhau(String matKhau) {
         this.matKhau = matKhau;
     }
+
+    public String getVaiTro() {
+        return vaiTro;
+    }
+
+    public void setVaiTro(String vaiTro) {
+        this.vaiTro = vaiTro;
+    }
+
 }
