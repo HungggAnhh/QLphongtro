@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { AppContext } from '../context/AppContext';
-import AddTaskModal from './modals/AddTaskModal';
+import { AppContext } from '../../context/AppContext';
+import AddTaskModal from '../modals/AddTaskModal';
 const Tasks = () => {
   const { tasks, setTasks } = useContext(AppContext);
   const [filter, setFilter] = useState('all');

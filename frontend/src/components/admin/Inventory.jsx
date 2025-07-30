@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { AppContext } from '../context/AppContext';
-import AddItemModal from './modals/AddItemModal';
+import { AppContext } from '../../context/AppContext';
+import AddItemModal from '../modals/AddItemModal';
 
 const Inventory = () => {
   const [showModal, setShowModal] = useState(false);

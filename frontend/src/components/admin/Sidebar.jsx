@@ -1,5 +1,6 @@
 import React from "react";
-import avatar from "../image/icon.jpg"; // hoặc public/icon.jpg nếu bạn dùng ảnh trong public
+import avatar from "../../image/icon.jpg";
+ // hoặc public/icon.jpg nếu bạn dùng ảnh trong public
 
 const navItems = [
   { id: "dashboard", label: "Tổng quan" },

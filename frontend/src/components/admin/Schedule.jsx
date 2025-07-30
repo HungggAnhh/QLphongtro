@@ -1,6 +1,6 @@
 import React, { useContext,useEffect,useState } from 'react'; 
-import { AppContext } from '../context/AppContext';
-import AddScheduleModal from './modals/AddScheduleModal';
+import { AppContext } from '../../context/AppContext';
+import AddScheduleModal from '../modals/AddScheduleModal';
 
 const daysOfWeek = [
   'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',

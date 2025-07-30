@@ -2,14 +2,14 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const navItems = [
-  { path: "/", label: "Dashboard" },
-  { path: "/phongtro", label: "Phòng trọ" },
-  { path: "/khachtro", label: "Khách trọ" },
-  { path: "/hopdong", label: "Hợp đồng" },
-  { path: "/dichvu", label: "Dịch vụ" },
-  { path: "/hoadon", label: "Hóa đơn" },
-  { path: "/thanhtoan", label: "Thanh toán" },
-  { path: "/nguoidung", label: "Tài khoản" },
+  { path: "/admin/dashboard", label: "Dashboard" },
+  { path: "/admin/phongtro", label: "Phòng trọ" },
+  { path: "/admin/khachtro", label: "Khách trọ" },
+  { path: "/admin/hopdong", label: "Hợp đồng" },
+  { path: "/admin/dichvu", label: "Dịch vụ" },
+  { path: "/admin/hoadon", label: "Hóa đơn" },
+  { path: "/admin/thanhtoan", label: "Thanh toán" },
+  { path: "/admin/nguoidung", label: "Tài khoản" },
 ];
 
 const Navbar = () => {
@@ -28,13 +28,13 @@ const Navbar = () => {
     <header className="bg-white dark:bg-gray-800 shadow-sm">
       <div className="max-w-full mx-auto px-6 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between min-h-[88px]">
-          {/* Logo */}
-          <div className="flex items-center mr-8">
+          {/* ✅ Logo có thể click được */}
+          <Link to="/admin/dashboard" className="flex items-center mr-8">
             <i className="fas fa-home text-primary-600 dark:text-primary-400 text-4xl mr-3"></i>
             <span className="text-3xl font-bold text-gray-900 dark:text-white">
               Room Manager
             </span>
-          </div>
+          </Link>
 
           {/* Navigation menu */}
           <nav className="flex-1 hidden sm:flex overflow-x-auto space-x-8 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
@@ -51,7 +51,6 @@ const Navbar = () => {
 
           {/* Góc phải: dark mode + đăng nhập */}
           <div className="flex items-center space-x-6 ml-6">
-            {/* Dark mode toggle */}
             <button
               onClick={() => document.documentElement.classList.toggle("dark")}
               className="text-gray-600 hover:text-blue-600 dark:text-gray-400 dark:hover:text-gray-200"
@@ -67,9 +66,8 @@ const Navbar = () => {
               </svg>
             </button>
 
-            {/* Nút đăng nhập */}
             <Link
-              to="/dangnhap"
+              to="/admin/dangnhap"
               className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
             >
               Đăng nhập

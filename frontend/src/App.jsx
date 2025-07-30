@@ -1,44 +1,62 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import Dashboard from "./components/Dashboard";
-import Tasks from "./components/Tasks";
-import Inventory from "./components/Inventory";
-import Schedule from "./components/Schedule";
-import PhongTro from "./components/PhongTro";
-import KhachTro from "./components/KhachTro";
-import HopDongThue from "./components/HopDongThue";
-import DichVu from "./components/DichVu";
-import ThanhToan from "./components/ThanhToan";
-import HoaDonDienNuoc from "./components/HoaDonDienNuoc";
-import NguoiDung from "./components/NguoiDung";
-import DangNhap from "./components/DangNhap";
 import { AppProvider } from "./context/AppContext";
+
+import AdminLayout from "./layouts/AdminLayout";
+import PublicLayout from "./layouts/PublicLayout";
+
+import Dashboard from "./pages/admin/Dashboard";
+import PhongTro from "./pages/admin/PhongTro";
+import KhachTro from "./pages/admin/KhachTro";
+import HopDongThue from "./pages/admin/HopDongThue";
+import DichVu from "./pages/admin/DichVu";
+import ThanhToan from "./pages/admin/ThanhToan";
+import HoaDonDienNuoc from "./pages/admin/HoaDonDienNuoc";
+import NguoiDung from "./pages/admin/NguoiDung";
+import DangNhap from "./pages/admin/DangNhap";
+import Tasks from "./components/admin/Tasks";
+import Inventory from "./components/admin/Inventory";
+import Schedule from "./components/admin/Schedule";
+import Footer from "./components/admin/Footer";
+import Sidebar from "./components/admin/Sidebar";
+
+import Home from "./pages/public/Home";
+import Login from "./pages/public/Login";
+import ProductDetail from "./pages/public/ProductDetail";
 
 function App() {
   return (
     <AppProvider>
       <Router>
-        <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-          <Navbar />
-          <main className="flex-grow px-4 py-6">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/tasks" element={<Tasks />} />
-              <Route path="/inventory" element={<Inventory />} />
-              <Route path="/schedule" element={<Schedule />} />
-              <Route path="/phongtro" element={<PhongTro />} />
-              <Route path="/khachtro" element={<KhachTro />} />
-              <Route path="/hopdong" element={<HopDongThue />} />
-              <Route path="/dichvu" element={<DichVu />} />
-              <Route path="/thanhtoan" element={<ThanhToan />} />
-              <Route path="/hoadon" element={<HoaDonDienNuoc />} />
-              <Route path="/nguoidung" element={<NguoiDung />} />
-              <Route path="/dangnhap" element={<DangNhap />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+        <Routes>
+          {/* 👥 Trang người dùng */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/login" element={<Login />} />
+          </Route>
+
+          {/* 🛠 Trang quản trị */}
+          <Route path="/admin">
+            <Route path="dangnhap" element={<DangNhap />} />
+
+            <Route element={<AdminLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="phongtro" element={<PhongTro />} />
+              <Route path="khachtro" element={<KhachTro />} />
+              <Route path="hopdong" element={<HopDongThue />} />
+              <Route path="dichvu" element={<DichVu />} />
+              <Route path="thanhtoan" element={<ThanhToan />} />
+              <Route path="hoadon" element={<HoaDonDienNuoc />} />
+              <Route path="nguoidung" element={<NguoiDung />} />
+              <Route path="tasks" element={<Tasks />} />
+              <Route path="inventory" element={<Inventory />} />
+              <Route path="schedule" element={<Schedule />} />
+              <Route path="sidebar" element={<Sidebar />} />
+              <Route path="footer" element={<Footer />} />
+            </Route>
+          </Route>
+        </Routes>
       </Router>
     </AppProvider>
   );
