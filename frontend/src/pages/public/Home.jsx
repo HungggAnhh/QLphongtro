@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AllProduct from "../../data/Allproduct";
+import ChatWidget from "../../components/ChatWidget";
+import {useEffect} from "react";
 import {
   FaMapMarkerAlt,
   FaTag,
@@ -10,9 +12,39 @@ import {
   FaHome
 } from "react-icons/fa";
 
+
+
+
+
 const Home = () => {
   const [showAll, setShowAll] = useState(false);
-  const roomsToDisplay = showAll ? AllProduct : AllProduct.slice(0, 3);
+  const [searchKeyword, setSearchKeyword] = useState("");
+
+  const filteredRooms = AllProduct.filter((room) => {
+  const keyword = searchKeyword.toLowerCase();
+  return (
+    room.title.toLowerCase().includes(keyword) ||
+    room.location.toLowerCase().includes(keyword) ||
+    room.description.toLowerCase().includes(keyword) ||
+    room.area.toLowerCase().includes(keyword)
+  );
+  });
+  useEffect(() => {
+  if (!document.getElementById("tawk-script")) {
+    const s1 = document.createElement("script");
+    s1.async = true;
+    s1.src = "https://embed.tawk.to/688b877acab5c519251faac3/1j1ggidvg"; 
+    s1.charset = "UTF-8";
+    s1.setAttribute("crossorigin", "*");
+    s1.setAttribute("id", "tawk-script");
+
+    document.body.appendChild(s1);
+  }
+}, []);
+
+
+  
+  const roomsToDisplay = showAll ?  filteredRooms : filteredRooms.slice(0, 3);
 
   return (
     <div className="bg-gray-50">
@@ -31,10 +63,13 @@ const Home = () => {
                 type="text"
                 placeholder="Tìm kiếm theo khu vực..."
                 className="flex-1 px-4 py-3 text-gray-700 focus:outline-none"
+                 value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
               />
               <button className="bg-yellow-500 text-white px-6 py-3 hover:bg-yellow-600 transition-colors">
                 Tìm kiếm
               </button>
+             
             </div>
           </div>
         </div>
@@ -136,6 +171,7 @@ const Home = () => {
           </button>
         </div>
       </section>
+       
 
       {/* Why Choose Us Section */}
       <section className="bg-gray-100 py-16">
@@ -172,7 +208,10 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+     
     </div>
+    
   );
 };
 
