@@ -3,48 +3,42 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import AllProduct from "../../data/Allproduct";
 import ChatWidget from "../../components/ChatWidget";
-import {useEffect} from "react";
+import { useEffect } from "react";
 import {
   FaMapMarkerAlt,
   FaTag,
   FaStar,
   FaRulerCombined,
-  FaHome
+  FaHome,
 } from "react-icons/fa";
-
-
-
-
 
 const Home = () => {
   const [showAll, setShowAll] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
 
   const filteredRooms = AllProduct.filter((room) => {
-  const keyword = searchKeyword.toLowerCase();
-  return (
-    room.title.toLowerCase().includes(keyword) ||
-    room.location.toLowerCase().includes(keyword) ||
-    room.description.toLowerCase().includes(keyword) ||
-    room.area.toLowerCase().includes(keyword)
-  );
+    const keyword = searchKeyword.toLowerCase();
+    return (
+      room.title.toLowerCase().includes(keyword) ||
+      room.location.toLowerCase().includes(keyword) ||
+      room.description.toLowerCase().includes(keyword) ||
+      room.area.toLowerCase().includes(keyword)
+    );
   });
   useEffect(() => {
-  if (!document.getElementById("tawk-script")) {
-    const s1 = document.createElement("script");
-    s1.async = true;
-    s1.src = "https://embed.tawk.to/688b877acab5c519251faac3/1j1ggidvg"; 
-    s1.charset = "UTF-8";
-    s1.setAttribute("crossorigin", "*");
-    s1.setAttribute("id", "tawk-script");
+    if (!document.getElementById("tawk-script")) {
+      const s1 = document.createElement("script");
+      s1.async = true;
+      s1.src = "https://embed.tawk.to/688b9d227e917b19269bf4f8/1j1glrk4l";
+      s1.charset = "UTF-8";
+      s1.setAttribute("crossorigin", "*");
+      s1.setAttribute("id", "tawk-script");
 
-    document.body.appendChild(s1);
-  }
-}, []);
+      document.body.appendChild(s1);
+    }
+  }, []);
 
-
-  
-  const roomsToDisplay = showAll ?  filteredRooms : filteredRooms.slice(0, 3);
+  const roomsToDisplay = showAll ? filteredRooms : filteredRooms.slice(0, 3);
 
   return (
     <div className="bg-gray-50">
@@ -63,13 +57,12 @@ const Home = () => {
                 type="text"
                 placeholder="Tìm kiếm theo khu vực..."
                 className="flex-1 px-4 py-3 text-gray-700 focus:outline-none"
-                 value={searchKeyword}
-                  onChange={(e) => setSearchKeyword(e.target.value)}
+                value={searchKeyword}
+                onChange={(e) => setSearchKeyword(e.target.value)}
               />
               <button className="bg-yellow-500 text-white px-6 py-3 hover:bg-yellow-600 transition-colors">
                 Tìm kiếm
               </button>
-             
             </div>
           </div>
         </div>
@@ -84,11 +77,15 @@ const Home = () => {
               <div className="text-gray-600">Phòng trọ</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">1000+</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">
+                1000+
+              </div>
               <div className="text-gray-600">Khách hàng hài lòng</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-purple-600 mb-2">24/7</div>
+              <div className="text-3xl font-bold text-purple-600 mb-2">
+                24/7
+              </div>
               <div className="text-gray-600">Hỗ trợ khách hàng</div>
             </div>
           </div>
@@ -98,9 +95,12 @@ const Home = () => {
       {/* Danh sách phòng */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-4">Phòng trọ nổi bật</h2>
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">
+            Phòng trọ nổi bật
+          </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Những phòng trọ được đánh giá cao nhất, với đầy đủ tiện nghi và vị trí thuận lợi
+            Những phòng trọ được đánh giá cao nhất, với đầy đủ tiện nghi và vị
+            trí thuận lợi
           </p>
         </div>
 
@@ -132,7 +132,9 @@ const Home = () => {
                 </h3>
                 <div className="flex items-start text-gray-600 mb-4">
                   <FaMapMarkerAlt className="text-red-500 mr-2 mt-1 flex-shrink-0" />
-                  <span className="text-sm leading-relaxed">{room.location}</span>
+                  <span className="text-sm leading-relaxed">
+                    {room.location}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-3 mb-4">
                   <div className="flex items-center bg-gray-50 px-3 py-1 rounded-lg text-sm text-gray-700">
@@ -171,14 +173,17 @@ const Home = () => {
           </button>
         </div>
       </section>
-       
 
       {/* Why Choose Us Section */}
       <section className="bg-gray-100 py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4">Tại sao chọn chúng tôi?</h2>
-            <p className="text-gray-600">Những lý do khiến bạn nên tin tưởng dịch vụ của chúng tôi</p>
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">
+              Tại sao chọn chúng tôi?
+            </h2>
+            <p className="text-gray-600">
+              Những lý do khiến bạn nên tin tưởng dịch vụ của chúng tôi
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -187,7 +192,9 @@ const Home = () => {
                 <FaHome className="text-blue-600 text-2xl" />
               </div>
               <h3 className="font-bold text-lg mb-2">Phòng trọ chất lượng</h3>
-              <p className="text-gray-600">Tất cả phòng trọ đều được kiểm tra và đảm bảo chất lượng</p>
+              <p className="text-gray-600">
+                Tất cả phòng trọ đều được kiểm tra và đảm bảo chất lượng
+              </p>
             </div>
 
             <div className="text-center p-6 bg-white rounded-lg shadow-md">
@@ -195,7 +202,9 @@ const Home = () => {
                 <FaTag className="text-green-600 text-2xl" />
               </div>
               <h3 className="font-bold text-lg mb-2">Giá cả hợp lý</h3>
-              <p className="text-gray-600">Cam kết giá tốt nhất thị trường, không phí ẩn</p>
+              <p className="text-gray-600">
+                Cam kết giá tốt nhất thị trường, không phí ẩn
+              </p>
             </div>
 
             <div className="text-center p-6 bg-white rounded-lg shadow-md">
@@ -203,15 +212,14 @@ const Home = () => {
                 <FaStar className="text-purple-600 text-2xl" />
               </div>
               <h3 className="font-bold text-lg mb-2">Hỗ trợ tận tình</h3>
-              <p className="text-gray-600">Đội ngũ tư vấn chuyên nghiệp, hỗ trợ 24/7</p>
+              <p className="text-gray-600">
+                Đội ngũ tư vấn chuyên nghiệp, hỗ trợ 24/7
+              </p>
             </div>
           </div>
         </div>
       </section>
-
-     
     </div>
-    
   );
 };
 

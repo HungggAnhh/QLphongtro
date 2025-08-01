@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route,Navigate } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 
 import AdminLayout from "./layouts/AdminLayout";
@@ -37,6 +37,7 @@ function App() {
 
           {/* 🛠 Trang quản trị */}
           <Route path="/admin">
+            <Route index element={<Navigate to="dangnhap" replace />} />
             <Route path="dangnhap" element={<DangNhap />} />
 
             <Route element={<AdminLayout />}>
