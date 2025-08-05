@@ -1,6 +1,6 @@
 import React from "react";
-import avatar from "../../image/icon.jpg";
- // hoặc public/icon.jpg nếu bạn dùng ảnh trong public
+import { NavLink } from "react-router-dom";
+import avatar from "../../image/icon.jpg"; // ảnh avatar (nên đặt trong /src/image/)
 
 const navItems = [
   { id: "dashboard", label: "Tổng quan" },
@@ -13,12 +13,7 @@ const navItems = [
   { id: "nguoidung", label: "Tài khoản" },
 ];
 
-const Sidebar = ({ activeSection, setActiveSection }) => {
-  const navClass = (id) =>
-    activeSection === id
-      ? "text-white bg-blue-600 px-8 py-4 rounded font-semibold"
-      : "text-blue-100 hover:bg-blue-600 px-4 py-2 rounded";
-
+const Sidebar = () => {
   return (
     <aside className="w-64 bg-blue-700 text-white h-screen flex flex-col">
       {/* Phần avatar + nút Đăng nhập */}
@@ -26,29 +21,31 @@ const Sidebar = ({ activeSection, setActiveSection }) => {
         <img
           src={avatar}
           alt="avatar"
-          className="w-30 h-25 rounded-full border-4 border-white mb-2"
+          className="w-24 h-24 rounded-full border-4 border-white mb-4 object-cover"
         />
-
-        {/* ✅ Box Đăng nhập có thể bấm được */}
-        <button
-          onClick={() => setActiveSection("dangnhap")}
-          className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-8 py-4 rounded shadow"
+        <NavLink
+          to="/admin/dangnhap"
+          className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-8 py-3 rounded shadow transition"
         >
           Đăng nhập
-        </button>
+        </NavLink>
       </div>
 
       {/* Danh sách menu chính */}
-      <div className="flex-1 px-8">
-        <nav className="flex flex-col space-y-3">
+      <div className="flex-1 px-4">
+        <nav className="flex flex-col space-y-2">
           {navItems.map((item) => (
-            <button
+            <NavLink
               key={item.id}
-              onClick={() => setActiveSection(item.id)}
-              className={navClass(item.id)}
+              to={`/admin/${item.id}`}
+              className={({ isActive }) =>
+                isActive
+                  ? "bg-blue-600 text-white px-6 py-3 rounded font-semibold"
+                  : "text-blue-100 hover:bg-blue-600 px-6 py-3 rounded transition"
+              }
             >
               {item.label}
-            </button>
+            </NavLink>
           ))}
         </nav>
       </div>
