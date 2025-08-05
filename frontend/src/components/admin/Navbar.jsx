@@ -8,13 +8,10 @@ const navItems = [
   { path: "/admin/hopdong", label: "Hợp đồng" },
   { path: "/admin/dichvu", label: "Dịch vụ" },
   { path: "/admin/hoadon", label: "Hóa đơn" },
-  { path: "/admin/thanhtoan", label: "Thanh toán" },
+  { path: "/admin/thanhtoan", label: "Thanh toán" },  
   { path: "/admin/nguoidung", label: "Tài khoản" },
-<<<<<<< HEAD
-  { path: "/admin/them-bai-dang", label: "Thêm bài đăng" },
-=======
   { path: "/admin/themphong", label: "Thêm Phòng" },
->>>>>>> 55bb89a (Mô tả thay đổi)
+
 ];
 
 const Navbar = () => {
