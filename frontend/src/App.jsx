@@ -15,6 +15,7 @@ import ThanhToan from "./pages/admin/ThanhToan";
 import HoaDonDienNuoc from "./pages/admin/HoaDonDienNuoc";
 import NguoiDung from "./pages/admin/NguoiDung";
 import DangNhap from "./pages/admin/DangNhap";
+import ThemPhong from "./pages/admin/ThemPhong";
 import Tasks from "./components/admin/Tasks";
 import Inventory from "./components/admin/Inventory";
 import Schedule from "./components/admin/Schedule";
@@ -42,7 +43,6 @@ function App() {
           <Route path="/admin">
             {/**/}
             {/*<Route index element={<Navigate to="dangnhap" replace />} />*/}
-            
             <Route path="dangnhap" element={<DangNhap />} />
 
             <Route element={<AdminLayout />}>
@@ -55,7 +55,11 @@ function App() {
               <Route path="thanhtoan" element={<ThanhToan />} />
               <Route path="hoadon" element={<HoaDonDienNuoc />} />
               <Route path="nguoidung" element={<NguoiDung />} />
+
               <Route path="them-bai-dang" element={<AddBaiDangForm />} />
+
+
+              <Route path="themphong" element={<ThemPhong />} />
 
               <Route path="tasks" element={<Tasks />} />
               <Route path="inventory" element={<Inventory />} />

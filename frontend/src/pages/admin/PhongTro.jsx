@@ -9,13 +9,32 @@ const PhongTro = () => {
   const [filterStatus, setFilterStatus] = useState('all');
 
   const handleAddPhong = () => {
-    if (!newPhong.maPhong || !newPhong.tenKhu) {
-      alert('Vui lòng nhập đầy đủ mã phòng và tên khu.');
+    // Validate inputs
+    if (!newPhong.maPhong || !newPhong.maPhong.trim()) {
+      alert('Vui lòng nhập mã phòng.');
+      return;
+    }
+    
+    if (!newPhong.tenKhu || !newPhong.tenKhu.trim()) {
+      alert('Vui lòng nhập tên khu.');
+      return;
+    }
+    
+    if (newPhong.sucChua < 1 || newPhong.sucChua > 10) {
+      alert('Sức chứa phải từ 1 đến 10 người.');
+      return;
+    }
+    
+    // Check for duplicate room code
+    if (phongTro.some(p => p.maPhong.toLowerCase() === newPhong.maPhong.trim().toLowerCase())) {
+      alert('Mã phòng đã tồn tại. Vui lòng chọn mã khác.');
       return;
     }
 
     const newItem = {
       ...newPhong,
+      maPhong: newPhong.maPhong.trim(),
+      tenKhu: newPhong.tenKhu.trim(),
       soNguoi: 0,
       trangThai: 'Trống'
     };

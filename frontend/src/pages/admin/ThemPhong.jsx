@@ -1,0 +1,519 @@
+import React, { useState, useEffect } from "react";
+import {
+  Home, MapPin, Ruler, Users, Wifi, Car, Shield, Tv, 
+  Snowflake, Fan, Refrigerator, Bed, Package, BookOpen,
+  Camera, Plus, X, Upload, Save, Eye, DollarSign,
+  Phone, Mail, User, Building, FileText, Settings,
+  ChevronLeft, ChevronRight, Check
+} from "lucide-react";
+
+const ThemPhongTro = () => {
+  const [formData, setFormData] = useState({
+    ma_phong: '',
+    ma_khu: '',
+    ten_phong: '',
+    dia_chi: '',
+    kich_thuoc: '',
+    loai_phong: 'Phòng đơn',
+    wc_rieng: false,
+    mo_ta: '',
+    gia_tien: '',
+    ten_nguoi_lien_he: '',
+    so_dien_thoai: '',
+    email: '',
+    trang_thai: 'draft'
+  });
+
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [images, setImages] = useState([]);
+  const [previewImages, setPreviewImages] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+
+  // Dữ liệu mẫu cho khu và tiện nghi
+  const khuData = [
+    { MaKhu: 'K001', TenKhu: 'Khu A', GiaTien: 2500000 },
+    { MaKhu: 'K002', TenKhu: 'Khu B', GiaTien: 3000000 },
+    { MaKhu: 'K003', TenKhu: 'Khu C', GiaTien: 2800000 },
+    { MaKhu: 'K004', TenKhu: 'Khu D', GiaTien: 3200000 },
+    { MaKhu: 'K005', TenKhu: 'Khu E', GiaTien: 2700000 }
+  ];
+
+  const tienNghiData = [
+    { id: 1, ten_tien_nghi: 'Máy lạnh', icon: Snowflake, nhom: 'dien_tu' },
+    { id: 2, ten_tien_nghi: 'Quạt', icon: Fan, nhom: 'dien_tu' },
+    { id: 3, ten_tien_nghi: 'Tivi', icon: Tv, nhom: 'dien_tu' },
+    { id: 4, ten_tien_nghi: 'Tủ lạnh', icon: Refrigerator, nhom: 'dien_tu' },
+    { id: 6, ten_tien_nghi: 'Giường', icon: Bed, nhom: 'noi_that' },
+    { id: 7, ten_tien_nghi: 'Tủ quần áo', icon: Package, nhom: 'noi_that' },
+    { id: 8, ten_tien_nghi: 'Bàn học', icon: BookOpen, nhom: 'noi_that' },
+    { id: 9, ten_tien_nghi: 'WiFi', icon: Wifi, nhom: 'tien_ich' },
+    { id: 10, ten_tien_nghi: 'Bãi đỗ xe', icon: Car, nhom: 'tien_ich' },
+    { id: 12, ten_tien_nghi: 'An ninh 24/7', icon: Shield, nhom: 'tien_ich' }
+  ];
+
+  const loaiPhongOptions = ['Phòng đơn', 'Phòng đôi', 'Phòng studio', 'Phòng gia đình'];
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const handleAmenityToggle = (amenityId) => {
+    setSelectedAmenities(prev => 
+      prev.includes(amenityId) 
+        ? prev.filter(id => id !== amenityId)
+        : [...prev, amenityId]
+    );
+  };
+
+  const handleImageUpload = (e) => {
+    const files = Array.from(e.target.files);
+    const newImages = files.map(file => ({
+      file,
+      id: Math.random().toString(36).substr(2, 9),
+      preview: URL.createObjectURL(file)
+    }));
+    
+    setImages(prev => [...prev, ...newImages]);
+    setPreviewImages(prev => [...prev, ...newImages.map(img => img.preview)]);
+  };
+
+  const removeImage = (index) => {
+    setImages(prev => prev.filter((_, i) => i !== index));
+    setPreviewImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async () => {
+    setIsLoading(true);
+
+    // Simulate API call
+    setTimeout(() => {
+      console.log('Form Data:', formData);
+      console.log('Selected Amenities:', selectedAmenities);
+      console.log('Images:', images);
+      
+      alert('Thêm phòng trọ thành công!');
+      setIsLoading(false);
+      
+      // Reset form
+      setFormData({
+        ma_phong: '',
+        ma_khu: '',
+        ten_phong: '',
+        dia_chi: '',
+        kich_thuoc: '',
+        loai_phong: 'Phòng đơn',
+        wc_rieng: false,
+        mo_ta: '',
+        gia_tien: '',
+        ten_nguoi_lien_he: '',
+        so_dien_thoai: '',
+        email: '',
+        trang_thai: 'draft'
+      });
+      setSelectedAmenities([]);
+      setImages([]);
+      setPreviewImages([]);
+      setCurrentStep(1);
+    }, 2000);
+  };
+
+  const handleNextStep = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const InputField = ({ label, name, type = "text", placeholder, icon: Icon, required = false, options = [] }) => (
+    <div className="space-y-2">
+      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <div className="relative">
+        {Icon && (
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+            <Icon size={20} />
+          </div>
+        )}
+        {type === 'select' ? (
+          <select
+            name={name}
+            value={formData[name]}
+            onChange={handleInputChange}
+            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200`}
+          >
+            {options.map(option => (
+              <option key={option.value || option} value={option.value || option}>
+                {option.label || option}
+              </option>
+            ))}
+          </select>
+        ) : type === 'textarea' ? (
+          <textarea
+            name={name}
+            value={formData[name]}
+            onChange={handleInputChange}
+            placeholder={placeholder}
+            rows={4}
+            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none`}
+          />
+        ) : (
+          <input
+            type={type}
+            name={name}
+            value={formData[name]}
+            onChange={handleInputChange}
+            placeholder={placeholder}
+            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200`}
+          />
+        )}
+      </div>
+    </div>
+  );
+
+  const StepIndicator = () => (
+    <div className="flex items-center justify-center space-x-4 mb-8">
+      {[1, 2, 3].map((step) => (
+        <div key={step} className="flex items-center">
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
+            currentStep >= step 
+              ? 'bg-indigo-600 text-white shadow-lg' 
+              : 'bg-gray-200 text-gray-500'
+          }`}>
+            {currentStep > step ? <Check size={20} /> : step}
+          </div>
+          {step < 3 && (
+            <div className={`w-16 h-1 mx-2 transition-all duration-300 ${
+              currentStep > step ? 'bg-indigo-600' : 'bg-gray-200'
+            }`} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-indigo-900 dark:to-purple-900 py-8 px-4">
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-gray-700/50 overflow-hidden">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-8 text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="p-4 bg-white/20 rounded-full backdrop-blur-sm">
+                <Home size={32} className="text-white" />
+              </div>
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-2">Thêm Phòng Trọ Mới</h1>
+            <p className="text-white/80">Đăng tin cho thuê phòng trọ của bạn</p>
+          </div>
+
+          <div className="p-8">
+            <StepIndicator />
+
+            <div className="space-y-8">
+              {/* Step 1: Thông tin cơ bản */}
+              {currentStep === 1 && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3 mb-6">
+                    <Building className="text-indigo-600" />
+                    Thông tin cơ bản
+                  </h2>
+
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <InputField
+                      label="Mã phòng"
+                      name="ma_phong"
+                      placeholder="VD: P006"
+                      icon={Home}
+                      required
+                    />
+                    
+                    <InputField
+                      label="Khu"
+                      name="ma_khu"
+                      type="select"
+                      icon={Building}
+                      required
+                      options={[
+                        { value: '', label: 'Chọn khu' },
+                        ...khuData.map(khu => ({
+                          value: khu.MaKhu,
+                          label: `${khu.TenKhu} - ${khu.GiaTien.toLocaleString()}đ`
+                        }))
+                      ]}
+                    />
+
+                    <InputField
+                      label="Tên phòng"
+                      name="ten_phong"
+                      placeholder="VD: Phòng 103 - Khu A"
+                      icon={Home}
+                      required
+                    />
+
+                    <InputField
+                      label="Loại phòng"
+                      name="loai_phong"
+                      type="select"
+                      icon={Users}
+                      options={loaiPhongOptions}
+                    />
+
+                    <InputField
+                      label="Kích thước"
+                      name="kich_thuoc"
+                      placeholder="VD: 25m²"
+                      icon={Ruler}
+                    />
+
+                    <InputField
+                      label="Giá tiền (VNĐ)"
+                      name="gia_tien"
+                      type="number"
+                      placeholder="VD: 2500000"
+                      icon={DollarSign}
+                      required
+                    />
+                  </div>
+
+                  <InputField
+                    label="Địa chỉ"
+                    name="dia_chi"
+                    placeholder="VD: 123 Nguyễn Văn Linh, Quận 7, TP.HCM"
+                    icon={MapPin}
+                    required
+                  />
+
+                  <div className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      id="wc_rieng"
+                      name="wc_rieng"
+                      checked={formData.wc_rieng}
+                      onChange={handleInputChange}
+                      className="w-5 h-5 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500"
+                    />
+                    <label htmlFor="wc_rieng" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Có WC riêng
+                    </label>
+                  </div>
+
+                  <InputField
+                    label="Mô tả chi tiết"
+                    name="mo_ta"
+                    type="textarea"
+                    placeholder="Mô tả chi tiết về phòng trọ..."
+                    icon={FileText}
+                  />
+                </div>
+              )}
+
+              {/* Step 2: Tiện nghi */}
+              {currentStep === 2 && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3 mb-6">
+                    <Settings className="text-indigo-600" />
+                    Tiện nghi & Dịch vụ
+                  </h2>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {tienNghiData.map((amenity) => {
+                      const Icon = amenity.icon;
+                      const isSelected = selectedAmenities.includes(amenity.id);
+                      
+                      return (
+                        <div
+                          key={amenity.id}
+                          onClick={() => handleAmenityToggle(amenity.id)}
+                          className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md ${
+                            isSelected
+                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
+                              : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300'
+                          }`}
+                        >
+                          <div className="flex flex-col items-center text-center space-y-2">
+                            <Icon 
+                              size={24} 
+                              className={isSelected ? 'text-indigo-600' : 'text-gray-500'} 
+                            />
+                            <span className={`text-sm font-medium ${
+                              isSelected ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-300'
+                            }`}>
+                              {amenity.ten_tien_nghi}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Ảnh và thông tin liên hệ */}
+              {currentStep === 3 && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3 mb-6">
+                    <Camera className="text-indigo-600" />
+                    Ảnh & Liên hệ
+                  </h2>
+
+                  {/* Upload ảnh */}
+                  <div className="space-y-4">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      Ảnh phòng trọ
+                    </label>
+                    
+                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-indigo-400 transition-colors">
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                        id="image-upload"
+                      />
+                      <label htmlFor="image-upload" className="cursor-pointer">
+                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                        <p className="text-gray-600 dark:text-gray-400">
+                          Click để chọn ảnh hoặc kéo thả vào đây
+                        </p>
+                      </label>
+                    </div>
+
+                    {/* Preview ảnh */}
+                    {previewImages.length > 0 && (
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {previewImages.map((preview, index) => (
+                          <div key={index} className="relative group">
+                            <img
+                              src={preview}
+                              alt={`Preview ${index}`}
+                              className="w-full h-32 object-cover rounded-lg"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index)}
+                              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Thông tin liên hệ */}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <InputField
+                      label="Tên người liên hệ"
+                      name="ten_nguoi_lien_he"
+                      placeholder="VD: Nguyễn Văn A"
+                      icon={User}
+                      required
+                    />
+
+                    <InputField
+                      label="Số điện thoại"
+                      name="so_dien_thoai"
+                      type="tel"
+                      placeholder="VD: 0901234567"
+                      icon={Phone}
+                      required
+                    />
+
+                    <div className="md:col-span-2">
+                      <InputField
+                        label="Email"
+                        name="email"
+                        type="email"
+                        placeholder="VD: example@email.com"
+                        icon={Mail}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Trạng thái */}
+                  <InputField
+                    label="Trạng thái"
+                    name="trang_thai"
+                    type="select"
+                    icon={Eye}
+                    options={[
+                      { value: 'draft', label: 'Nháp' },
+                      { value: 'published', label: 'Đã xuất bản' },
+                      { value: 'hidden', label: 'Ẩn' }
+                    ]}
+                  />
+                </div>
+              )}
+
+              {/* Navigation buttons */}
+              <div className="flex justify-between items-center pt-6 border-t border-gray-200 dark:border-gray-700">
+                <button
+                  type="button"
+                  onClick={handlePrevStep}
+                  disabled={currentStep === 1}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
+                    currentStep === 1
+                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  <ChevronLeft size={20} />
+                  Quay lại
+                </button>
+
+                {currentStep < 3 ? (
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-all duration-200"
+                  >
+                    Tiếp theo
+                    <ChevronRight size={20} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={isLoading}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
+                      isLoading
+                        ? 'bg-gray-400 text-white cursor-not-allowed'
+                        : 'bg-green-600 text-white hover:bg-green-700'
+                    }`}
+                  >
+                    {isLoading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                        Đang xử lý...
+                      </>
+                    ) : (
+                      <>
+                        <Save size={20} />
+                        Thêm phòng trọ
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ThemPhongTro;

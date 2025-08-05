@@ -15,12 +15,22 @@ export const AppProvider = ({ children }) => {
 
   // Lấy dữ liệu từ localStorage khi bắt đầu
   useEffect(() => {
-    setPhongTro(JSON.parse(localStorage.getItem("phongTro")) || []);
-    setKhachTro(JSON.parse(localStorage.getItem("khachTro")) || []);
-    setThanhToan(JSON.parse(localStorage.getItem("thanhToan")) || []);
-    setTasks(JSON.parse(localStorage.getItem("tasks")) || []);
-    setInventory(JSON.parse(localStorage.getItem("inventory")) || []);
-    setSchedule(JSON.parse(localStorage.getItem("schedule")) || []);
+    const safeParse = (key, defaultValue = []) => {
+      try {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : defaultValue;
+      } catch (error) {
+        console.error(`Error parsing ${key} from localStorage:`, error);
+        return defaultValue;
+      }
+    };
+
+    setPhongTro(safeParse("phongTro"));
+    setKhachTro(safeParse("khachTro"));
+    setThanhToan(safeParse("thanhToan"));
+    setTasks(safeParse("tasks"));
+    setInventory(safeParse("inventory"));
+    setSchedule(safeParse("schedule"));
   }, []);
 
   // Cập nhật localStorage khi dữ liệu thay đổi
