@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "nguoi_dung")
-public class User {
+public class NguoiDung {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,10 +24,10 @@ public class User {
     @Column(name = "vai_tro")
     private String vaiTro;
 
-    public User() {
+    public NguoiDung() {
     }
 
-    public User(Integer id, String matKhau, String tenDangNhap, String vaiTro) {
+    public NguoiDung(Integer id, String matKhau, String tenDangNhap, String vaiTro) {
         this.id = id;
         this.matKhau = matKhau;
         this.tenDangNhap = tenDangNhap;

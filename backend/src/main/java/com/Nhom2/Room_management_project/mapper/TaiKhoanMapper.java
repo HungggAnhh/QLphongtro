@@ -6,14 +6,14 @@
     package com.Nhom2.Room_management_project.mapper;
 
     import com.Nhom2.Room_management_project.dto.TaiKhoanDTO;
-    import com.Nhom2.Room_management_project.entity.User;
+    import com.Nhom2.Room_management_project.entity.NguoiDung;
 
     /**
      *
      * @author ASUS
      */
     public class TaiKhoanMapper {
-        public static TaiKhoanDTO toDTO(User entity) {
+        public static TaiKhoanDTO toDTO(NguoiDung entity) {
         TaiKhoanDTO dto = new TaiKhoanDTO();
         dto.setId(entity.getId());
         dto.setTenDangNhap(entity.getTenDangNhap());
@@ -22,9 +22,9 @@
         return dto;
     }
 
-    public static User toEntity(TaiKhoanDTO dto) {
+    public static NguoiDung toEntity(TaiKhoanDTO dto) {
             
-            User entity = new User();
+            NguoiDung entity = new NguoiDung();
             entity.setId(dto.getId());
             entity.setTenDangNhap(dto.getTenDangNhap());
             entity.setMatKhau(dto.getMatKhau());

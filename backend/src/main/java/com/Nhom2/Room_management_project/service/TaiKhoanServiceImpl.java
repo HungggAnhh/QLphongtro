@@ -13,15 +13,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.Nhom2.Room_management_project.dto.TaiKhoanDTO;
-import com.Nhom2.Room_management_project.entity.User;
+import com.Nhom2.Room_management_project.entity.NguoiDung;
 import com.Nhom2.Room_management_project.mapper.TaiKhoanMapper;
-import com.Nhom2.Room_management_project.repository.UserRepository;
+import com.Nhom2.Room_management_project.repository.NguoiDungRepository;
 
 @Service
 public class TaiKhoanServiceImpl implements TaiKhoanService {
 
     @Autowired
-    private UserRepository userRepository;
+    private NguoiDungRepository userRepository;
 
     @Override
     public List<TaiKhoanDTO> getAll() {
@@ -38,31 +38,31 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
         }
 
         // Chuyển DTO thành Entity
-        User user = TaiKhoanMapper.toEntity(dto);
-        User saved = userRepository.save(user);
+        NguoiDung user = TaiKhoanMapper.toEntity(dto);
+        NguoiDung saved = userRepository.save(user);
         return TaiKhoanMapper.toDTO(saved);
     }
 
     @Override
     public TaiKhoanDTO update(String tenDangNhap, TaiKhoanDTO dto) {
-        Optional<User> optionalUser = userRepository.findByTenDangNhap(tenDangNhap);
+        Optional<NguoiDung> optionalUser = userRepository.findByTenDangNhap(tenDangNhap);
         if (optionalUser.isEmpty()) {
             throw new RuntimeException("Không tìm thấy người dùng");
         }
 
-        User user = optionalUser.get();
+        NguoiDung user = optionalUser.get();
         user.setMatKhau(dto.getMatKhau());
 
         // ✅ Sửa tại đây: cập nhật vai trò
         user.setVaiTro(dto.getVaiTro());
 
-        User updated = userRepository.save(user);
+        NguoiDung updated = userRepository.save(user);
         return TaiKhoanMapper.toDTO(updated);
     }
 
     @Override
     public void delete(String tenDangNhap) {
-        Optional<User> optionalUser = userRepository.findByTenDangNhap(tenDangNhap);
+        Optional<NguoiDung> optionalUser = userRepository.findByTenDangNhap(tenDangNhap);
         if (optionalUser.isPresent()) {
             userRepository.delete(optionalUser.get());
         } else {

@@ -5,11 +5,11 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.Nhom2.Room_management_project.entity.User;
+import com.Nhom2.Room_management_project.entity.NguoiDung;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, Integer> {
-    Optional<User> findByTenDangNhap(String tenDangNhap);
+public interface NguoiDungRepository extends JpaRepository<NguoiDung, Integer> {
+    Optional<NguoiDung> findByTenDangNhap(String tenDangNhap);
     boolean existsByTenDangNhap(String tenDangNhap);
     
     

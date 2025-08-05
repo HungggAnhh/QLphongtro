@@ -10,6 +10,7 @@ const navItems = [
   { path: "/admin/hoadon", label: "Hóa đơn" },
   { path: "/admin/thanhtoan", label: "Thanh toán" },
   { path: "/admin/nguoidung", label: "Tài khoản" },
+  { path: "/admin/them-bai-dang", label: "Thêm bài đăng" },
 ];
 
 const Navbar = () => {

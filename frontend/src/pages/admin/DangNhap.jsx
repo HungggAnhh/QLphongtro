@@ -3,6 +3,8 @@ import {
   User, Lock, Mail, Eye, EyeOff, LogIn, UserPlus,
   KeyRound, ArrowLeft, Send, Sparkles, Shield, Heart
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 
 // ✅ TÁCH COMPONENT InputField RA NGOÀI
 const InputField = ({
@@ -10,7 +12,7 @@ const InputField = ({
   placeholder,
   value,
   onChange,
-  //icon: Icon,
+  icon: Icon,
   showToggle = false,
   onToggleShow,
   autoComplete = "off"
@@ -45,6 +47,8 @@ const DangNhap = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const navigate = useNavigate();
+
 
   const [loginForm, setLoginForm] = useState({ tenDangNhap: "", matKhau: "" });
   const [resetForm, setResetForm] = useState({ tenDangNhap: "", email: "" });
@@ -59,6 +63,11 @@ const DangNhap = () => {
     setMounted(true);
   }, []);
 
+ 
+
+
+  
+  
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!loginForm.tenDangNhap || !loginForm.matKhau) {
@@ -69,9 +78,13 @@ const DangNhap = () => {
     setTimeout(() => {
       console.log("Đăng nhập với:", loginForm);
       alert("Đăng nhập thành công!");
+      navigate("/admin")
       setIsLoading(false);
     }, 1500);
   };
+  
+  
+  
 
   const handleForgot = async (e) => {
     e.preventDefault();

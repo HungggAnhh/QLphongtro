@@ -3,6 +3,8 @@ import { AppProvider } from "./context/AppContext";
 
 import AdminLayout from "./layouts/AdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
+import AddBaiDangForm from "./pages/admin/AddBaiDangForm";
+
 
 import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
@@ -18,6 +20,7 @@ import Inventory from "./components/admin/Inventory";
 import Schedule from "./components/admin/Schedule";
 import Footer from "./components/admin/Footer";
 import Sidebar from "./components/admin/Sidebar";
+
 
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
@@ -37,7 +40,9 @@ function App() {
 
           {/* 🛠 Trang quản trị */}
           <Route path="/admin">
-            <Route index element={<Navigate to="dangnhap" replace />} />
+            {/**/}
+            {/*<Route index element={<Navigate to="dangnhap" replace />} />*/}
+            
             <Route path="dangnhap" element={<DangNhap />} />
 
             <Route element={<AdminLayout />}>
@@ -50,11 +55,14 @@ function App() {
               <Route path="thanhtoan" element={<ThanhToan />} />
               <Route path="hoadon" element={<HoaDonDienNuoc />} />
               <Route path="nguoidung" element={<NguoiDung />} />
+              <Route path="them-bai-dang" element={<AddBaiDangForm />} />
+
               <Route path="tasks" element={<Tasks />} />
               <Route path="inventory" element={<Inventory />} />
               <Route path="schedule" element={<Schedule />} />
               <Route path="sidebar" element={<Sidebar />} />
               <Route path="footer" element={<Footer />} />
+
             </Route>
           </Route>
         </Routes>
