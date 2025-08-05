@@ -1,10 +1,13 @@
-import { BrowserRouter as Router, Routes, Route,Navigate } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 
 import AdminLayout from "./layouts/AdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
-import AddBaiDangForm from "./pages/admin/AddBaiDangForm";
-
 
 import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
@@ -21,7 +24,6 @@ import Inventory from "./components/admin/Inventory";
 import Schedule from "./components/admin/Schedule";
 import Footer from "./components/admin/Footer";
 import Sidebar from "./components/admin/Sidebar";
-
 
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
@@ -56,9 +58,6 @@ function App() {
               <Route path="hoadon" element={<HoaDonDienNuoc />} />
               <Route path="nguoidung" element={<NguoiDung />} />
 
-              <Route path="them-bai-dang" element={<AddBaiDangForm />} />
-
-
               <Route path="themphong" element={<ThemPhong />} />
 
               <Route path="tasks" element={<Tasks />} />
@@ -66,7 +65,6 @@ function App() {
               <Route path="schedule" element={<Schedule />} />
               <Route path="sidebar" element={<Sidebar />} />
               <Route path="footer" element={<Footer />} />
-
             </Route>
           </Route>
         </Routes>
