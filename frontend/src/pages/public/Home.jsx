@@ -1,7 +1,9 @@
 // src/pages/public/Home.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import AllProduct from "../../data/Allproduct";
+//import AllProduct from "../../data/Allproduct";
+import { fetchAllBaiDang } from "../../data/BaiDangService";
+//import { fetchAllBaiDang } from "../../services/BaiDangService";
 import ChatWidget from "../../components/ChatWidget";
 import { useEffect } from "react";
 import {
@@ -15,8 +17,12 @@ import {
 const Home = () => {
   const [showAll, setShowAll] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
+  const [baiDangList, setBaiDangList] = useState([])
+  const [allProduct, setAllProduct] = useState([]);
 
-  const filteredRooms = AllProduct.filter((room) => {
+  /**
+   * 
+   * const filteredRooms = AllProduct.filter((room) => {
     const keyword = searchKeyword.toLowerCase();
     return (
       room.title.toLowerCase().includes(keyword) ||
@@ -25,7 +31,11 @@ const Home = () => {
       room.area.toLowerCase().includes(keyword)
     );
   });
-  useEffect(() => {
+   */
+  
+
+  /**
+   * useEffect(() => {
     if (!document.getElementById("tawk-script")) {
       const s1 = document.createElement("script");
       s1.async = true;
@@ -38,6 +48,46 @@ const Home = () => {
     }
   }, []);
 
+   * 
+   */
+  useEffect(() => {
+  fetchAllBaiDang()
+    .then((data) => setAllProduct(data))
+    .catch((error) => console.error("Lỗi tải bài đăng:", error));
+}, []);
+
+  useEffect(() => {
+    fetchAllBaiDang().then(setBaiDangList).catch(console.error);
+  }, []);
+  /**
+  
+  
+ */
+const filteredRooms = baiDangList.filter((room) => {
+  const keyword = searchKeyword.toLowerCase();
+  return (
+    (room.tenPhong || "").toLowerCase().includes(keyword) ||
+    (room.diaChi || "").toLowerCase().includes(keyword) ||
+    (room.moTa || "").toLowerCase().includes(keyword) ||
+    (room.kichThuoc || "").toLowerCase().includes(keyword)
+  );
+});
+
+  /** 
+   * const filteredRooms = baiDangList.filter((room) => {
+  const keyword = searchKeyword.toLowerCase();
+  return (
+    room.tenPhong?.toLowerCase().includes(keyword) ||
+    room.diaChi?.toLowerCase().includes(keyword) ||
+    room.moTa?.toLowerCase().includes(keyword) ||
+    room.kichThuoc?.toLowerCase().includes(keyword)
+  );
+});
+   * 
+  */
+  
+  
+  
   const roomsToDisplay = showAll ? filteredRooms : filteredRooms.slice(0, 3);
 
   return (
@@ -113,8 +163,10 @@ const Home = () => {
             >
               <div className="relative overflow-hidden">
                 <img
-                  src={room.thumbnail}
+                  src={room.thumbnail} // ✅ đúng (dữ liệu từ backend)
                   alt={room.title}
+                  //src={`http://localhost:8080/uploads/${room.tenFileAnh}`}
+                  //alt={room.tenPhong}
                   className="w-full h-52 object-cover group-hover:scale-110 transition-transform duration-300"
                 />
                 <div className="absolute top-3 right-3 bg-yellow-400 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg">

@@ -6,11 +6,10 @@
 package com.Nhom2.Room_management_project.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.Nhom2.Room_management_project.entity.BaiDang;
 
-/**
- *
- * @author ASUS
- */
-public interface BaiDangRepository extends JpaRepository<BaiDang, Integer> {}
+@Repository
+public interface BaiDangRepository extends JpaRepository<BaiDang, Integer> {
+}

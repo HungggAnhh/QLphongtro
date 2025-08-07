@@ -5,77 +5,86 @@
 
 package com.Nhom2.Room_management_project.service;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.Nhom2.Room_management_project.dto.BaiDangRequest;
+import com.Nhom2.Room_management_project.dto.BaiDangDTO;
 import com.Nhom2.Room_management_project.entity.BaiDang;
 import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
-import com.Nhom2.Room_management_project.entity.NguoiDung;
-import com.Nhom2.Room_management_project.entity.PhongTro;
 import com.Nhom2.Room_management_project.repository.BaiDangRepository;
 import com.Nhom2.Room_management_project.repository.HinhAnhBaiDangRepository;
-import com.Nhom2.Room_management_project.repository.NguoiDungRepository;
-import com.Nhom2.Room_management_project.repository.PhongTroRepository;
 
-
-
-/**
- *
- * @author ASUS
- */
 @Service
 public class BaiDangService {
+    
 
-    @Autowired
-    private BaiDangRepository baiDangRepository;
+    private final BaiDangRepository baiDangRepository;
+    private final HinhAnhBaiDangRepository hinhAnhRepository;
 
-    @Autowired
-    private PhongTroRepository phongTroRepository;
+    private final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads/";
+    @Value("${upload.folder}")
+private String uploadFolder;
 
-    @Autowired
-    private NguoiDungRepository nguoiDungRepository;
 
-    @Autowired
-    private HinhAnhBaiDangRepository hinhAnhRepository;
+    public BaiDangService(BaiDangRepository baiDangRepository,
+                          HinhAnhBaiDangRepository hinhAnhRepository) {
+        this.baiDangRepository = baiDangRepository;
+        this.hinhAnhRepository = hinhAnhRepository;
+    }
 
-    public BaiDang taoBaiDang(BaiDangRequest request, MultipartFile[] files) throws IOException {
-        PhongTro phong = phongTroRepository.findById(request.getMaPt())
-            .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng"));
-
-        NguoiDung nguoiDung = nguoiDungRepository.findById(request.getIdNguoiDung())
-            .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
-
+    public BaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
         BaiDang baiDang = new BaiDang();
-        baiDang.setPhongTro(phong);
-        baiDang.setNguoiDung(nguoiDung);
-        baiDang.setMoTa(request.getMoTa());
-        baiDang.setTienNghi(request.getTienNghi());
-        baiDang.setNgayDang(new Date());
 
-        List<HinhAnhBaiDang> hinhAnhs = new ArrayList<>();
+        // Set dữ liệu bài đăng từ DTO
+        baiDang.setTenPhong(dto.getTenPhong());
+        baiDang.setLoaiPhong(dto.getLoaiPhong());
+        baiDang.setGiaTien(dto.getGiaTien());
+        baiDang.setMoTa(dto.getMoTa());
+        baiDang.setTienNghi(dto.getTienNghi());
+        baiDang.setDiaChi(dto.getDiaChi());
+        baiDang.setEmail(dto.getEmail());
+        baiDang.setSoDienThoai(dto.getSoDienThoai());
+        baiDang.setTrangThai(dto.getTrangThai());
+        baiDang.setKichThuoc(dto.getKichThuoc());
+        baiDang.setWcRieng(dto.getWcRieng());
+        baiDang.setNgayDang(LocalDate.now());
 
-        for (MultipartFile file : files) {
-            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-            Path path = Paths.get("upload" + fileName);
-            Files.write(path, file.getBytes());
+        // Lưu bài đăng trước để lấy id
+        BaiDang saved = baiDangRepository.save(baiDang);
 
-            HinhAnhBaiDang hinh = new HinhAnhBaiDang();
-            hinh.setTenFileAnh(fileName);
-            hinh.setBaiDang(baiDang);
-            hinhAnhs.add(hinh);
-        }
+        // Tạo thư mục nếu chưa tồn tại
+        File uploadDir = new File(uploadFolder);
+if (!uploadDir.exists()) {
+    uploadDir.mkdirs(); // tạo thư mục nếu chưa có
+}
 
-        baiDang.setHinhAnhs(hinhAnhs);
-        return baiDangRepository.save(baiDang);
+    for (MultipartFile file : files) {
+        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+        Path filePath = Paths.get(uploadFolder + File.separator + fileName);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        HinhAnhBaiDang img = new HinhAnhBaiDang();
+        img.setBaiDang(saved);              // liên kết ảnh với bài đăng đã lưu
+        img.setTenFileAnh(fileName);        // lưu tên file ảnh
+
+        hinhAnhRepository.save(img);       
+
+    }
+
+        return saved;
+    }
+
+    public List<BaiDang> getAll() {
+        return baiDangRepository.findAll();
     }
 }

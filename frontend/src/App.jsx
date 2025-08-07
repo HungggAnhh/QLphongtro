@@ -9,6 +9,7 @@ import { AppProvider } from "./context/AppContext";
 import AdminLayout from "./layouts/AdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
 
+
 import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
 import KhachTro from "./pages/admin/KhachTro";
@@ -19,9 +20,7 @@ import HoaDonDienNuoc from "./pages/admin/HoaDonDienNuoc";
 import NguoiDung from "./pages/admin/NguoiDung";
 import DangNhap from "./pages/admin/DangNhap";
 import ThemPhong from "./pages/admin/ThemPhong";
-import Tasks from "./components/admin/Tasks";
-import Inventory from "./components/admin/Inventory";
-import Schedule from "./components/admin/Schedule";
+
 import Footer from "./components/admin/Footer";
 import Sidebar from "./components/admin/Sidebar";
 
@@ -60,9 +59,6 @@ function App() {
 
               <Route path="themphong" element={<ThemPhong />} />
 
-              <Route path="tasks" element={<Tasks />} />
-              <Route path="inventory" element={<Inventory />} />
-              <Route path="schedule" element={<Schedule />} />
               <Route path="sidebar" element={<Sidebar />} />
               <Route path="footer" element={<Footer />} />
             </Route>

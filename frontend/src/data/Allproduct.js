@@ -1,4 +1,6 @@
-// src/data/AllProduct.js
+/**
+ * 
+ * // src/data/AllProduct.js
 import img1 from "../image/image1.jpg";
 import img12 from "../image/image12.jpg";
 import img21 from "../image/image21.jpg";
@@ -279,5 +281,32 @@ const AllProduct = [
     }
   },
 ];
+
+export default AllProduct;
+ */
+
+import axios from "axios";
+
+let AllProduct = [];
+
+try {
+  const response = await axios.get("http://localhost:8080/api/all-product");
+  AllProduct = response.data.map(item => {
+    return {
+      ...item,
+      images: item.imageUrls || [`http://localhost:8080/uploads/${item.tenFileAnh}`],
+      thumbnail: item.imageUrls?.[0] || `http://localhost:8080/uploads/${item.tenFileAnh}`,
+      amenities: item.amenities || [], // nếu có
+      contact: {
+        owner: item.owner || "Chủ trọ",
+        phone: item.phone || "0123 456 789",
+        email: item.email || "contact@example.com",
+        createdAt: item.ngayDang || "15/12/2024"
+      }
+    };
+  });
+} catch (error) {
+  console.error("Lỗi tải dữ liệu AllProduct:", error);
+}
 
 export default AllProduct;
