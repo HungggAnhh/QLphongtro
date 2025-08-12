@@ -1,9 +1,9 @@
-import { BrowserRouter as Router, Routes, Route,Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 
 import AdminLayout from "./layouts/AdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
-
+import ProtectedRoute from "./components/public/ProtectedRoute";
 
 import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
@@ -19,10 +19,10 @@ import ThemPhong from "./pages/admin/ThemPhong";
 import Footer from "./components/admin/Footer";
 import Sidebar from "./components/admin/Sidebar";
 
-
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
 import ProductDetail from "./pages/public/ProductDetail";
+import Contact from "./pages/public/Contact";
 
 function App() {
   return (
@@ -33,30 +33,28 @@ function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
           </Route>
 
           {/* 🛠 Trang quản trị */}
           <Route path="/admin">
-            {/**/}
-            {/*<Route index element={<Navigate to="dangnhap" replace />} />*/}
             <Route path="dangnhap" element={<DangNhap />} />
-
-            <Route element={<AdminLayout />}>
-              <Route index element={<Dashboard />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="phongtro" element={<PhongTro />} />
-              <Route path="khachtro" element={<KhachTro />} />
-              <Route path="hopdong" element={<HopDongThue />} />
-              <Route path="dichvu" element={<DichVu />} />
-              <Route path="thanhtoan" element={<ThanhToan />} />
-              <Route path="hoadon" element={<HoaDonDienNuoc />} />
-              <Route path="nguoidung" element={<NguoiDung />} />
-              <Route path="themphong" element={<ThemPhong />} />
-
-              <Route path="sidebar" element={<Sidebar />} />
-              <Route path="footer" element={<Footer />} />
-
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<Dashboard />} />
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="phongtro" element={<PhongTro />} />
+                <Route path="khachtro" element={<KhachTro />} />
+                <Route path="hopdong" element={<HopDongThue />} />
+                <Route path="dichvu" element={<DichVu />} />
+                <Route path="thanhtoan" element={<ThanhToan />} />
+                <Route path="hoadon" element={<HoaDonDienNuoc />} />
+                <Route path="nguoidung" element={<NguoiDung />} />
+                <Route path="themphong" element={<ThemPhong />} />
+                <Route path="sidebar" element={<Sidebar />} />
+                <Route path="footer" element={<Footer />} />
+              </Route>
             </Route>
           </Route>
         </Routes>
