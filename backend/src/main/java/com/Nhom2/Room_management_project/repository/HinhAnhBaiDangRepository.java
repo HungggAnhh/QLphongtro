@@ -6,11 +6,10 @@
 package com.Nhom2.Room_management_project.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 
-/**
- *
- * @author ASUS
- */
-public interface HinhAnhBaiDangRepository extends JpaRepository<HinhAnhBaiDang, Integer> {}
+@Repository
+public interface HinhAnhBaiDangRepository extends JpaRepository<HinhAnhBaiDang, Integer> {
+}

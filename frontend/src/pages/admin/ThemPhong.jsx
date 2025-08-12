@@ -1,27 +1,52 @@
 import React, { useState, useEffect } from "react";
 import {
-  Home, MapPin, Ruler, Users, Wifi, Car, Shield, Tv, 
-  Snowflake, Fan, Refrigerator, Bed, Package, BookOpen,
-  Camera, Plus, X, Upload, Save, Eye, DollarSign,
-  Phone, Mail, User, Building, FileText, Settings,
-  ChevronLeft, ChevronRight, Check
+  Home,
+  MapPin,
+  Ruler,
+  Users,
+  Wifi,
+  Car,
+  Shield,
+  Tv,
+  Snowflake,
+  Fan,
+  Refrigerator,
+  Bed,
+  Package,
+  BookOpen,
+  Camera,
+  Plus,
+  X,
+  Upload,
+  Save,
+  Eye,
+  DollarSign,
+  Phone,
+  Mail,
+  User,
+  Building,
+  FileText,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  Check,
 } from "lucide-react";
 
 const ThemPhongTro = () => {
   const [formData, setFormData] = useState({
-    ma_phong: '',
-    ma_khu: '',
-    ten_phong: '',
-    dia_chi: '',
-    kich_thuoc: '',
-    loai_phong: 'Phòng đơn',
+    ma_phong: "",
+    ma_khu: "",
+    ten_phong: "",
+    dia_chi: "",
+    kich_thuoc: "",
+    loai_phong: "Phòng đơn",
     wc_rieng: false,
-    mo_ta: '',
-    gia_tien: '',
-    ten_nguoi_lien_he: '',
-    so_dien_thoai: '',
-    email: '',
-    trang_thai: 'draft'
+    mo_ta: "",
+    gia_tien: "",
+    ten_nguoi_lien_he: "",
+    so_dien_thoai: "",
+    email: "",
+    trang_thai: "draft",
   });
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
@@ -32,94 +57,136 @@ const ThemPhongTro = () => {
 
   // Dữ liệu mẫu cho khu và tiện nghi
   const khuData = [
-    { MaKhu: 'K001', TenKhu: 'Khu A', GiaTien: 2500000 },
-    { MaKhu: 'K002', TenKhu: 'Khu B', GiaTien: 3000000 },
-    { MaKhu: 'K003', TenKhu: 'Khu C', GiaTien: 2800000 },
-    { MaKhu: 'K004', TenKhu: 'Khu D', GiaTien: 3200000 },
-    { MaKhu: 'K005', TenKhu: 'Khu E', GiaTien: 2700000 }
+    { MaKhu: "K001", TenKhu: "Khu A", GiaTien: 2500000 },
+    { MaKhu: "K002", TenKhu: "Khu B", GiaTien: 3000000 },
+    { MaKhu: "K003", TenKhu: "Khu C", GiaTien: 2800000 },
+    { MaKhu: "K004", TenKhu: "Khu D", GiaTien: 3200000 },
+    { MaKhu: "K005", TenKhu: "Khu E", GiaTien: 2700000 },
   ];
 
   const tienNghiData = [
-    { id: 1, ten_tien_nghi: 'Máy lạnh', icon: Snowflake, nhom: 'dien_tu' },
-    { id: 2, ten_tien_nghi: 'Quạt', icon: Fan, nhom: 'dien_tu' },
-    { id: 3, ten_tien_nghi: 'Tivi', icon: Tv, nhom: 'dien_tu' },
-    { id: 4, ten_tien_nghi: 'Tủ lạnh', icon: Refrigerator, nhom: 'dien_tu' },
-    { id: 6, ten_tien_nghi: 'Giường', icon: Bed, nhom: 'noi_that' },
-    { id: 7, ten_tien_nghi: 'Tủ quần áo', icon: Package, nhom: 'noi_that' },
-    { id: 8, ten_tien_nghi: 'Bàn học', icon: BookOpen, nhom: 'noi_that' },
-    { id: 9, ten_tien_nghi: 'WiFi', icon: Wifi, nhom: 'tien_ich' },
-    { id: 10, ten_tien_nghi: 'Bãi đỗ xe', icon: Car, nhom: 'tien_ich' },
-    { id: 12, ten_tien_nghi: 'An ninh 24/7', icon: Shield, nhom: 'tien_ich' }
+    { id: 1, ten_tien_nghi: "Máy lạnh", icon: Snowflake, nhom: "dien_tu" },
+    { id: 2, ten_tien_nghi: "Quạt", icon: Fan, nhom: "dien_tu" },
+    { id: 3, ten_tien_nghi: "Tivi", icon: Tv, nhom: "dien_tu" },
+    { id: 4, ten_tien_nghi: "Tủ lạnh", icon: Refrigerator, nhom: "dien_tu" },
+    { id: 6, ten_tien_nghi: "Giường", icon: Bed, nhom: "noi_that" },
+    { id: 7, ten_tien_nghi: "Tủ quần áo", icon: Package, nhom: "noi_that" },
+    { id: 8, ten_tien_nghi: "Bàn học", icon: BookOpen, nhom: "noi_that" },
+    { id: 9, ten_tien_nghi: "WiFi", icon: Wifi, nhom: "tien_ich" },
+    { id: 10, ten_tien_nghi: "Bãi đỗ xe", icon: Car, nhom: "tien_ich" },
+    { id: 12, ten_tien_nghi: "An ninh 24/7", icon: Shield, nhom: "tien_ich" },
   ];
 
-  const loaiPhongOptions = ['Phòng đơn', 'Phòng đôi', 'Phòng studio', 'Phòng gia đình'];
+  const loaiPhongOptions = [
+    "Phòng đơn",
+    "Phòng đôi",
+    "Phòng studio",
+    "Phòng gia đình",
+  ];
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
   const handleAmenityToggle = (amenityId) => {
-    setSelectedAmenities(prev => 
-      prev.includes(amenityId) 
-        ? prev.filter(id => id !== amenityId)
+    setSelectedAmenities((prev) =>
+      prev.includes(amenityId)
+        ? prev.filter((id) => id !== amenityId)
         : [...prev, amenityId]
     );
   };
 
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newImages = files.map(file => ({
+    const newImages = files.map((file) => ({
       file,
       id: Math.random().toString(36).substr(2, 9),
-      preview: URL.createObjectURL(file)
+      preview: URL.createObjectURL(file),
     }));
-    
-    setImages(prev => [...prev, ...newImages]);
-    setPreviewImages(prev => [...prev, ...newImages.map(img => img.preview)]);
+
+    setImages((prev) => [...prev, ...newImages]);
+    setPreviewImages((prev) => [
+      ...prev,
+      ...newImages.map((img) => img.preview),
+    ]);
   };
 
   const removeImage = (index) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
-    setPreviewImages(prev => prev.filter((_, i) => i !== index));
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    setPreviewImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
-    setIsLoading(true);
+    try {
+      // Chuẩn bị dữ liệu JSON (data)
+      const baiDangData = {
+        maPt: formData.ma_phong,
+        idNguoiDung: 1, // hoặc lấy từ context nếu có đăng nhập
+        moTa: formData.mo_ta,
+        tienNghi: selectedAmenities.join(","), // Ví dụ: "1,2,3"
+      };
 
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Form Data:', formData);
-      console.log('Selected Amenities:', selectedAmenities);
-      console.log('Images:', images);
-      
-      alert('Thêm phòng trọ thành công!');
-      setIsLoading(false);
-      
-      // Reset form
-      setFormData({
-        ma_phong: '',
-        ma_khu: '',
-        ten_phong: '',
-        dia_chi: '',
-        kich_thuoc: '',
-        loai_phong: 'Phòng đơn',
-        wc_rieng: false,
-        mo_ta: '',
-        gia_tien: '',
-        ten_nguoi_lien_he: '',
-        so_dien_thoai: '',
-        email: '',
-        trang_thai: 'draft'
+      // Tạo FormData để gửi kiểu multipart/form-data
+      const formUpload = new FormData();
+      formUpload.append(
+        "data",
+        new Blob([JSON.stringify(baiDangData)], { type: "application/json" })
+      );
+
+      images.forEach((image) => {
+        formUpload.append("files", image.file);
       });
-      setSelectedAmenities([]);
-      setImages([]);
-      setPreviewImages([]);
-      setCurrentStep(1);
-    }, 2000);
+
+      const response = await fetch("http://localhost:8080/api/bai-dang", {
+        method: "POST",
+        body: formUpload,
+      });
+
+      if (response.ok) {
+        alert("Đăng bài thành công!");
+        const result = await response.json();
+
+        // Hiển thị ảnh từ backend (nếu trả về danh sách ảnh)
+        if (result.hinhAnhs && Array.isArray(result.hinhAnhs)) {
+          const serverPreviews = result.hinhAnhs.map(
+            (img) => `http://localhost:8080/uploads/${img.tenFileAnh}`
+          );
+          setPreviewImages(serverPreviews);
+        }
+
+        // Reset
+        setFormData({
+          ma_phong: "",
+          ma_khu: "",
+          ten_phong: "",
+          dia_chi: "",
+          kich_thuoc: "",
+          loai_phong: "Phòng đơn",
+          wc_rieng: false,
+          mo_ta: "",
+          gia_tien: "",
+          ten_nguoi_lien_he: "",
+          so_dien_thoai: "",
+          email: "",
+          trang_thai: "draft",
+        });
+        setSelectedAmenities([]);
+        setImages([]);
+        setPreviewImages([]);
+        setCurrentStep(1);
+      } else {
+        alert("Có lỗi xảy ra khi gửi dữ liệu.");
+      }
+    } catch (error) {
+      console.error("Lỗi gửi bài đăng:", error);
+      alert("Đã xảy ra lỗi.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleNextStep = () => {
@@ -134,7 +201,15 @@ const ThemPhongTro = () => {
     }
   };
 
-  const InputField = ({ label, name, type = "text", placeholder, icon: Icon, required = false, options = [] }) => (
+  const InputField = ({
+    label,
+    name,
+    type = "text",
+    placeholder,
+    icon: Icon,
+    required = false,
+    options = [],
+  }) => (
     <div className="space-y-2">
       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
         {label} {required && <span className="text-red-500">*</span>}
@@ -145,27 +220,34 @@ const ThemPhongTro = () => {
             <Icon size={20} />
           </div>
         )}
-        {type === 'select' ? (
+        {type === "select" ? (
           <select
             name={name}
             value={formData[name]}
             onChange={handleInputChange}
-            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200`}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200`}
           >
-            {options.map(option => (
-              <option key={option.value || option} value={option.value || option}>
+            {options.map((option) => (
+              <option
+                key={option.value || option}
+                value={option.value || option}
+              >
                 {option.label || option}
               </option>
             ))}
           </select>
-        ) : type === 'textarea' ? (
+        ) : type === "textarea" ? (
           <textarea
             name={name}
             value={formData[name]}
             onChange={handleInputChange}
             placeholder={placeholder}
             rows={4}
-            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none`}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none`}
           />
         ) : (
           <input
@@ -174,7 +256,9 @@ const ThemPhongTro = () => {
             value={formData[name]}
             onChange={handleInputChange}
             placeholder={placeholder}
-            className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200`}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200`}
           />
         )}
       </div>
@@ -185,17 +269,21 @@ const ThemPhongTro = () => {
     <div className="flex items-center justify-center space-x-4 mb-8">
       {[1, 2, 3].map((step) => (
         <div key={step} className="flex items-center">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
-            currentStep >= step 
-              ? 'bg-indigo-600 text-white shadow-lg' 
-              : 'bg-gray-200 text-gray-500'
-          }`}>
+          <div
+            className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
+              currentStep >= step
+                ? "bg-indigo-600 text-white shadow-lg"
+                : "bg-gray-200 text-gray-500"
+            }`}
+          >
             {currentStep > step ? <Check size={20} /> : step}
           </div>
           {step < 3 && (
-            <div className={`w-16 h-1 mx-2 transition-all duration-300 ${
-              currentStep > step ? 'bg-indigo-600' : 'bg-gray-200'
-            }`} />
+            <div
+              className={`w-16 h-1 mx-2 transition-all duration-300 ${
+                currentStep > step ? "bg-indigo-600" : "bg-gray-200"
+              }`}
+            />
           )}
         </div>
       ))}
@@ -213,7 +301,9 @@ const ThemPhongTro = () => {
                 <Home size={32} className="text-white" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Thêm Phòng Trọ Mới</h1>
+            <h1 className="text-3xl font-bold text-white mb-2">
+              Thêm Phòng Trọ Mới
+            </h1>
             <p className="text-white/80">Đăng tin cho thuê phòng trọ của bạn</p>
           </div>
 
@@ -237,7 +327,7 @@ const ThemPhongTro = () => {
                       icon={Home}
                       required
                     />
-                    
+
                     <InputField
                       label="Khu"
                       name="ma_khu"
@@ -245,11 +335,13 @@ const ThemPhongTro = () => {
                       icon={Building}
                       required
                       options={[
-                        { value: '', label: 'Chọn khu' },
-                        ...khuData.map(khu => ({
+                        { value: "", label: "Chọn khu" },
+                        ...khuData.map((khu) => ({
                           value: khu.MaKhu,
-                          label: `${khu.TenKhu} - ${khu.GiaTien.toLocaleString()}đ`
-                        }))
+                          label: `${
+                            khu.TenKhu
+                          } - ${khu.GiaTien.toLocaleString()}đ`,
+                        })),
                       ]}
                     />
 
@@ -303,7 +395,10 @@ const ThemPhongTro = () => {
                       onChange={handleInputChange}
                       className="w-5 h-5 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500"
                     />
-                    <label htmlFor="wc_rieng" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label
+                      htmlFor="wc_rieng"
+                      className="text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
                       Có WC riêng
                     </label>
                   </div>
@@ -330,25 +425,31 @@ const ThemPhongTro = () => {
                     {tienNghiData.map((amenity) => {
                       const Icon = amenity.icon;
                       const isSelected = selectedAmenities.includes(amenity.id);
-                      
+
                       return (
                         <div
                           key={amenity.id}
                           onClick={() => handleAmenityToggle(amenity.id)}
                           className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md ${
                             isSelected
-                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                              : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300'
+                              ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
+                              : "border-gray-200 dark:border-gray-600 hover:border-indigo-300"
                           }`}
                         >
                           <div className="flex flex-col items-center text-center space-y-2">
-                            <Icon 
-                              size={24} 
-                              className={isSelected ? 'text-indigo-600' : 'text-gray-500'} 
+                            <Icon
+                              size={24}
+                              className={
+                                isSelected ? "text-indigo-600" : "text-gray-500"
+                              }
                             />
-                            <span className={`text-sm font-medium ${
-                              isSelected ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-300'
-                            }`}>
+                            <span
+                              className={`text-sm font-medium ${
+                                isSelected
+                                  ? "text-indigo-700 dark:text-indigo-300"
+                                  : "text-gray-700 dark:text-gray-300"
+                              }`}
+                            >
                               {amenity.ten_tien_nghi}
                             </span>
                           </div>
@@ -372,7 +473,7 @@ const ThemPhongTro = () => {
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
                       Ảnh phòng trọ
                     </label>
-                    
+
                     <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-indigo-400 transition-colors">
                       <input
                         type="file"
@@ -450,9 +551,9 @@ const ThemPhongTro = () => {
                     type="select"
                     icon={Eye}
                     options={[
-                      { value: 'draft', label: 'Nháp' },
-                      { value: 'published', label: 'Đã xuất bản' },
-                      { value: 'hidden', label: 'Ẩn' }
+                      { value: "draft", label: "Nháp" },
+                      { value: "published", label: "Đã xuất bản" },
+                      { value: "hidden", label: "Ẩn" },
                     ]}
                   />
                 </div>
@@ -466,8 +567,8 @@ const ThemPhongTro = () => {
                   disabled={currentStep === 1}
                   className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
                     currentStep === 1
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                      ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                   }`}
                 >
                   <ChevronLeft size={20} />
@@ -490,8 +591,8 @@ const ThemPhongTro = () => {
                     disabled={isLoading}
                     className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
                       isLoading
-                        ? 'bg-gray-400 text-white cursor-not-allowed'
-                        : 'bg-green-600 text-white hover:bg-green-700'
+                        ? "bg-gray-400 text-white cursor-not-allowed"
+                        : "bg-green-600 text-white hover:bg-green-700"
                     }`}
                   >
                     {isLoading ? (

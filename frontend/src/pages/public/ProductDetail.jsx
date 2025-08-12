@@ -2,6 +2,12 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import AllProduct from "../../data/Allproduct"; // Đảm bảo đường dẫn đúng
+//import { fetchAllBaiDang } from "../../services/BaiDangService";
+import { fetchAllBaiDang } from "../../data/BaiDangService";
+import { useEffect } from "react";
+
+
+
 import {
   FaMapMarkerAlt,
   FaTag,
@@ -27,17 +33,25 @@ import {
 
 console.log("AllProduct data:", AllProduct); // Debug log
 
+
+
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [allProduct, setAllProduct] = useState([]);
+
   
   console.log("Product ID from params:", id); // Debug log
   
   // Tìm sản phẩm theo ID
-  const product = AllProduct.find(item => item.id === id);
+  const product = allProduct.find(item => item.id === id);
+
   
   console.log("Found product:", product); // Debug log
+  useEffect(() => {
+  fetchAllBaiDang().then(setAllProduct);
+  }, []);
   
   // Nếu không tìm thấy sản phẩm
   if (!product) {

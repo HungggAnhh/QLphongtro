@@ -1,11 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 
 package com.Nhom2.Room_management_project.mapper;
-
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 
 import com.Nhom2.Room_management_project.dto.KhachTroDTO;
 import com.Nhom2.Room_management_project.entity.KhachTro;

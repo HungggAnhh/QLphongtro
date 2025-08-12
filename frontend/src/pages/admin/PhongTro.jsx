@@ -1,21 +1,42 @@
-import React, { useContext, useState } from 'react';
-import { Home, Users, Building2, Plus, Trash2, Search, Filter, TrendingUp, Clock, CheckCircle, Settings } from 'lucide-react';
-import { AppContext } from '../../context/AppContext';
+import React, { useState, useEffect } from "react";
+import {
+  Home,
+  Users,
+  Building2,
+  Plus,
+  Trash2,
+  Search,
+  Filter,
+  TrendingUp,
+  Clock,
+  CheckCircle,
+  Settings,
+} from "lucide-react";
+import { AppContext } from "../../context/AppContext";
+import axios from "axios";
 
 const PhongTro = () => {
-  const { phongTro, setPhongTro } = useContext(AppContext);
-  const [newPhong, setNewPhong] = useState({ maPhong: '', tenKhu: '', sucChua: 1 });
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
+  //const { phongTro, setPhongTro } = useContext(AppContext);
+  const [phongTro, setPhongTro] = useState([]);
+  const [newPhong, setNewPhong] = useState({ maPt: "", maKhu: "", slToiDa: 1 });
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
 
-  const handleAddPhong = () => {
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/phong-tro")
+      .then((res) => setPhongTro(res.data))
+      .catch((err) => console.error("Lỗi tải danh sách phòng:", err));
+  }, []);
+
+  /**const handleAddPhong = () => {
     // Validate inputs
-    if (!newPhong.maPhong || !newPhong.maPhong.trim()) {
+    if (!newPhong.maPt || !newPhong.maPhong.trim()) {
       alert('Vui lòng nhập mã phòng.');
       return;
     }
     
-    if (!newPhong.tenKhu || !newPhong.tenKhu.trim()) {
+    if (!newPhong.maKhu || !newPhong.maKhu.trim()) {
       alert('Vui lòng nhập tên khu.');
       return;
     }
@@ -41,45 +62,103 @@ const PhongTro = () => {
 
     setPhongTro([...phongTro, newItem]);
     setNewPhong({ maPhong: '', tenKhu: '', sucChua: 1 });
+  }; */
+
+  const handleAddPhong = () => {
+    if (
+      !newPhong.maPt ||
+      !newPhong.maKhu ||
+      newPhong.slToiDa < 1 ||
+      newPhong.slToiDa > 10
+    ) {
+      alert("Vui lòng nhập đầy đủ và hợp lệ thông tin phòng.");
+      return;
+    }
+
+    const phongDto = {
+      maPt: newPhong.maPt.trim(),
+      maKhu: newPhong.maKhu.trim(),
+      tenPhong: newPhong.maPt.trim(),
+      slToiDa: newPhong.slToiDa,
+      trangThai: true,
+      trangThaiThue: false,
+      soLuongHienTai: 0,
+    };
+
+    axios
+      .post("http://localhost:8080/api/phong-tro", phongDto)
+      .then(() => {
+        // Sau khi thêm thành công → tải lại danh sách
+        return axios.get("http://localhost:8080/api/phong-tro");
+      })
+      .then((res) => {
+        setPhongTro(res.data);
+        setNewPhong({ maPt: "", maKhu: "", slToiDa: 1 });
+      })
+      .catch((err) => {
+        console.error("Lỗi thêm phòng:", err);
+        alert("Thêm phòng thất bại");
+      });
   };
 
-  const deletePhong = (maPhong) => {
-    if (confirm(`Xoá phòng ${maPhong}?`)) {
-      setPhongTro(phongTro.filter(p => p.maPhong !== maPhong));
+  const deletePhong = (maPt) => {
+    if (confirm(`Xoá phòng ${maPt}?`)) {
+      setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
     }
   };
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      'Trống': { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', dot: 'bg-green-500' },
-      'Đang thuê': { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-800 dark:text-blue-300', dot: 'bg-blue-500' },
-      'Bảo trì': { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-300', dot: 'bg-yellow-500' }
+      Trống: {
+        bg: "bg-green-100 dark:bg-green-900/30",
+        text: "text-green-800 dark:text-green-300",
+        dot: "bg-green-500",
+      },
+      "Đang thuê": {
+        bg: "bg-blue-100 dark:bg-blue-900/30",
+        text: "text-blue-800 dark:text-blue-300",
+        dot: "bg-blue-500",
+      },
+      "Bảo trì": {
+        bg: "bg-yellow-100 dark:bg-yellow-900/30",
+        text: "text-yellow-800 dark:text-yellow-300",
+        dot: "bg-yellow-500",
+      },
     };
-    const config = statusConfig[status] || statusConfig['Trống'];
-    
+    const config = statusConfig[status] || statusConfig["Trống"];
+
     return (
-      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}>
+      <span
+        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
+      >
         <div className={`w-2 h-2 rounded-full ${config.dot}`}></div>
         {status}
       </span>
     );
   };
 
-  const filteredPhongs = phongTro.filter(phong => {
-    const matchesSearch = phong.maPhong.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         phong.tenKhu.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterStatus === 'all' || phong.trangThai === filterStatus;
+  const filteredPhongs = phongTro.filter((phong) => {
+    const matchesSearch =
+      phong.maPt.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      phong.maKhu.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilter =
+      filterStatus === "all" || phong.trangThai === filterStatus;
     return matchesSearch && matchesFilter;
   });
 
   // Statistics
   const totalRooms = phongTro.length;
-  const emptyRooms = phongTro.filter(p => p.trangThai === 'Trống').length;
-  const occupiedRooms = phongTro.filter(p => p.trangThai === 'Đang thuê').length;
-  const maintenanceRooms = phongTro.filter(p => p.trangThai === 'Bảo trì').length;
-  const totalCapacity = phongTro.reduce((sum, p) => sum + p.sucChua, 0);
+  const emptyRooms = phongTro.filter((p) => p.trangThai === "Trống").length;
+  const occupiedRooms = phongTro.filter(
+    (p) => p.trangThai === "Đang thuê"
+  ).length;
+  const maintenanceRooms = phongTro.filter(
+    (p) => p.trangThai === "Bảo trì"
+  ).length;
+  const totalCapacity = phongTro.reduce((sum, p) => sum + p.slToiDa, 0);
   const totalOccupants = phongTro.reduce((sum, p) => sum + p.soNguoi, 0);
-  const occupancyRate = totalCapacity > 0 ? Math.round((totalOccupants / totalCapacity) * 100) : 0;
+  const occupancyRate =
+    totalCapacity > 0 ? Math.round((totalOccupants / totalCapacity) * 100) : 0;
 
   return (
     <section className="fade-in px-6 py-10 max-w-7xl mx-auto">
@@ -109,7 +188,7 @@ const PhongTro = () => {
             <Building2 className="w-8 h-8 text-blue-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
@@ -119,7 +198,7 @@ const PhongTro = () => {
             <CheckCircle className="w-8 h-8 text-green-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-purple-500 to-violet-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
@@ -129,11 +208,13 @@ const PhongTro = () => {
             <TrendingUp className="w-8 h-8 text-purple-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-100 text-sm font-medium">Tỷ lệ lấp đầy</p>
+              <p className="text-orange-100 text-sm font-medium">
+                Tỷ lệ lấp đầy
+              </p>
               <p className="text-2xl font-bold">{occupancyRate}%</p>
             </div>
             <Users className="w-8 h-8 text-orange-200" />
@@ -145,53 +226,70 @@ const PhongTro = () => {
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-8">
         <div className="flex items-center gap-2 mb-6">
           <Plus className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Thêm phòng mới</h3>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+            Thêm phòng mới
+          </h3>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Mã phòng *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Mã phòng *
+            </label>
             <div className="relative">
               <Home className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="VD: P101"
-                value={newPhong.maPhong}
-                onChange={(e) => setNewPhong({ ...newPhong, maPhong: e.target.value })}
+                value={newPhong.maPt}
+                onChange={(e) =>
+                  setNewPhong({ ...newPhong, maPt: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tên khu *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tên khu *
+            </label>
             <div className="relative">
               <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="VD: Khu A"
-                value={newPhong.tenKhu}
-                onChange={(e) => setNewPhong({ ...newPhong, tenKhu: e.target.value })}
+                value={newPhong.maKhu}
+                onChange={(e) =>
+                  setNewPhong({ ...newPhong, maKhu: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Sức chứa</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Sức chứa
+            </label>
             <div className="relative">
               <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 min={1}
                 placeholder="Số người"
-                value={newPhong.sucChua}
-                onChange={(e) => setNewPhong({ ...newPhong, sucChua: parseInt(e.target.value) })}
+                value={newPhong.slToiDa}
+                onChange={(e) =>
+                  setNewPhong({
+                    ...newPhong,
+                    slToiDa: parseInt(e.target.value),
+                  })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="flex items-end">
             <button
               onClick={handleAddPhong}
@@ -217,7 +315,7 @@ const PhongTro = () => {
               className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
             />
           </div>
-          
+
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -243,9 +341,10 @@ const PhongTro = () => {
             </h3>
             <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
               <CheckCircle className="w-4 h-4 text-green-500" />
-              {phongTro.filter(p => p.trangThai === 'Trống').length} trống | 
+              {phongTro.filter((p) => p.trangThai === "Trống").length} trống |
               <TrendingUp className="w-4 h-4 text-blue-500" />
-              {phongTro.filter(p => p.trangThai === 'Đang thuê').length} đang thuê |
+              {phongTro.filter((p) => p.trangThai === "Đang thuê").length} đang
+              thuê |
               <Settings className="w-4 h-4 text-yellow-500" />
               {maintenanceRooms} bảo trì
             </div>
@@ -283,7 +382,9 @@ const PhongTro = () => {
                     <div className="flex flex-col items-center justify-center">
                       <Building2 className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
                       <p className="text-gray-500 dark:text-gray-400 text-lg">
-                        {phongTro.length === 0 ? "Chưa có phòng nào." : "Không tìm thấy phòng phù hợp."}
+                        {phongTro.length === 0
+                          ? "Chưa có phòng nào."
+                          : "Không tìm thấy phòng phù hợp."}
                       </p>
                       {phongTro.length === 0 && (
                         <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
@@ -295,34 +396,49 @@ const PhongTro = () => {
                 </tr>
               ) : (
                 filteredPhongs.map((phong, index) => (
-                  <tr key={phong.maPhong} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200">
+                  <tr
+                    key={phong.maPt}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200"
+                  >
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
                           <Home className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">{phong.maPhong}</div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">Phòng trọ</div>
+                          <div className="font-semibold text-gray-900 dark:text-white">
+                            {phong.maPt}
+                          </div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">
+                            Phòng trọ
+                          </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-2">
                         <Building2 className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">{phong.tenKhu}</span>
+                        <span className="text-gray-700 dark:text-gray-300">
+                          {phong.maKhu}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center justify-center gap-1">
                         <Users className="w-4 h-4 text-gray-400" />
-                        <span className="font-medium text-gray-700 dark:text-gray-300">{phong.sucChua}</span>
+                        <span className="font-medium text-gray-700 dark:text-gray-300">
+                          {phong.slToiDa}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center border-b border-gray-100 dark:border-gray-700">
                       <div className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                        <span className="font-bold text-lg text-gray-900 dark:text-white">{phong.soNguoi}</span>
-                        <span className="text-gray-400 text-sm">/{phong.sucChua}</span>
+                        <span className="font-bold text-lg text-gray-900 dark:text-white">
+                          {phong.soNguoi}
+                        </span>
+                        <span className="text-gray-400 text-sm">
+                          /{phong.slToiDa}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center border-b border-gray-100 dark:border-gray-700">
@@ -330,7 +446,7 @@ const PhongTro = () => {
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
                       <button
-                        onClick={() => deletePhong(phong.maPhong)}
+                        onClick={() => deletePhong(phong.maPt)}
                         className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200"
                       >
                         <Trash2 className="w-4 h-4" />
