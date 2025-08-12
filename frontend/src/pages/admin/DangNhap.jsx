@@ -62,29 +62,43 @@ const DangNhap = () => {
   useEffect(() => {
     setMounted(true);
   }, []);
+const handleLogin = async (e) => {
+  e.preventDefault();
 
- 
+  if (!loginForm.tenDangNhap || !loginForm.matKhau) {
+    alert("Vui lòng nhập đầy đủ thông tin");
+    return;
+  }
 
+  setIsLoading(true);
+  try {
+    const response = await fetch("http://localhost:8080/api/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(loginForm),
+    });
 
-  
-  
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    if (!loginForm.tenDangNhap || !loginForm.matKhau) {
-      alert("Vui lòng nhập đầy đủ thông tin");
-      return;
-    }
-    setIsLoading(true);
-    setTimeout(() => {
-      console.log("Đăng nhập với:", loginForm);
+    if (response.ok) {
+      const data = await response.json();
+
+      // ✅ Lưu token vào localStorage
+      localStorage.setItem("token", data.token);
+
       alert("Đăng nhập thành công!");
-      navigate("/admin")
-      setIsLoading(false);
-    }, 1500);
-  };
-  
-  
-  
+      navigate("/admin/dashboard");
+    } else {
+      alert("Sai tên đăng nhập hoặc mật khẩu!");
+    }
+  } catch (error) {
+    console.error("Lỗi khi gửi yêu cầu đăng nhập:", error);
+    alert("Lỗi kết nối đến server");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   const handleForgot = async (e) => {
     e.preventDefault();

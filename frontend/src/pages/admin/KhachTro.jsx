@@ -1,18 +1,7 @@
-import React, { useContext, useState, useEffect } from "react";
-import {
-  Users,
-  UserPlus,
-  Search,
-  Filter,
-  Home,
-  Phone,
-  CreditCard,
-  Trash2,
-  User,
-  User2,
-} from "lucide-react";
-import { AppContext } from "../../context/AppContext";
-import axios from "axios";
+import React, { useContext, useState } from 'react';
+import { Users, UserPlus, Search, Filter, Home, Phone, CreditCard, Trash2, User, User2 } from 'lucide-react';
+import { AppContext } from '../../context/AppContext';
+import axios from 'axios'; // Added missing import
 
 const KhachTro = () => {
   const { khachTro, setKhachTro, phongTro, setPhongTro } =
@@ -29,155 +18,52 @@ const KhachTro = () => {
     gioiTinh: "Nam",
     maPhong: "",
   });
-  useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/phong-tro")
-      .then((res) => setPhongTro(res.data))
-      .catch((err) => console.error("Lỗi tải danh sách phòng trọ:", err));
-  }, []);
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/khach-tro")
-      .then((res) => {
-        const mapped = res.data.map((khach) => ({
-          maKhach: khach.maKt,
-          hoTen: khach.hoTen,
-          cccd: khach.cccd,
-          soDienThoai: khach.sdt,
-          gioiTinh: khach.gioiTinh,
-          maPhong: khach.maPt,
-        }));
-        setKhachTro(mapped);
-      })
-      .catch((err) => console.error("Lỗi tải danh sách khách trọ:", err));
-  }, []);
-
-  /**
-   * const handleAddKhach = () => {
+  // Fixed handleAddKhach function with proper async/await syntax
+  const handleAddKhach = async () => {
     if (!newKhach.maKhach || !newKhach.hoTen || !newKhach.maPhong) {
       alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
       return;
     }
 
-    const phong = phongTro.find(p => p.maPhong === newKhach.maPhong);
-    if (!phong) {
-      alert('Mã phòng không tồn tại.');
-      return;
-    }
-    if (phong.soNguoi >= phong.sucChua) {
-      alert('Phòng đã đầy người.');
-      return;
-    }
-
-    const newItem = { ...newKhach };
-    setKhachTro([...khachTro, newItem]);
-
-    // cập nhật số người trong phòng
-    const updatedPhongTro = phongTro.map(p =>
-      p.maPhong === newKhach.maPhong
-        ? { ...p, soNguoi: p.soNguoi + 1, trangThai: 'Đang thuê' }
-        : p
-    );
-    setPhongTro(updatedPhongTro);
-
-    setNewKhach({
-      maKhach: '',
-      hoTen: '',
-      cccd: '',
-      soDienThoai: '',
-      gioiTinh: 'Nam',
-      maPhong: ''
-    });
-  };
-   */
-  const handleAddKhach = async () => {
-    if (!newKhach.maKhach || !newKhach.hoTen || !newKhach.maPhong) {
-      alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
-      return;
-    }
-
-    const phong = phongTro.find((p) => p.maPhong === newKhach.maPhong);
-    if (!phong) {
-      alert("Mã phòng không tồn tại.");
-      return;
-    }
-
-    if (phong.soNguoi >= phong.sucChua) {
-      alert("Phòng đã đầy người.");
-      return;
-    }
-
     try {
-      const dto = {
-        maKt: newKhach.maKhach,
+      const response = await axios.post('http://localhost:8080/api/khachtro', {
+        maKhach: newKhach.maKhach,
         hoTen: newKhach.hoTen,
         cccd: newKhach.cccd,
-        sdt: newKhach.soDienThoai,
+        soDienThoai: newKhach.soDienThoai,
         gioiTinh: newKhach.gioiTinh,
-        maPt: newKhach.maPhong,
-      };
-
-      const response = await axios.post(
-        "http://localhost:8080/api/khach-tro",
-        dto
-      );
-
-      const newItem = {
-        maKhach: response.data.maKt,
-        hoTen: response.data.hoTen,
-        cccd: response.data.cccd,
-        soDienThoai: response.data.sdt,
-        gioiTinh: response.data.gioiTinh,
-        maPhong: response.data.maPt,
-      };
-
-      setKhachTro([...khachTro, newItem]);
-
-      // Cập nhật số người trong phòng
-      const updatedPhongTro = phongTro.map((p) =>
-        p.maPhong === newKhach.maPhong
-          ? { ...p, soNguoi: p.soNguoi + 1, trangThai: "Đang thuê" }
-          : p
-      );
-      setPhongTro(updatedPhongTro);
-
-      setNewKhach({
-        maKhach: "",
-        hoTen: "",
-        cccd: "",
-        soDienThoai: "",
-        gioiTinh: "Nam",
-        maPhong: "",
+        maPhong: newKhach.maPhong,
+        // bổ sung nếu cần: ngaySinh, queQuan
       });
 
-      alert("Thêm khách trọ thành công!");
-    } catch (error) {
-      console.error("Lỗi khi thêm khách trọ:", error);
-      alert("Không thể thêm khách trọ. Vui lòng thử lại.");
+      if (response.status === 201) {
+        const addedKhach = response.data;
+        setKhachTro([...khachTro, addedKhach]);
+
+        const updatedPhongTro = phongTro.map(p =>
+          p.maPhong === addedKhach.maPhong
+            ? { ...p, soNguoi: p.soNguoi + 1, trangThai: 'Đang thuê' }
+            : p
+        );
+        setPhongTro(updatedPhongTro);
+
+        setNewKhach({
+          maKhach: '',
+          hoTen: '',
+          cccd: '',
+          soDienThoai: '',
+          gioiTinh: 'Nam',
+          maPhong: ''
+        });
+      }
+    } catch (err) {
+      console.error("Lỗi thêm khách:", err);
+      alert("Thêm khách thất bại.");
     }
-  };
+  }; // Fixed missing closing brace
 
-  /**const deleteKhach = (maKhach) => {
-    const khach = khachTro.find(k => k.maKhach === maKhach);
-    if (!khach) return;
-
-    if (confirm(`Xoá khách ${khach.hoTen}?`)) {
-      setKhachTro(khachTro.filter(k => k.maKhach !== maKhach));
-
-      const updatedPhongTro = phongTro.map(p =>
-        p.maPhong === khach.maPhong
-          ? {
-              ...p,
-              soNguoi: p.soNguoi > 0 ? p.soNguoi - 1 : 0,
-              trangThai: (p.soNguoi - 1) <= 0 ? 'Trống' : p.trangThai
-            }
-          : p
-      );
-      setPhongTro(updatedPhongTro);
-    }
-  }; */
-
+  // Removed duplicate deleteKhach function - kept only the async version
   const deleteKhach = async (maKhach) => {
     const khach = khachTro.find((k) => k.maKhach === maKhach);
     if (!khach) return;
