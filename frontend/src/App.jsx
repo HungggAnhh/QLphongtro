@@ -16,8 +16,8 @@ import NguoiDung from "./pages/admin/NguoiDung";
 import DangNhap from "./pages/admin/DangNhap";
 import ThemPhong from "./pages/admin/ThemPhong";
 
-//import Footer from "./components/admin/Footer";
-//import Sidebar from "./components/admin/Sidebar";
+import Footer from "./components/admin/Footer";
+import Sidebar from "./components/admin/Sidebar";
 
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
