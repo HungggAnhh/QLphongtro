@@ -501,7 +501,7 @@ const KhachTro = () => {
             </div>
           </div>
         </div>
-
+            
         <div className="overflow-x-auto">
           <table className="min-w-full">
             <thead className="bg-gray-50 dark:bg-gray-700/50">
