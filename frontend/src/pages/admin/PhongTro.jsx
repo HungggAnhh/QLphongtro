@@ -22,6 +22,8 @@ const PhongTro = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
+  
+
   useEffect(() => {
     axios
       .get("http://localhost:8080/api/phong-tro")
@@ -102,10 +104,18 @@ const PhongTro = () => {
   };
 
   const deletePhong = (maPt) => {
-    if (confirm(`Xoá phòng ${maPt}?`)) {
-      setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
-    }
-  };
+  if (confirm(`Xoá phòng ${maPt}?`)) {
+    axios
+      .delete(`http://localhost:8080/api/phong-tro/${maPt}`)
+      .then(() => {
+        setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
+      })
+      .catch((err) => {
+        console.error("Lỗi xóa phòng:", err);
+        alert("Xóa phòng thất bại");
+      });
+  }
+};
 
   const getStatusBadge = (status) => {
     const statusConfig = {
@@ -142,7 +152,10 @@ const PhongTro = () => {
       phong.maPt.toLowerCase().includes(searchTerm.toLowerCase()) ||
       phong.maKhu.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesFilter =
-      filterStatus === "all" || phong.trangThai === filterStatus;
+       filterStatus === "all" ||
+        (filterStatus === "Trống" && phong.trangThaiThue === false) ||
+        (filterStatus === "Đang thuê" && phong.trangThaiThue === true) ||
+        (filterStatus === "Bảo trì" && phong.trangThai === "Bảo trì");
     return matchesSearch && matchesFilter;
   });
 

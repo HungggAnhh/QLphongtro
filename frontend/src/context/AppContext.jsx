@@ -1,19 +1,17 @@
 import { createContext, useEffect, useState } from "react";
+import axios from "axios";
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  // Các state chính từ hệ thống phòng trọ
   const [phongTro, setPhongTro] = useState([]);
   const [khachTro, setKhachTro] = useState([]);
   const [thanhToan, setThanhToan] = useState([]);
 
-  // Giữ lại các phần từ giao diện trước đó (nếu còn dùng)
   const [tasks, setTasks] = useState([]);
   const [inventory, setInventory] = useState([]);
   const [schedule, setSchedule] = useState([]);
 
-  // Lấy dữ liệu từ localStorage khi bắt đầu
   useEffect(() => {
     const safeParse = (key, defaultValue = []) => {
       try {
@@ -33,7 +31,41 @@ export const AppProvider = ({ children }) => {
     setSchedule(safeParse("schedule"));
   }, []);
 
-  // Cập nhật localStorage khi dữ liệu thay đổi
+  // 🟢 Fetch dữ liệu khách trọ từ API khi load lần đầu
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/khach-tro")
+      .then((res) => {
+        // Map lại key cho đúng với frontend
+        const mappedData = res.data.map((k) => ({
+          maKt: k.maKt || k.ma_kt,
+          hoTen: k.hoTen || k.ho_ten,
+          soDienThoai: k.soDienThoai || k.so_dien_thoai,
+        }));
+        setKhachTro(mappedData);
+        localStorage.setItem("khachTro", JSON.stringify(mappedData));
+      })
+      .catch((err) => console.error("Lỗi khi load khách trọ:", err));
+  }, []);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/phong-tro")
+      .then((res) => {
+        // Map lại key cho đúng với frontend
+        const mappedData = res.data.map((p) => ({
+          maPt: p.maPt || p.ma_pt,
+          maKhu: p.maKhu || p.ma_khu,
+          slToiDa: p.slToiDa || p.sl_toi_da,
+          soLuongHienTai: p.soLuongHienTai || p.so_luong_hien_tai,
+          trangThai: p.trangThai,
+        }));
+        setPhongTro(mappedData);
+        localStorage.setItem("phongTro", JSON.stringify(mappedData));
+      })
+      .catch((err) => console.error("Lỗi khi load phòng trọ:", err));
+  }, []);
+
   useEffect(() => {
     localStorage.setItem("phongTro", JSON.stringify(phongTro));
   }, [phongTro]);
