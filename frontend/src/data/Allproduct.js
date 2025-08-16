@@ -290,7 +290,7 @@ import axios from "axios";
 let AllProduct = [];
 
 try {
-  const response = await axios.get("http://localhost:8080/api/all-product");
+  const response = await axios.get("http://localhost:8080/api/bai-dang/all-product");
   AllProduct = response.data.map(item => {
     return {
       ...item,

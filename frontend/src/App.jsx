@@ -39,7 +39,8 @@ function App() {
 
           {/* 🛠 Trang quản trị */}
           <Route path="/admin">
-            <Route path="dangnhap" element={<DangNhap />} />
+            {/**  */}
+             <Route path="dangnhap" element={<DangNhap />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
                 <Route index element={<Dashboard />} />
