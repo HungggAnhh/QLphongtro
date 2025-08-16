@@ -1,7 +1,18 @@
-import React, { useContext, useState } from 'react';
-import { Users, UserPlus, Search, Filter, Home, Phone, CreditCard, Trash2, User, User2 } from 'lucide-react';
-import { AppContext } from '../../context/AppContext';
-import axios from 'axios'; // Added missing import
+import React, { useContext, useState, useEffect } from "react";
+import {
+  Users,
+  UserPlus,
+  Search,
+  Filter,
+  Home,
+  Phone,
+  CreditCard,
+  Trash2,
+  User,
+  User2,
+} from "lucide-react";
+import { AppContext } from "../../context/AppContext";
+import axios from "axios"; // Added missing import
 
 const KhachTro = () => {
   const { khachTro, setKhachTro, phongTro, setPhongTro } =
@@ -11,50 +22,67 @@ const KhachTro = () => {
   const [filterGender, setFilterGender] = useState("all");
 
   const [newKhach, setNewKhach] = useState({
-    maKhach: "",
+    maKt: "",
     hoTen: "",
     cccd: "",
-    soDienThoai: "",
+    sdt: "",
     gioiTinh: "Nam",
-    maPhong: "",
+    maPt: "",
   });
+
+  useEffect(() => {
+    fetchPhongTro();
+    fetchKhachTro();
+  }, []);
+
+  const fetchPhongTro = async () => {
+  try {
+    const res = await axios.get("http://localhost:8080/api/phong-tro");
+    console.log("Danh sách phòng:", res.data);
+    setPhongTro(res.data);
+  } catch (error) {
+    console.error("Lỗi tải phòng trọ:", error);
+  }
+};
+
+
+  const fetchKhachTro = async () => {
+    try {
+      const res = await axios.get("http://localhost:8080/api/khach-tro");
+      setKhachTro(res.data);
+    } catch (error) {
+      console.error("Lỗi tải khách trọ:", error);
+    }
+  };
 
   // Fixed handleAddKhach function with proper async/await syntax
   const handleAddKhach = async () => {
-    if (!newKhach.maKhach || !newKhach.hoTen || !newKhach.maPhong) {
-      alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
+    if (!newKhach.maKt || !newKhach.hoTen || !newKhach.maPt) {
+      alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
       return;
     }
 
     try {
-      const response = await axios.post('http://localhost:8080/api/khachtro', {
-        maKhach: newKhach.maKhach,
+      const response = await axios.post("http://localhost:8080/api/khachtro", {
+        maKt: newKhach.maKt,
         hoTen: newKhach.hoTen,
         cccd: newKhach.cccd,
-        soDienThoai: newKhach.soDienThoai,
+        sdt: newKhach.sdt,
         gioiTinh: newKhach.gioiTinh,
-        maPhong: newKhach.maPhong,
+        maPt: newKhach.maPt,
         // bổ sung nếu cần: ngaySinh, queQuan
       });
 
       if (response.status === 201) {
-        const addedKhach = response.data;
-        setKhachTro([...khachTro, addedKhach]);
-
-        const updatedPhongTro = phongTro.map(p =>
-          p.maPhong === addedKhach.maPhong
-            ? { ...p, soNguoi: p.soNguoi + 1, trangThai: 'Đang thuê' }
-            : p
-        );
-        setPhongTro(updatedPhongTro);
-
+        await fetchKhachTro();
+        await fetchPhongTro();
         setNewKhach({
-          maKhach: '',
-          hoTen: '',
-          cccd: '',
-          soDienThoai: '',
-          gioiTinh: 'Nam',
-          maPhong: ''
+          maKt: "",
+          hoTen: "",
+          cccd: "",
+          sdt: "",
+          gioiTinh: "Nam",
+          maPt: "",
         });
       }
     } catch (err) {
@@ -64,18 +92,20 @@ const KhachTro = () => {
   }; // Fixed missing closing brace
 
   // Removed duplicate deleteKhach function - kept only the async version
-  const deleteKhach = async (maKhach) => {
-    const khach = khachTro.find((k) => k.maKhach === maKhach);
+  const deleteKhach = async (maKt) => {
+    const khach = khachTro.find((k) => k.maKt === maKt);
     if (!khach) return;
 
     if (confirm(`Xoá khách ${khach.hoTen}?`)) {
       try {
-        await axios.delete(`http://localhost:8080/api/khach-tro/${maKhach}`);
+        await axios.delete(`http://localhost:8080/api/khach-tro/${maKt}`);
+        await fetchKhachTro();
+        await fetchPhongTro();
 
-        setKhachTro(khachTro.filter((k) => k.maKhach !== maKhach));
+        setKhachTro(khachTro.filter((k) => k.maKt !== maKt));
 
         const updatedPhongTro = phongTro.map((p) =>
-          p.maPhong === khach.maPhong
+          p.maPt === khach.maPt
             ? {
                 ...p,
                 soNguoi: p.soNguoi > 0 ? p.soNguoi - 1 : 0,
@@ -106,16 +136,17 @@ const KhachTro = () => {
   };
 
   const getAvailableRooms = () => {
-    return phongTro.filter((p) => p.soNguoi < p.sucChua);
-  };
+    return phongTro.filter((p) => p.soLuongHienTai < p.slToiDa);
+};
+
 
   const filteredKhach = khachTro.filter((khach) => {
     const matchesSearch =
       khach.hoTen.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      khach.maKhach.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      khach.maKt.toLowerCase().includes(searchTerm.toLowerCase()) ||
       khach.cccd.includes(searchTerm) ||
-      khach.soDienThoai.includes(searchTerm);
-    const matchesRoom = filterRoom === "all" || khach.maPhong === filterRoom;
+      khach.sdt.includes(searchTerm);
+    const matchesRoom = filterRoom === "all" || khach.maPt === filterRoom;
     const matchesGender =
       filterGender === "all" || khach.gioiTinh === filterGender;
     return matchesSearch && matchesRoom && matchesGender;
@@ -125,7 +156,7 @@ const KhachTro = () => {
   const totalKhach = khachTro.length;
   const maleCount = khachTro.filter((k) => k.gioiTinh === "Nam").length;
   const femaleCount = khachTro.filter((k) => k.gioiTinh === "Nữ").length;
-  const occupiedRooms = [...new Set(khachTro.map((k) => k.maPhong))].length;
+  const occupiedRooms = [...new Set(khachTro.map((k) => k.maPt))].length;
 
   return (
     <section className="fade-in px-6 py-10 max-w-7xl mx-auto">
@@ -210,9 +241,9 @@ const KhachTro = () => {
               <input
                 type="text"
                 placeholder="VD: KH001"
-                value={newKhach.maKhach}
+                value={newKhach.maKt}
                 onChange={(e) =>
-                  setNewKhach({ ...newKhach, maKhach: e.target.value })
+                  setNewKhach({ ...newKhach, maKt: e.target.value })
                 }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200"
               />
@@ -264,9 +295,9 @@ const KhachTro = () => {
               <input
                 type="text"
                 placeholder="Số điện thoại liên hệ"
-                value={newKhach.soDienThoai}
+                value={newKhach.sdt}
                 onChange={(e) =>
-                  setNewKhach({ ...newKhach, soDienThoai: e.target.value })
+                  setNewKhach({ ...newKhach, sdt: e.target.value })
                 }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200"
               />
@@ -299,16 +330,16 @@ const KhachTro = () => {
             <div className="relative">
               <Home className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <select
-                value={newKhach.maPhong}
+                value={newKhach.maPt}
                 onChange={(e) =>
-                  setNewKhach({ ...newKhach, maPhong: e.target.value })
+                  setNewKhach({ ...newKhach, maPt: e.target.value })
                 }
                 className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 appearance-none"
               >
                 <option value="">Chọn phòng</option>
                 {getAvailableRooms().map((p) => (
-                  <option key={p.maPhong} value={p.maPhong}>
-                    {p.maPhong} - {p.tenKhu} ({p.soNguoi}/{p.sucChua})
+                  <option key={p.maPt} value={p.maPt}>
+                     {p.maPt} - {p.maKhu} ({p.soLuongHienTai}/{p.slToiDa})
                   </option>
                 ))}
               </select>
@@ -350,8 +381,8 @@ const KhachTro = () => {
             >
               <option value="all">Tất cả phòng</option>
               {phongTro.map((p) => (
-                <option key={p.maPhong} value={p.maPhong}>
-                  {p.maPhong} - {p.tenKhu}
+                <option key={p.maPt} value={p.maPt}>
+                  {p.maPt} - {p.maKhu}
                 </option>
               ))}
             </select>
@@ -434,7 +465,7 @@ const KhachTro = () => {
               ) : (
                 filteredKhach.map((khach) => (
                   <tr
-                    key={khach.maKhach}
+                    key={khach.maKt}
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200"
                   >
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
@@ -447,7 +478,7 @@ const KhachTro = () => {
                             {khach.hoTen}
                           </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400">
-                            #{khach.maKhach}
+                            #{khach.maKt}
                           </div>
                         </div>
                       </div>
@@ -464,20 +495,20 @@ const KhachTro = () => {
                     <td className="px-6 py-4 text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-2">
                         <Phone className="w-4 h-4 text-gray-400" />
-                        {khach.soDienThoai || "Chưa cập nhật"}
+                        {khach.sdt || "Chưa cập nhật"}
                       </div>
                     </td>
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-2">
                         <Home className="w-4 h-4 text-blue-500" />
                         <span className="font-medium text-blue-600 dark:text-blue-400">
-                          {khach.maPhong}
+                          {khach.maPt}
                         </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
                       <button
-                        onClick={() => deleteKhach(khach.maKhach)}
+                        onClick={() => deleteKhach(khach.maKt)}
                         className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200"
                       >
                         <Trash2 className="w-4 h-4" />

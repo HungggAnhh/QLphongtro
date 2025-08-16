@@ -6,7 +6,7 @@ import {
   Users,
   Wifi,
   Car,
-  Shield,
+  Shield,     
   Tv,
   Snowflake,
   Fan,
@@ -122,15 +122,13 @@ const ThemPhongTro = () => {
 
   const handleSubmit = async () => {
     try {
-      // Chuẩn bị dữ liệu JSON (data)
       const baiDangData = {
         maPt: formData.ma_phong,
-        idNguoiDung: 1, // hoặc lấy từ context nếu có đăng nhập
+        idNguoiDung: 1,
         moTa: formData.mo_ta,
-        tienNghi: selectedAmenities.join(","), // Ví dụ: "1,2,3"
+        tienNghi: selectedAmenities.join(","),
       };
 
-      // Tạo FormData để gửi kiểu multipart/form-data
       const formUpload = new FormData();
       formUpload.append(
         "data",
@@ -150,7 +148,6 @@ const ThemPhongTro = () => {
         alert("Đăng bài thành công!");
         const result = await response.json();
 
-        // Hiển thị ảnh từ backend (nếu trả về danh sách ảnh)
         if (result.hinhAnhs && Array.isArray(result.hinhAnhs)) {
           const serverPreviews = result.hinhAnhs.map(
             (img) => `http://localhost:8080/uploads/${img.tenFileAnh}`
@@ -158,7 +155,6 @@ const ThemPhongTro = () => {
           setPreviewImages(serverPreviews);
         }
 
-        // Reset
         setFormData({
           ma_phong: "",
           ma_khu: "",
@@ -223,7 +219,8 @@ const ThemPhongTro = () => {
         {type === "select" ? (
           <select
             name={name}
-            value={formData[name]}
+            value={formData[name] ?? ""}
+          
             onChange={handleInputChange}
             className={`w-full ${
               Icon ? "pl-12" : "pl-4"
@@ -241,7 +238,8 @@ const ThemPhongTro = () => {
         ) : type === "textarea" ? (
           <textarea
             name={name}
-            value={formData[name]}
+            value={formData[name] ?? ""}
+
             onChange={handleInputChange}
             placeholder={placeholder}
             rows={4}
@@ -253,7 +251,8 @@ const ThemPhongTro = () => {
           <input
             type={type}
             name={name}
-            value={formData[name]}
+            value={formData[name] ?? ""}
+
             onChange={handleInputChange}
             placeholder={placeholder}
             className={`w-full ${

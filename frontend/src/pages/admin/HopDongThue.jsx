@@ -1,55 +1,129 @@
-import React, { useContext, useState } from 'react';
-import { FileText, FilePlus, Search, Filter, Calendar, DollarSign, CheckCircle, XCircle, User, Phone, TrendingUp, Calculator, Clock, Users } from 'lucide-react';
-import { AppContext } from '../../context/AppContext';
+import React, { useContext, useState } from "react";
+import {
+  FileText,
+  FilePlus,
+  Search,
+  Filter,
+  Calendar,
+  DollarSign,
+  CheckCircle,
+  XCircle,
+  User,
+  Phone,
+  TrendingUp,
+  Calculator,
+  Clock,
+  Users,
+} from "lucide-react";
+import { AppContext } from "../../context/AppContext";
+import axios from "axios";
+import { useEffect } from "react";
 
 const HopDongThue = () => {
   const { khachTro } = useContext(AppContext);
   const [hopDongs, setHopDongs] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
   const [newHD, setNewHD] = useState({
-    maHD: '',
-    maKhach: '',
-    ngayLap: '',
+    maHdt: "",
+    maKt: "",
+    ngayLap: "",
     tienCoc: 0,
-    trangThai: 'Đang hiệu lực'
+    trangThai: "Đang hiệu lực",
   });
 
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/hop-dong-thue")
+      .then((res) => {
+        const formattedData = res.data.map((hd) => ({
+          ...hd,
+          trangThai: hd.trangThai ? "Đang hiệu lực" : "Kết thúc",
+        }));
+        setHopDongs(formattedData);
+      })
+
+      .catch((err) => console.error("Lỗi khi tải hợp đồng:", err));
+  }, []);
+
   const handleAdd = () => {
-    if (!newHD.maHD || !newHD.maKhach || !newHD.ngayLap) {
-      alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
+    if (!newHD.maHdt || !newHD.maKt || !newHD.ngayLap) {
+      alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
       return;
     }
 
-    const contractExists = hopDongs.some(hd => hd.maHD === newHD.maHD);
+    const contractExists = hopDongs.some((hd) => hd.maHdt === newHD.maHdt);
     if (contractExists) {
-      alert('Mã hợp đồng đã tồn tại.');
+      alert("Mã hợp đồng đã tồn tại.");
       return;
     }
 
     const newContract = {
       ...newHD,
       id: Date.now(),
-      ngayTao: new Date().toLocaleDateString('vi-VN'),
-      tienCoc: parseFloat(newHD.tienCoc)
+      ngayTao: new Date().toLocaleDateString("vi-VN"),
+      tienCoc: parseFloat(newHD.tienCoc),
     };
 
-    setHopDongs([...hopDongs, newContract]);
-    setNewHD({ maHD: '', maKhach: '', ngayLap: '', tienCoc: 0, trangThai: 'Đang hiệu lực' });
+    axios
+      .post("http://localhost:8080/api/hop-dong-thue", newContract)
+      .then((res) => {
+        setHopDongs([...hopDongs, res.data]);
+        setNewHD({
+          maHdt: "",
+          maKt: "",
+          ngayLap: "",
+          tienCoc: 0,
+          trangThai: "Đang hiệu lực",
+        });
+      })
+      .catch((err) => console.error("Lỗi khi thêm hợp đồng:", err));
+
+    setNewHD({
+      maHdt: "",
+      maKt: "",
+      ngayLap: "",
+      tienCoc: 0,
+      trangThai: "Đang hiệu lực",
+    });
   };
 
-  const ketThuc = (maHD) => {
-    if (confirm('Bạn có chắc chắn muốn kết thúc hợp đồng này?')) {
-      setHopDongs(hopDongs.map(hd => hd.maHD === maHD ? { ...hd, trangThai: 'Kết thúc' } : hd));
+  const ketThuc = (maHdt) => {
+    if (confirm("Bạn có chắc chắn muốn kết thúc hợp đồng này?")) {
+      axios
+        .put(`http://localhost:8080/api/hop-dong-thue/${maHdt}`, {
+          trangThai: false,
+        })
+
+        .then(() => {
+          setHopDongs(
+            hopDongs.map((hd) =>
+              hd.maHdt === maHdt ? { ...hd, trangThai: "Kết thúc" } : hd
+            )
+          );
+        })
+        .catch((err) => console.error("Lỗi khi kết thúc hợp đồng:", err));
     }
   };
 
-  const kichHoat = (maHD) => {
-    setHopDongs(hopDongs.map(hd => hd.maHD === maHD ? { ...hd, trangThai: 'Đang hiệu lực' } : hd));
+  const kichHoat = (maHdt) => {
+    axios
+      .put(`http://localhost:8080/api/hop-dong-thue/${maHdt}`, {
+        trangThai: true,
+      })
+
+      .then(() => {
+        setHopDongs(
+          hopDongs.map((hd) =>
+            hd.maHdt === maHdt ? { ...hd, trangThai: "Đang hiệu lực" } : hd
+          )
+        );
+      })
+      .catch((err) => console.error("Lỗi khi kích hoạt hợp đồng:", err));
   };
 
   const getStatusBadge = (status) => {
-    return status === 'Đang hiệu lực' ? (
+    return status === "Đang hiệu lực" ? (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
         <div className="w-2 h-2 rounded-full bg-green-500"></div>
         Đang hiệu lực
@@ -62,29 +136,42 @@ const HopDongThue = () => {
     );
   };
 
-  const getKhachName = (maKhach) => {
-    const khach = khachTro.find(k => k.maKhach === maKhach);
-    return khach ? khach.hoTen : maKhach;
+  const getKhachName = (maKt) => {
+    const khach = khachTro.find((k) => k.maKt === maKt);
+    return khach ? khach.hoTen : maKt;
   };
 
-  const getKhachPhone = (maKhach) => {
-    const khach = khachTro.find(k => k.maKhach === maKhach);
-    return khach ? khach.soDienThoai : '';
+  const getKhachPhone = (maKt) => {
+    const khach = khachTro.find((k) => k.maKt === maKt);
+    return khach ? khach.soDienThoai : "";
   };
 
-  const filteredHopDongs = hopDongs.filter(hd => {
-    const matchesSearch = hd.maHD.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         getKhachName(hd.maKhach).toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         hd.maKhach.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || hd.trangThai === filterStatus;
+  const filteredHopDongs = hopDongs.filter((hd) => {
+    const matchesSearch =
+      (hd.maHdt || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (getKhachName(hd.maKt) || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      (hd.maKt || "").toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus =
+      filterStatus === "all" || hd.trangThai === filterStatus;
+
     return matchesSearch && matchesStatus;
   });
 
   // Statistics
   const totalContracts = hopDongs.length;
-  const activeContracts = hopDongs.filter(hd => hd.trangThai === 'Đang hiệu lực').length;
-  const endedContracts = hopDongs.filter(hd => hd.trangThai === 'Kết thúc').length;
-  const averageDeposit = hopDongs.length > 0 ? hopDongs.reduce((sum, hd) => sum + hd.tienCoc, 0) / hopDongs.length : 0;
+  const activeContracts = hopDongs.filter(
+    (hd) => hd.trangThai === "Đang hiệu lực"
+  ).length;
+  const endedContracts = hopDongs.filter(
+    (hd) => hd.trangThai === "Kết thúc"
+  ).length;
+  const averageDeposit =
+    hopDongs.length > 0
+      ? hopDongs.reduce((sum, hd) => sum + hd.tienCoc, 0) / hopDongs.length
+      : 0;
 
   return (
     <section className="fade-in px-6 py-10 max-w-7xl mx-auto">
@@ -114,17 +201,19 @@ const HopDongThue = () => {
             <FileText className="w-8 h-8 text-blue-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm font-medium">Đang hiệu lực</p>
+              <p className="text-green-100 text-sm font-medium">
+                Đang hiệu lực
+              </p>
               <p className="text-2xl font-bold">{activeContracts}</p>
             </div>
             <TrendingUp className="w-8 h-8 text-green-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-red-500 to-pink-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
@@ -134,12 +223,14 @@ const HopDongThue = () => {
             <Clock className="w-8 h-8 text-red-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-yellow-500 to-orange-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-yellow-100 text-sm font-medium">Cọc TB</p>
-              <p className="text-2xl font-bold">{averageDeposit.toLocaleString()}₫</p>
+              <p className="text-2xl font-bold">
+                {averageDeposit.toLocaleString()}₫
+              </p>
             </div>
             <Calculator className="w-8 h-8 text-yellow-200" />
           </div>
@@ -150,70 +241,84 @@ const HopDongThue = () => {
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-8">
         <div className="flex items-center gap-2 mb-6">
           <FilePlus className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Tạo hợp đồng mới</h3>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+            Tạo hợp đồng mới
+          </h3>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Mã hợp đồng *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Mã hợp đồng *
+            </label>
             <div className="relative">
               <FileText className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="VD: HD001"
-                value={newHD.maHD}
-                onChange={e => setNewHD({ ...newHD, maHD: e.target.value })}
+                value={newHD.maHdt}
+                onChange={(e) => setNewHD({ ...newHD, maHdt: e.target.value })}
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Khách thuê *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Khách thuê *
+            </label>
             <div className="relative">
               <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <select
-                value={newHD.maKhach}
-                onChange={e => setNewHD({ ...newHD, maKhach: e.target.value })}
+                value={newHD.maKt}
+                onChange={(e) => setNewHD({ ...newHD, maKt: e.target.value })}
                 className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
               >
                 <option value="">Chọn khách thuê</option>
-                {khachTro.map(k => (
-                  <option key={k.maKhach} value={k.maKhach}>
-                    {k.hoTen} ({k.maKhach})
+                {khachTro.map((k) => (
+                  <option key={k.maKt} value={k.maKt}>
+                    {k.hoTen} ({k.maKt})
                   </option>
                 ))}
               </select>
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Ngày lập *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Ngày lập *
+            </label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="date"
                 value={newHD.ngayLap}
-                onChange={e => setNewHD({ ...newHD, ngayLap: e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, ngayLap: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tiền cọc (VNĐ)</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tiền cọc (VNĐ)
+            </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="0"
                 value={newHD.tienCoc}
-                onChange={e => setNewHD({ ...newHD, tienCoc: e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, tienCoc: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="flex items-end">
             <button
               onClick={handleAdd}
@@ -239,7 +344,7 @@ const HopDongThue = () => {
               className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
             />
           </div>
-          
+
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -302,7 +407,9 @@ const HopDongThue = () => {
                     <div className="flex flex-col items-center justify-center">
                       <FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
                       <p className="text-gray-500 dark:text-gray-400 text-lg">
-                        {hopDongs.length === 0 ? "Chưa có hợp đồng nào." : "Không tìm thấy hợp đồng phù hợp."}
+                        {hopDongs.length === 0
+                          ? "Chưa có hợp đồng nào."
+                          : "Không tìm thấy hợp đồng phù hợp."}
                       </p>
                       {hopDongs.length === 0 && (
                         <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
@@ -314,16 +421,21 @@ const HopDongThue = () => {
                 </tr>
               ) : (
                 filteredHopDongs.map((hd) => (
-                  <tr key={hd.id || hd.maHD} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200">
+                  <tr
+                    key={hd.id || hd.maHdt}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200"
+                  >
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
                           <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">{hd.maHD}</div>
+                          <div className="font-semibold text-gray-900 dark:text-white">
+                            {hd.maHdt}
+                          </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400">
-                            Hợp đồng thuê • {hd.ngayTao || '-'}
+                            Hợp đồng thuê • {hd.ngayTao || "-"}
                           </div>
                         </div>
                       </div>
@@ -334,10 +446,12 @@ const HopDongThue = () => {
                           <User className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <div>
-                          <div className="font-medium text-gray-900 dark:text-white">{getKhachName(hd.maKhach)}</div>
+                          <div className="font-medium text-gray-900 dark:text-white">
+                            {getKhachName(hd.maKt)}
+                          </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
                             <Phone className="w-3 h-3" />
-                            {getKhachPhone(hd.maKhach) || 'Chưa cập nhật'}
+                            {getKhachPhone(hd.maKt) || "Chưa cập nhật"}
                           </div>
                         </div>
                       </div>
@@ -346,7 +460,7 @@ const HopDongThue = () => {
                       <div className="flex items-center justify-center gap-2">
                         <Calendar className="w-4 h-4 text-gray-400" />
                         <span className="text-sm">
-                          {new Date(hd.ngayLap).toLocaleDateString('vi-VN')}
+                          {new Date(hd.ngayLap).toLocaleDateString("vi-VN")}
                         </span>
                       </div>
                     </td>
@@ -363,9 +477,9 @@ const HopDongThue = () => {
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center justify-end gap-2">
-                        {hd.trangThai === 'Đang hiệu lực' ? (
+                        {hd.trangThai === "Đang hiệu lực" ? (
                           <button
-                            onClick={() => ketThuc(hd.maHD)}
+                            onClick={() => ketThuc(hd.maHdt)}
                             className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200"
                           >
                             <XCircle className="w-4 h-4" />
@@ -373,7 +487,7 @@ const HopDongThue = () => {
                           </button>
                         ) : (
                           <button
-                            onClick={() => kichHoat(hd.maHD)}
+                            onClick={() => kichHoat(hd.maHdt)}
                             className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all duration-200"
                           >
                             <CheckCircle className="w-4 h-4" />
