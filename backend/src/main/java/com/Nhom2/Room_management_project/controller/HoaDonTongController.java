@@ -39,7 +39,7 @@ public class HoaDonTongController {
         for (HDDien d : listDien) {
             HoaDonTongDTO dto = new HoaDonTongDTO();
             dto.setMaPhong(d.getMaPt());
-            dto.setThang("2025-08"); // TODO: sau này lấy từ DB
+            dto.setThang(d.getThang()); // TODO: sau này lấy từ DB
             dto.setDienCu(d.getChiSoCu());
             dto.setDienMoi(d.getChiSoMoi());
             dto.setDienTieuThu(d.getSoKWTieuThu() != null ? d.getSoKWTieuThu() : 0);
@@ -52,7 +52,7 @@ public class HoaDonTongController {
         for (HDNuoc n : listNuoc) {
             HoaDonTongDTO dto = map.getOrDefault(n.getMaPt(), new HoaDonTongDTO());
             dto.setMaPhong(n.getMaPt());
-            dto.setThang("2025-08");
+            dto.setThang(n.getThang());
             dto.setNuocCu(n.getChiSoCu());
             dto.setNuocMoi(n.getChiSoMoi());
             dto.setNuocTieuThu(n.getSoM3TieuThu() != null ? n.getSoM3TieuThu() : 0);
@@ -71,6 +71,12 @@ public class HoaDonTongController {
     // 👉 Thêm API POST để tạo hóa đơn
     @PostMapping
     public HoaDonTongDTO createHoaDon(@RequestBody HoaDonTongDTO dto) {
+
+        Integer dienTieuThu = (dto.getDienMoi() != null && dto.getDienCu() != null)
+            ? dto.getDienMoi() - dto.getDienCu()
+            : 0;
+        Integer tienDien = dienTieuThu * 3500;
+
         // Tạo hóa đơn điện
         HDDien hdDien = new HDDien();
         hdDien.setMaHdDien("HD_D" + System.currentTimeMillis()); // sinh mã tạm
@@ -79,7 +85,13 @@ public class HoaDonTongController {
         hdDien.setChiSoMoi(dto.getDienMoi());
         hdDien.setSoKWTieuThu(dto.getDienTieuThu());
         hdDien.setTongTien(dto.getTienDien());
+        hdDien.setThang(dto.getThang());
         hdDienRepository.save(hdDien);
+
+        Integer nuocTieuThu = (dto.getNuocMoi() != null && dto.getNuocCu() != null)
+            ? dto.getNuocMoi() - dto.getNuocCu()
+            : 0;
+        Integer tienNuoc = nuocTieuThu * 18000;
 
         // Tạo hóa đơn nước
         HDNuoc hdNuoc = new HDNuoc();
@@ -89,12 +101,23 @@ public class HoaDonTongController {
         hdNuoc.setChiSoMoi(dto.getNuocMoi());
         hdNuoc.setSoM3TieuThu(dto.getNuocTieuThu());
         hdNuoc.setTongTien(dto.getTienNuoc());
+        hdNuoc.setThang(dto.getThang());
         hdNuocRepository.save(hdNuoc);
 
         // Cập nhật tổng tiền
-        int tong = (dto.getTienDien() != null ? dto.getTienDien() : 0) +
+        /* 
+         *  int tong = (dto.getTienDien() != null ? dto.getTienDien() : 0) +
                    (dto.getTienNuoc() != null ? dto.getTienNuoc() : 0);
         dto.setTongTien(tong);
+        */
+        int tong = tienDien + tienNuoc;
+        dto.setDienTieuThu(dienTieuThu);
+        dto.setTienDien(tienDien);
+        dto.setNuocTieuThu(nuocTieuThu);
+        dto.setTienNuoc(tienNuoc);
+        dto.setTongTien(tong);
+
+       
 
         return dto;
     }

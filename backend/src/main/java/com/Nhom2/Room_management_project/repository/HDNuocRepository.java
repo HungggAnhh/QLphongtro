@@ -5,6 +5,8 @@
 
 package com.Nhom2.Room_management_project.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,5 +16,5 @@ import com.Nhom2.Room_management_project.entity.HDNuoc;
 @Repository
 public interface HDNuocRepository extends JpaRepository<HDNuoc, String> {
 
-   
+   List<HDNuoc> findByThang(String thang);
 }

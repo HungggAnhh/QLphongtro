@@ -27,6 +27,10 @@ public class HDNuoc {
     @Column(name = "chi_so_moi")
     private Integer chiSoMoi;
 
+    @Column(name = "thang", length = 7)
+    private String thang;
+
+
     @Column(name = "so_m3_tieu_thu")
     private Integer soM3TieuThu;
 
@@ -36,15 +40,17 @@ public class HDNuoc {
     public HDNuoc() {
     }
 
-    public HDNuoc(String maHdNuoc, String maPt, Integer chiSoCu, Integer chiSoMoi, Integer soM3TieuThu, Integer tongTien) {
-        this.maHdNuoc = maHdNuoc;
-        this.maPt = maPt;
+    public HDNuoc(Integer chiSoCu, Integer chiSoMoi, String maHdNuoc, String maPt, Integer soM3TieuThu, String thang, Integer tongTien) {
         this.chiSoCu = chiSoCu;
         this.chiSoMoi = chiSoMoi;
+        this.maHdNuoc = maHdNuoc;
+        this.maPt = maPt;
         this.soM3TieuThu = soM3TieuThu;
+        this.thang = thang;
         this.tongTien = tongTien;
     }
 
+    
     public String getMaHdNuoc() {
         return maHdNuoc;
     }
@@ -92,4 +98,13 @@ public class HDNuoc {
     public void setTongTien(Integer tongTien) {
         this.tongTien = tongTien;
     }
+
+    public String getThang() {
+        return thang;
+    }
+
+    public void setThang(String thang) {
+        this.thang = thang;
+    }
+
 }

@@ -22,6 +22,7 @@ public class HDDienMapper {
         dto.setChiSoMoi(entity.getChiSoMoi());
         dto.setSoKWTieuThu(entity.getSoKWTieuThu());
         dto.setTongTien(entity.getTongTien());
+        dto.setThang(entity.getThang());
         return dto;
     }
 
@@ -36,6 +37,7 @@ public class HDDienMapper {
         entity.setChiSoMoi(dto.getChiSoMoi());
         entity.setSoKWTieuThu(dto.getSoKWTieuThu());
         entity.setTongTien(dto.getTongTien());
+        entity.setThang(dto.getThang());
         return entity;
     }
 }

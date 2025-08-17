@@ -27,6 +27,10 @@ public class HDDien {
     @Column(name = "chi_so_moi")
     private Integer chiSoMoi;
 
+    @Column(name = "thang", length = 7)
+    private String thang;
+
+
     @Column(name = "so_kw_tieu_thu")
     private Integer soKWTieuThu;
 
@@ -36,14 +40,17 @@ public class HDDien {
     public HDDien() {
     }
 
-    public HDDien(String maHdDien, String maPt, Integer chiSoCu, Integer chiSoMoi, Integer soKWTieuThu, Integer tongTien) {
-        this.maHdDien = maHdDien;
-        this.maPt = maPt;
+    public HDDien(Integer chiSoCu, Integer chiSoMoi, String maHdDien, String maPt, Integer soKWTieuThu, String thang, Integer tongTien) {
         this.chiSoCu = chiSoCu;
         this.chiSoMoi = chiSoMoi;
+        this.maHdDien = maHdDien;
+        this.maPt = maPt;
         this.soKWTieuThu = soKWTieuThu;
+        this.thang = thang;
         this.tongTien = tongTien;
     }
+
+    
 
     public String getMaHdDien() {
         return maHdDien;
@@ -92,4 +99,13 @@ public class HDDien {
     public void setTongTien(Integer tongTien) {
         this.tongTien = tongTien;
     }
+
+    public String getThang() {
+        return thang;
+    }
+
+    public void setThang(String thang) {
+        this.thang = thang;
+    }
+
 }

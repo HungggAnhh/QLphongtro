@@ -24,6 +24,7 @@ public class HDNuocMapper {
         dto.setChiSoMoi(entity.getChiSoMoi());
         dto.setSoM3TieuThu(entity.getSoM3TieuThu());
         dto.setTongTien(entity.getTongTien());
+        dto.setThang(entity.getThang());
         return dto;
     }
 
@@ -37,6 +38,7 @@ public class HDNuocMapper {
         entity.setChiSoMoi(dto.getChiSoMoi());
         entity.setSoM3TieuThu(dto.getSoM3TieuThu());
         entity.setTongTien(dto.getTongTien());
+        entity.setThang(dto.getThang());
         return entity;
     }
 }

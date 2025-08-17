@@ -111,10 +111,7 @@ const HoaDonDienNuoc = () => {
     return matchesSearch && matchesRoom && matchesMonth;
   });
 
-  const totalAmount = filteredHoaDon.reduce(
-    (sum, hd) => sum + (hd.tongTien ?? 0),
-    0
-  );
+  const totalAmount = filteredHoaDon.reduce((sum, hd) => sum + (hd.tongTien ?? 0), 0);
   const totalElectric = filteredHoaDon.reduce(
     (sum, hd) => sum + (hd.dienTieuThu ?? 0),
     0
@@ -500,7 +497,7 @@ const HoaDonDienNuoc = () => {
                         <div>
                           <div className="font-semibold text-gray-900 dark:text-white">
                             {(hd.dienTieuThu ?? 0).toLocaleString()} kWh
-                          </div>
+                          </div>  
                           <div className="text-xs text-gray-500 dark:text-gray-400">
                             {((hd.dienTieuThu ?? 0) * 3500).toLocaleString()}đ
                           </div>
