@@ -11,11 +11,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "hd_dien")
+@Table(name = "hoa_don_dien")
 public class HDDien {
 
     @Id
-    @Column(name = "ma_hd_dien", length = 10)
+    @Column(name = "ma_hd_dien", length = 50)
     private String maHdDien;
 
     @Column(name = "ma_pt", length = 10)
