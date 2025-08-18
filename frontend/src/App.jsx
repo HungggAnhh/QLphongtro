@@ -37,44 +37,24 @@ function App() {
             <Route path="/login" element={<Login />} />
           </Route>
 
-          {/* 🛠 Trang quản trị */}
-          <Route path="/admin">
-<<<<<<< HEAD
-            {/**  */}
-             <Route path="dangnhap" element={<DangNhap />} />
-            <Route element={<ProtectedRoute />}>
-              <Route element={<AdminLayout />}>
-                <Route index element={<Dashboard />} />
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="phongtro" element={<PhongTro />} />
-                <Route path="khachtro" element={<KhachTro />} />
-                <Route path="hopdong" element={<HopDongThue />} />
-                <Route path="dichvu" element={<DichVu />} />
-                <Route path="thanhtoan" element={<ThanhToan />} />
-                <Route path="hoadon" element={<HoaDonDienNuoc />} />
-                <Route path="nguoidung" element={<NguoiDung />} />
-                <Route path="themphong" element={<ThemPhong />} />
-                <Route path="sidebar" element={<Sidebar />} />
-                <Route path="footer" element={<Footer />} />
-              </Route>
-=======
-            <Route path="dangnhap" element={<DangNhap />} />
-            <Route element={<AdminLayout />}>
-              <Route index element={<Dashboard />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="phongtro" element={<PhongTro />} />
-              <Route path="khachtro" element={<KhachTro />} />
-              <Route path="hopdong" element={<HopDongThue />} />
-              <Route path="dichvu" element={<DichVu />} />
-              <Route path="thanhtoan" element={<ThanhToan />} />
-              <Route path="hoadon" element={<HoaDonDienNuoc />} />
-              <Route path="nguoidung" element={<NguoiDung />} />
-              <Route path="themphong" element={<ThemPhong />} />
-              <Route path="sidebar" element={<Sidebar />} />
-              <Route path="footer" element={<Footer />} />
->>>>>>> d983530d6efae8f0f1609fc6903c84ce11f20802
-            </Route>
-          </Route>
+{/* 🛠 Trang quản trị */}
+<Route path="/admin">
+  <Route path="dangnhap" element={<DangNhap />} />
+  <Route element={<AdminLayout />}>
+    <Route index element={<Dashboard />} />
+    <Route path="dashboard" element={<Dashboard />} />
+    <Route path="phongtro" element={<PhongTro />} />
+    <Route path="khachtro" element={<KhachTro />} />
+    <Route path="hopdong" element={<HopDongThue />} />
+    <Route path="dichvu" element={<DichVu />} />
+    <Route path="thanhtoan" element={<ThanhToan />} />
+    <Route path="hoadon" element={<HoaDonDienNuoc />} />
+    <Route path="nguoidung" element={<NguoiDung />} />
+    <Route path="themphong" element={<ThemPhong />} />
+    <Route path="sidebar" element={<Sidebar />} />
+    <Route path="footer" element={<Footer />} />
+  </Route>
+</Route>
 
         </Routes>
       </Router>
