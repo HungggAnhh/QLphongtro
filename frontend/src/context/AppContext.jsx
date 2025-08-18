@@ -56,6 +56,7 @@ export const AppProvider = ({ children }) => {
         const mappedData = res.data.map((p) => ({
           maPt: p.maPt || p.ma_pt,
           maKhu: p.maKhu || p.ma_khu,
+          tenPhong: p.tenPhong || p.ten_phong,
           slToiDa: p.slToiDa || p.sl_toi_da,
           soLuongHienTai: p.soLuongHienTai || p.so_luong_hien_tai,
           trangThai: p.trangThai,

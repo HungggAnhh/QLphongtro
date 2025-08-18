@@ -1,86 +1,125 @@
-import React, { useContext, useState } from 'react';
-import { Calculator, FileText, Zap, Droplets, CreditCard, Trash2, Search, Filter, Calendar } from 'lucide-react';
+import React, { useContext, useEffect, useState } from "react";
+import {
+  Calculator,
+  FileText,
+  Zap,
+  Droplets,
+  CreditCard,
+  Trash2,
+  Search,
+  Filter,
+  Calendar,
+} from "lucide-react";
+import axios from "axios";
 
 // Mock AppContext for demo
 const AppContext = React.createContext();
-const mockPhongTro = [
-];
+//const mockPhongTro = [];
 
 const HoaDonDienNuoc = () => {
-  // Mock context data
-  const phongTro = mockPhongTro;
-  
+  //const phongTro = mockPhongTro;
+
   const [hoaDon, setHoaDon] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterRoom, setFilterRoom] = useState('all');
-  const [filterMonth, setFilterMonth] = useState('all');
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterRoom, setFilterRoom] = useState("all");
+  const [filterMonth, setFilterMonth] = useState("all");
+  const [phongTro, setPhongTro] = useState([]);
+
+  useEffect(() => {
+    fetchHoaDon();
+    fetchPhongTro(); // ✅ gọi thêm
+  }, []);
   const [newHD, setNewHD] = useState({
-    maPhong: '',
-    thang: '',
+    maPhong: "",
+    thang: "",
     dienCu: 0,
     dienMoi: 0,
     nuocCu: 0,
     nuocMoi: 0,
   });
 
-  const handleAdd = () => {
-    if (!newHD.maPhong || !newHD.thang) {
-      alert('Vui lòng nhập đủ thông tin bắt buộc.');
-      return;
+  const fetchPhongTro = async () => {
+    try {
+      const res = await axios.get("http://localhost:8080/api/phong-tro");
+      setPhongTro(res.data);
+    } catch (err) {
+      console.error("Lỗi khi load phòng trọ:", err);
     }
-    
-    if (newHD.dienMoi < newHD.dienCu || newHD.nuocMoi < newHD.nuocCu) {
-      alert('Chỉ số mới phải lớn hơn chỉ số cũ.');
-      return;
-    }
-    
-    const dienTieuThu = newHD.dienMoi - newHD.dienCu;
-    const nuocTieuThu = newHD.nuocMoi - newHD.nuocCu;
-    const tongTien = dienTieuThu * 3500 + nuocTieuThu * 18000;
-
-    const newBill = {
-      ...newHD,
-      id: Date.now(),
-      dienTieuThu,
-      nuocTieuThu,
-      tongTien,
-      ngayTao: new Date().toLocaleDateString('vi-VI'),
-    };
-
-    setHoaDon([...hoaDon, newBill]);
-
-    setNewHD({
-      maPhong: '',
-      thang: '',
-      dienCu: 0,
-      dienMoi: 0,
-      nuocCu: 0,
-      nuocMoi: 0,
-    });
   };
 
-  const deleteHoaDon = (id) => {
-    if (confirm('Bạn có chắc chắn muốn xóa hóa đơn này?')) {
-      setHoaDon(hoaDon.filter(hd => hd.id !== id));
+  const fetchHoaDon = async () => {
+    try {
+      const res = await axios.get("http://localhost:8080/api/hoa-don");
+      setHoaDon(res.data);
+    } catch (err) {
+      console.error("Lỗi khi load hóa đơn:", err);
+    }
+  };
+
+  // ✅ Thêm hóa đơn
+  const handleAdd = async () => {
+    if (!newHD.maPhong || !newHD.thang) {
+      alert("Vui lòng nhập đủ thông tin bắt buộc.");
+      return;
+    }
+    if (newHD.dienMoi < newHD.dienCu || newHD.nuocMoi < newHD.nuocCu) {
+      alert("Chỉ số mới phải lớn hơn chỉ số cũ.");
+      return;
+    }
+
+    try {
+      const res = await axios.post("http://localhost:8080/api/hoa-don", newHD);
+      setHoaDon([...hoaDon, res.data]); // thêm vào state
+      setNewHD({
+        maPhong: "",
+        thang: "",
+        dienCu: 0,
+        dienMoi: 0,
+        nuocCu: 0,
+        nuocMoi: 0,
+      });
+    } catch (err) {
+      console.error("Lỗi khi thêm hóa đơn:", err);
+      alert("Không thể thêm hóa đơn!");
+    }
+  };
+
+  // ✅ Xóa hóa đơn
+  const deleteHoaDon = async (id) => {
+    if (window.confirm("Bạn có chắc chắn muốn xóa hóa đơn này?")) {
+      try {
+        await axios.delete(`http://localhost:8080/api/hoa-don/${id}`);
+        setHoaDon(hoaDon.filter((hd) => hd.maPhong !== id || hd.thang !== id));
+      } catch (err) {
+        console.error("Lỗi khi xóa hóa đơn:", err);
+        alert("Không thể xóa hóa đơn!");
+      }
     }
   };
 
   const getUniqueMonths = () => {
-    const months = [...new Set(hoaDon.map(hd => hd.thang))];
+    const months = [...new Set(hoaDon.map((hd) => hd.thang))];
     return months.sort().reverse();
   };
 
-  const filteredHoaDon = hoaDon.filter(hd => {
-    const matchesSearch = hd.maPhong.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRoom = filterRoom === 'all' || hd.maPhong === filterRoom;
-    const matchesMonth = filterMonth === 'all' || hd.thang === filterMonth;
+  const filteredHoaDon = hoaDon.filter((hd) => {
+    const matchesSearch = hd.maPhong
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesRoom = filterRoom === "all" || hd.maPhong === filterRoom;
+    const matchesMonth = filterMonth === "all" || hd.thang === filterMonth;
     return matchesSearch && matchesRoom && matchesMonth;
   });
 
-  const totalAmount = filteredHoaDon.reduce((sum, hd) => sum + hd.tongTien, 0);
-  const totalElectric = filteredHoaDon.reduce((sum, hd) => sum + hd.dienTieuThu, 0);
-  const totalWater = filteredHoaDon.reduce((sum, hd) => sum + hd.nuocTieuThu, 0);
+  const totalAmount = filteredHoaDon.reduce((sum, hd) => sum + (hd.tongTien ?? 0), 0);
+  const totalElectric = filteredHoaDon.reduce(
+    (sum, hd) => sum + (hd.dienTieuThu ?? 0),
+    0
+  );
+  const totalWater = filteredHoaDon.reduce(
+    (sum, hd) => sum + (hd.nuocTieuThu ?? 0),
+    0
+  );
 
   return (
     <section className="fade-in px-6 py-10 max-w-7xl mx-auto">
@@ -110,32 +149,42 @@ const HoaDonDienNuoc = () => {
             <FileText className="w-8 h-8 text-blue-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm font-medium">Tổng điện (kWh)</p>
-              <p className="text-2xl font-bold">{totalElectric.toLocaleString()}</p>
+              <p className="text-yellow-100 text-sm font-medium">
+                Tổng điện (kWh)
+              </p>
+              <p className="text-2xl font-bold">
+                {totalElectric.toLocaleString()}
+              </p>
             </div>
             <Zap className="w-8 h-8 text-yellow-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-cyan-500 to-blue-500 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-cyan-100 text-sm font-medium">Tổng nước (m³)</p>
-              <p className="text-2xl font-bold">{totalWater.toLocaleString()}</p>
+              <p className="text-cyan-100 text-sm font-medium">
+                Tổng nước (m³)
+              </p>
+              <p className="text-2xl font-bold">
+                {totalWater.toLocaleString()}
+              </p>
             </div>
             <Droplets className="w-8 h-8 text-cyan-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-emerald-100 text-sm font-medium">Tổng tiền</p>
-              <p className="text-2xl font-bold">{totalAmount.toLocaleString()} đ</p>
+              <p className="text-2xl font-bold">
+                {totalAmount.toLocaleString()} đ
+              </p>
             </div>
             <CreditCard className="w-8 h-8 text-emerald-200" />
           </div>
@@ -146,87 +195,109 @@ const HoaDonDienNuoc = () => {
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-8">
         <div className="flex items-center gap-2 mb-6">
           <Calculator className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Tạo hóa đơn mới</h3>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+            Tạo hóa đơn mới
+          </h3>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Phòng *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Phòng *
+            </label>
             <select
               value={newHD.maPhong}
-              onChange={e => setNewHD({ ...newHD, maPhong: e.target.value })}
+              onChange={(e) => setNewHD({ ...newHD, maPhong: e.target.value })}
               className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="">Chọn phòng</option>
-              {phongTro.map(p => (
-                <option key={p.maPhong} value={p.maPhong}>
-                  {p.maPhong} - {p.tenKhu}
+              {phongTro.map((p) => (
+                <option key={p.maPt} value={p.maPt}>
+                  {p.tenPhong} ({p.maPt})
                 </option>
               ))}
             </select>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tháng *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tháng *
+            </label>
             <input
               type="month"
               value={newHD.thang}
-              onChange={e => setNewHD({ ...newHD, thang: e.target.value })}
+              onChange={(e) => setNewHD({ ...newHD, thang: e.target.value })}
               className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
             />
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Điện cũ (kWh)</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Điện cũ (kWh)
+            </label>
             <div className="relative">
               <Zap className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="Chỉ số điện cũ"
                 value={newHD.dienCu}
-                onChange={e => setNewHD({ ...newHD, dienCu: +e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, dienCu: +e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Điện mới (kWh)</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Điện mới (kWh)
+            </label>
             <div className="relative">
               <Zap className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="Chỉ số điện mới"
                 value={newHD.dienMoi}
-                onChange={e => setNewHD({ ...newHD, dienMoi: +e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, dienMoi: +e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nước cũ (m³)</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Nước cũ (m³)
+            </label>
             <div className="relative">
               <Droplets className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="Chỉ số nước cũ"
                 value={newHD.nuocCu}
-                onChange={e => setNewHD({ ...newHD, nuocCu: +e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, nuocCu: +e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nước mới (m³)</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Nước mới (m³)
+            </label>
             <div className="relative">
               <Droplets className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="Chỉ số nước mới"
                 value={newHD.nuocMoi}
-                onChange={e => setNewHD({ ...newHD, nuocMoi: +e.target.value })}
+                onChange={(e) =>
+                  setNewHD({ ...newHD, nuocMoi: +e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
@@ -234,35 +305,50 @@ const HoaDonDienNuoc = () => {
         </div>
 
         {/* Preview calculation */}
-        {newHD.maPhong && newHD.thang && newHD.dienMoi >= newHD.dienCu && newHD.nuocMoi >= newHD.nuocCu && (
-          <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl p-4 mb-6 border border-blue-200 dark:border-blue-700">
-            <h4 className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-3">Xem trước tính toán:</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-yellow-500" />
-                <span className="text-gray-600 dark:text-gray-400">Điện tiêu thụ:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">
-                  {(newHD.dienMoi - newHD.dienCu).toLocaleString()} kWh
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Droplets className="w-4 h-4 text-blue-500" />
-                <span className="text-gray-600 dark:text-gray-400">Nước tiêu thụ:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">
-                  {(newHD.nuocMoi - newHD.nuocCu).toLocaleString()} m³
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-green-500" />
-                <span className="text-gray-600 dark:text-gray-400">Tổng tiền:</span>
-                <span className="font-bold text-green-600 dark:text-green-400">
-                  {((newHD.dienMoi - newHD.dienCu) * 3500 + (newHD.nuocMoi - newHD.nuocCu) * 18000).toLocaleString()} đ
-                </span>
+        {newHD.maPhong &&
+          newHD.thang &&
+          newHD.dienMoi >= newHD.dienCu &&
+          newHD.nuocMoi >= newHD.nuocCu && (
+            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl p-4 mb-6 border border-blue-200 dark:border-blue-700">
+              <h4 className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-3">
+                Xem trước tính toán:
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-yellow-500" />
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Điện tiêu thụ:
+                  </span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {(newHD.dienMoi - newHD.dienCu).toLocaleString()} kWh
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Droplets className="w-4 h-4 text-blue-500" />
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Nước tiêu thụ:
+                  </span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {(newHD.nuocMoi - newHD.nuocCu).toLocaleString()} m³
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-green-500" />
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Tổng tiền:
+                  </span>
+                  <span className="font-bold text-green-600 dark:text-green-400">
+                    {(
+                      (newHD.dienMoi - newHD.dienCu) * 3500 +
+                      (newHD.nuocMoi - newHD.nuocCu) * 18000
+                    ).toLocaleString()}{" "}
+                    đ
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-        
+          )}
+
         <div className="flex justify-end">
           <button
             onClick={handleAdd}
@@ -287,7 +373,7 @@ const HoaDonDienNuoc = () => {
               className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
             />
           </div>
-          
+
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -296,12 +382,14 @@ const HoaDonDienNuoc = () => {
               className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="all">Tất cả phòng</option>
-              {phongTro.map(p => (
-                <option key={p.maPhong} value={p.maPhong}>{p.maPhong} - {p.tenKhu}</option>
+              {phongTro.map((p) => (
+                <option key={p.maPt} value={p.maPt}>
+                  {p.tenPhong} ( {p.maPt})
+                </option>
               ))}
             </select>
           </div>
-          
+
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -310,9 +398,12 @@ const HoaDonDienNuoc = () => {
               className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="all">Tất cả tháng</option>
-              {getUniqueMonths().map(month => (
+              {getUniqueMonths().map((month) => (
                 <option key={month} value={month}>
-                  {new Date(month + '-01').toLocaleDateString('vi-VI', { month: 'long', year: 'numeric' })}
+                  {new Date(month + "-01").toLocaleDateString("vi-VI", {
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </option>
               ))}
             </select>
@@ -364,7 +455,9 @@ const HoaDonDienNuoc = () => {
                     <div className="flex flex-col items-center justify-center">
                       <FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
                       <p className="text-gray-500 dark:text-gray-400 text-lg">
-                        {hoaDon.length === 0 ? "Chưa có hóa đơn nào." : "Không tìm thấy hóa đơn phù hợp."}
+                        {hoaDon.length === 0
+                          ? "Chưa có hóa đơn nào."
+                          : "Không tìm thấy hóa đơn phù hợp."}
                       </p>
                       {hoaDon.length === 0 && (
                         <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
@@ -376,12 +469,20 @@ const HoaDonDienNuoc = () => {
                 </tr>
               ) : (
                 filteredHoaDon.map((hd) => (
-                  <tr key={hd.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200">
+                  <tr
+                    key={hd.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200"
+                  >
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div>
-                        <div className="font-semibold text-gray-900 dark:text-white text-lg">{hd.maPhong}</div>
+                        <div className="font-semibold text-gray-900 dark:text-white text-lg">
+                          {hd.maPhong}
+                        </div>
                         <div className="text-sm text-gray-500 dark:text-gray-400">
-                          {new Date(hd.thang + '-01').toLocaleDateString('vi-VI', { month: 'long', year: 'numeric' })}
+                          {new Date(hd.thang + "-01").toLocaleDateString(
+                            "vi-VI",
+                            { month: "long", year: "numeric" }
+                          )}
                         </div>
                         <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                           Tạo: {hd.ngayTao}
@@ -395,10 +496,10 @@ const HoaDonDienNuoc = () => {
                         </div>
                         <div>
                           <div className="font-semibold text-gray-900 dark:text-white">
-                            {hd.dienTieuThu.toLocaleString()} kWh
-                          </div>
+                            {(hd.dienTieuThu ?? 0).toLocaleString()} kWh
+                          </div>  
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {(hd.dienTieuThu * 3500).toLocaleString()}đ
+                            {((hd.dienTieuThu ?? 0) * 3500).toLocaleString()}đ
                           </div>
                         </div>
                       </div>
@@ -410,23 +511,27 @@ const HoaDonDienNuoc = () => {
                         </div>
                         <div>
                           <div className="font-semibold text-gray-900 dark:text-white">
-                            {hd.nuocTieuThu.toLocaleString()} m³
+                            {(hd.nuocTieuThu ?? 0).toLocaleString()} m³
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {(hd.nuocTieuThu * 18000).toLocaleString()}đ
+                            {((hd.nuocTieuThu ?? 0) * 18000).toLocaleString()}đ
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center border-b border-gray-100 dark:border-gray-700">
                       <div className="text-sm text-gray-600 dark:text-gray-400">
-                        <div>Điện: {hd.dienCu} → {hd.dienMoi}</div>
-                        <div>Nước: {hd.nuocCu} → {hd.nuocMoi}</div>
+                        <div>
+                          Điện: {hd.dienCu} → {hd.dienMoi}
+                        </div>
+                        <div>
+                          Nước: {hd.nuocCu} → {hd.nuocMoi}
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
                       <div className="font-bold text-lg text-emerald-600 dark:text-emerald-400">
-                        {hd.tongTien.toLocaleString()} đ
+                        {(hd.tongTien ?? 0).toLocaleString()} đ
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">

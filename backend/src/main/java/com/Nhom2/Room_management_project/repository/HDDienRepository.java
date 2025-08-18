@@ -5,17 +5,18 @@
 
 package com.Nhom2.Room_management_project.repository;
 
-/**
- *
- * @author ASUS
- */
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.Nhom2.Room_management_project.entity.HDDien;
 
 
+
+
 @Repository
 public interface HDDienRepository extends JpaRepository<HDDien, String> {
+    List<HDDien> findByThang(String thang);
 
 }

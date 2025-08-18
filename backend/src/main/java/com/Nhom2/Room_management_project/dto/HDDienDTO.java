@@ -17,18 +17,23 @@ public class HDDienDTO {
     private Integer chiSoMoi;
     private Integer soKWTieuThu;
     private Integer tongTien;
+    private String thang;
+
 
     public HDDienDTO() {
     }
 
-    public HDDienDTO(String maHdDien, String maPt, Integer chiSoCu, Integer chiSoMoi, Integer soKWTieuThu, Integer tongTien) {
-        this.maHdDien = maHdDien;
-        this.maPt = maPt;
+    public HDDienDTO(Integer chiSoCu, Integer chiSoMoi, String maHdDien, String maPt, Integer soKWTieuThu, String thang, Integer tongTien) {
         this.chiSoCu = chiSoCu;
         this.chiSoMoi = chiSoMoi;
+        this.maHdDien = maHdDien;
+        this.maPt = maPt;
         this.soKWTieuThu = soKWTieuThu;
+        this.thang = thang;
         this.tongTien = tongTien;
     }
+
+    
 
     public String getMaHdDien() {
         return maHdDien;
@@ -77,4 +82,13 @@ public class HDDienDTO {
     public void setTongTien(Integer tongTien) {
         this.tongTien = tongTien;
     }
+
+    public String getThang() {
+        return thang;
+    }
+
+    public void setThang(String thang) {
+        this.thang = thang;
+    }
+
 }
