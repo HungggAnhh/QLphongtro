@@ -1,103 +1,205 @@
-import React, { useContext, useState } from 'react';
-import { CreditCard, DollarSign, CheckCircle, Clock, Users, Plus, Search, Filter, Calendar, Wallet, TrendingUp, Receipt, User } from 'lucide-react';
+import React, { useContext, useState, useEffect } from "react";
+import {
+  CreditCard,
+  DollarSign,
+  CheckCircle,
+  Clock,
+  Users,
+  Plus,
+  Search,
+  Filter,
+  Calendar,
+  Wallet,
+  TrendingUp,
+  Receipt,
+  User,
+} from "lucide-react";
+import axios from "axios";
 
 // Mock AppContext for demo
 const AppContext = React.createContext();
-const mockKhachTro = [];
+//const mockKhachTro = [];
 
 const ThanhToan = () => {
   // Mock context data
-  const khachTro = mockKhachTro;
+  const [khachTro, setKhachTro] = useState([]);
   const [thanhToan, setThanhToan] = useState([]);
-  
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [filterMonth, setFilterMonth] = useState('all');
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterMonth, setFilterMonth] = useState("all");
 
   const [newTT, setNewTT] = useState({
-    maTT: '',
-    maKhach: '',
-    thang: '',
+    maTt: "",
+    maKt: "",
+    maPt: "",
+    thangNam: "",
+    tienPhong: 0,
+    tienDien: 0,
+    tienNuoc: 0,
+    tienDichVu: 0,
     tongTien: 0,
-    trangThai: 'Chưa thanh toán',
-    ngayThanhToan: ''
+    daThanhToan: false,
+    ngayThanhToan: null,
   });
 
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/khach-tro")
+      .then((res) => setKhachTro(res.data))
+      .catch((err) => console.error(err));
+
+    axios
+      .get("http://localhost:8080/api/thanh-toan")
+      .then((res) => setThanhToan(res.data))
+      .catch((err) => console.error(err));
+  }, []);
+
+  // const handleAdd = () => {
+  //   if (!newTT.maTt || !newTT.maKt || !newTT.thangNam || !newTT.tongTien) {
+  //     alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
+  //     return;
+  //   }
+
+  //   const khach = khachTro.find(k => k.maKt === newTT.maKt);
+  //   if (!khach) {
+  //     alert('Khách không tồn tại.');
+  //     return;
+  //   }
+
+  //   const newPayment = {
+  //     ...newTT,
+  //     id: Date.now(),
+  //     tenKhach: khach.hoTen,
+  //     maPt: khach.maPt,
+  //     tongTien: parseFloat(newTT.tongTien),
+  //     ngayTao: new Date().toLocaleDateString('vi-VI')
+  //   };
+
+  //   setThanhToan([...thanhToan, newPayment]);
+  //   setNewTT({
+  //     maTt: '',
+  //     maKt: '',
+  //     thangNam: '',
+  //     tongTien: 0,
+  //     trangThai: 'Chưa thanh toán',
+  //     ngayThanhToan: ''
+  //   });
+  // };
   const handleAdd = () => {
-    if (!newTT.maTT || !newTT.maKhach || !newTT.thang || !newTT.tongTien) {
-      alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
+    if (!newTT.maTt || !newTT.maKt || !newTT.thangNam || !newTT.tongTien) {
+      alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
       return;
     }
 
-    const khach = khachTro.find(k => k.maKhach === newTT.maKhach);
-    if (!khach) {
-      alert('Khách không tồn tại.');
-      return;
-    }
-
-    const newPayment = {
+    const payload = {
       ...newTT,
-      id: Date.now(),
-      tenKhach: khach.hoTen,
-      maPhong: khach.maPhong,
-      tongTien: parseFloat(newTT.tongTien),
-      ngayTao: new Date().toLocaleDateString('vi-VI')
+      thangNam: newTT.thangNam + "-01", // gửi đúng định dạng yyyy-MM-dd
     };
 
-    setThanhToan([...thanhToan, newPayment]);
-    setNewTT({ 
-      maTT: '', 
-      maKhach: '', 
-      thang: '', 
-      tongTien: 0, 
-      trangThai: 'Chưa thanh toán', 
-      ngayThanhToan: '' 
-    });
+    axios
+      .post("http://localhost:8080/api/thanh-toan", payload)
+      .then((res) => {
+        setThanhToan([...thanhToan, res.data]);
+        setNewTT({
+          maTt: "",
+          maKt: "",
+          maPt: "",
+          thangNam: "",
+          tienPhong: 0,
+          tienDien: 0,
+          tienNuoc: 0,
+          tienDichVu: 0,
+          tongTien: 0,
+          daThanhToan: false,
+          ngayThanhToan: null,
+        });
+      })
+      .catch((err) => console.error(err));
   };
 
-  const handleThanhToan = (maTT) => {
-    if (confirm('Xác nhận đã thu tiền từ khách trọ?')) {
-      const ngay = new Date().toLocaleDateString('vi-VI');
-      setThanhToan(thanhToan.map(t =>
-        t.maTT === maTT ? { ...t, trangThai: 'Đã thanh toán', ngayThanhToan: ngay } : t
-      ));
+  // const handleThanhToan = (maTt) => {
+  //   if (confirm('Xác nhận đã thu tiền từ khách trọ?')) {
+  //     const ngay = new Date().toLocaleDateString('vi-VI');
+  //     setThanhToan(thanhToan.map(t =>
+  //       t.maTt === maTt ? { ...t, trangThai: 'Đã thanh toán', ngayThanhToan: ngay } : t
+  //     ));
+  //   }
+  // };
+  const handleThanhToan = (maTt) => {
+    if (window.confirm("Xác nhận đã thu tiền từ khách trọ?")) {
+      const ngay = new Date().toISOString().split("T")[0];
+      const tt = thanhToan.find((t) => t.maTt === maTt);
+
+      axios
+        .put(`http://localhost:8080/api/thanh-toan/${maTt}`, {
+          ...tt,
+          daThanhToan: true,
+          ngayThanhToan: ngay,
+        })
+        .then((res) => {
+          setThanhToan(thanhToan.map((t) => (t.maTt === maTt ? res.data : t)));
+        })
+        .catch((err) => console.error(err));
     }
   };
 
-  const getStatusBadge = (status) => {
-    return status === 'Đã thanh toán' ? (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
-        <CheckCircle className="w-3 h-3" />
-        Đã thanh toán
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300">
-        <Clock className="w-3 h-3" />
-        Chưa thanh toán
-      </span>
-    );
-  };
+  // const getStatusBadge = (daThanhToan) => {
+  //   return daThanhToan ? (
+  //     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+  //       <CheckCircle className="w-3 h-3" />
+  //       Đã thanh toán
+  //     </span>
+  //   ) : (
+  //     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
+  //       <Clock className="w-3 h-3" />
+  //       Chưa thanh toán
+  //     </span>
+  //   );
+  // };
 
   const getUniqueMonths = () => {
-    const months = [...new Set(thanhToan.map(tt => tt.thang))];
+    const months = [...new Set(thanhToan.map((tt) => tt.thangNam))];
     return months.sort().reverse();
   };
 
-  const filteredThanhToan = thanhToan.filter(tt => {
-    const matchesSearch = tt.tenKhach?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         tt.maTT.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         tt.maPhong?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || tt.trangThai === filterStatus;
-    const matchesMonth = filterMonth === 'all' || tt.thang === filterMonth;
+  const filteredThanhToan = thanhToan.filter((tt) => {
+    const matchesSearch =
+      tt.maTt.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tt.maKt.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus =
+      filterStatus === "all" ||
+      (filterStatus === "Đã thanh toán" && tt.daThanhToan) ||
+      (filterStatus === "Chưa thanh toán" && !tt.daThanhToan);
+
+    const matchesMonth = filterMonth === "all" || tt.thangNam === filterMonth;
+
     return matchesSearch && matchesStatus && matchesMonth;
   });
 
-  // Statistics
+  // ✅ Thống kê
   const totalAmount = thanhToan.reduce((sum, tt) => sum + tt.tongTien, 0);
-  const paidAmount = thanhToan.filter(tt => tt.trangThai === 'Đã thanh toán').reduce((sum, tt) => sum + tt.tongTien, 0);
-  const unpaidAmount = thanhToan.filter(tt => tt.trangThai === 'Chưa thanh toán').reduce((sum, tt) => sum + tt.tongTien, 0);
-  const paidCount = thanhToan.filter(tt => tt.trangThai === 'Đã thanh toán').length;
-  const unpaidCount = thanhToan.filter(tt => tt.trangThai === 'Chưa thanh toán').length;
+  const paidAmount = thanhToan
+    .filter((tt) => tt.daThanhToan)
+    .reduce((sum, tt) => sum + tt.tongTien, 0);
+  const unpaidAmount = thanhToan
+    .filter((tt) => !tt.daThanhToan)
+    .reduce((sum, tt) => sum + tt.tongTien, 0);
+  const paidCount = thanhToan.filter((tt) => tt.daThanhToan).length;
+  const unpaidCount = thanhToan.filter((tt) => !tt.daThanhToan).length;
+
+  const getStatusBadge = (status) => {
+    return status ? (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+        <CheckCircle className="w-3 h-3" /> Đã thanh toán
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
+        <Clock className="w-3 h-3" /> Chưa thanh toán
+      </span>
+    );
+  };
 
   return (
     <section className="fade-in px-6 py-10 max-w-7xl mx-auto">
@@ -122,38 +224,51 @@ const ThanhToan = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-indigo-100 text-sm font-medium">Tổng thu</p>
-              <p className="text-2xl font-bold">{totalAmount.toLocaleString()} đ</p>
+              <p className="text-2xl font-bold">
+                {totalAmount.toLocaleString()} đ
+              </p>
             </div>
             <Wallet className="w-8 h-8 text-indigo-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm font-medium">Đã thu ({paidCount})</p>
-              <p className="text-2xl font-bold">{paidAmount.toLocaleString()} đ</p>
+              <p className="text-green-100 text-sm font-medium">
+                Đã thu ({paidCount})
+              </p>
+              <p className="text-2xl font-bold">
+                {paidAmount.toLocaleString()} đ
+              </p>
             </div>
             <CheckCircle className="w-8 h-8 text-green-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-100 text-sm font-medium">Chưa thu ({unpaidCount})</p>
-              <p className="text-2xl font-bold">{unpaidAmount.toLocaleString()} đ</p>
+              <p className="text-orange-100 text-sm font-medium">
+                Chưa thu ({unpaidCount})
+              </p>
+              <p className="text-2xl font-bold">
+                {unpaidAmount.toLocaleString()} đ
+              </p>
             </div>
             <Clock className="w-8 h-8 text-orange-200" />
           </div>
         </div>
-        
+
         <div className="bg-gradient-to-r from-blue-500 to-cyan-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-100 text-sm font-medium">Tỷ lệ thu</p>
               <p className="text-2xl font-bold">
-                {thanhToan.length > 0 ? Math.round((paidCount / thanhToan.length) * 100) : 0}%
+                {thanhToan.length > 0
+                  ? Math.round((paidCount / thanhToan.length) * 100)
+                  : 0}
+                %
               </p>
             </div>
             <TrendingUp className="w-8 h-8 text-blue-200" />
@@ -165,70 +280,93 @@ const ThanhToan = () => {
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-8">
         <div className="flex items-center gap-2 mb-6">
           <Plus className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Thêm thanh toán mới</h3>
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+            Thêm thanh toán mới
+          </h3>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Mã thanh toán *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Mã thanh toán *
+            </label>
             <div className="relative">
               <Receipt className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="VD: TT001"
-                value={newTT.maTT}
-                onChange={e => setNewTT({ ...newTT, maTT: e.target.value })}
+                value={newTT.maTt}
+                onChange={(e) => setNewTT({ ...newTT, maTt: e.target.value })}
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Khách trọ *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Khách trọ *
+            </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <select
-                value={newTT.maKhach}
-                onChange={e => setNewTT({ ...newTT, maKhach: e.target.value })}
+                value={newTT.maKt}
+                onChange={(e) => {
+                  const selected = khachTro.find(
+                    (k) => k.maKt === e.target.value
+                  );
+                  setNewTT({
+                    ...newTT,
+                    maKt: e.target.value,
+                    maPt: selected ? selected.maPt : "",
+                  });
+                }}
                 className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 appearance-none"
               >
                 <option value="">Chọn khách trọ</option>
-                {khachTro.map(k => (
-                  <option key={k.maKhach} value={k.maKhach}>
-                    {k.hoTen} ({k.maPhong})
+                {khachTro.map((k) => (
+                  <option key={k.maKt} value={k.maKt}>
+                    {k.hoTen} ({k.maPt})
                   </option>
                 ))}
               </select>
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tháng *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tháng *
+            </label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="month"
-                value={newTT.thang}
-                onChange={e => setNewTT({ ...newTT, thang: e.target.value })}
+                value={newTT.thangNam}
+                onChange={(e) =>
+                  setNewTT({ ...newTT, thangNam: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tổng tiền *</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tổng tiền *
+            </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="number"
                 placeholder="Số tiền cần thu"
                 value={newTT.tongTien}
-                onChange={e => setNewTT({ ...newTT, tongTien: e.target.value })}
+                onChange={(e) =>
+                  setNewTT({ ...newTT, tongTien: e.target.value })
+                }
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
-          
+
           <div className="flex items-end">
             <button
               onClick={handleAdd}
@@ -254,7 +392,7 @@ const ThanhToan = () => {
               className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
             />
           </div>
-          
+
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -267,7 +405,7 @@ const ThanhToan = () => {
               <option value="Chưa thanh toán">Chưa thanh toán</option>
             </select>
           </div>
-          
+
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
@@ -276,9 +414,12 @@ const ThanhToan = () => {
               className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="all">Tất cả tháng</option>
-              {getUniqueMonths().map(month => (
+              {getUniqueMonths().map((month) => (
                 <option key={month} value={month}>
-                  {new Date(month + '-01').toLocaleDateString('vi-VI', { month: 'long', year: 'numeric' })}
+                  {new Date(month + "-01").toLocaleDateString("vi-VI", {
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </option>
               ))}
             </select>
@@ -336,7 +477,9 @@ const ThanhToan = () => {
                     <div className="flex flex-col items-center justify-center">
                       <CreditCard className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
                       <p className="text-gray-500 dark:text-gray-400 text-lg">
-                        {thanhToan.length === 0 ? "Chưa có thanh toán nào." : "Không tìm thấy thanh toán phù hợp."}
+                        {thanhToan.length === 0
+                          ? "Chưa có thanh toán nào."
+                          : "Không tìm thấy thanh toán phù hợp."}
                       </p>
                       {thanhToan.length === 0 && (
                         <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
@@ -348,14 +491,19 @@ const ThanhToan = () => {
                 </tr>
               ) : (
                 filteredThanhToan.map((tt) => (
-                  <tr key={tt.id || tt.maTT} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200">
+                  <tr
+                    key={tt.id || tt.maTt}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-200"
+                  >
                     <td className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center">
                           <Receipt className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                         </div>
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">#{tt.maTT}</div>
+                          <div className="font-semibold text-gray-900 dark:text-white">
+                            #{tt.maTt}
+                          </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400">
                             Tạo: {tt.ngayTao}
                           </div>
@@ -372,7 +520,7 @@ const ThanhToan = () => {
                             {tt.tenKhach}
                           </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400">
-                            Phòng {tt.maPhong}
+                            Phòng {tt.maPt}
                           </div>
                         </div>
                       </div>
@@ -380,7 +528,10 @@ const ThanhToan = () => {
                     <td className="px-6 py-4 text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700">
                       <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-gray-400" />
-                        {new Date(tt.thang + '-01').toLocaleDateString('vi-VI', { month: 'long', year: 'numeric' })}
+                        {new Date(tt.thangNam).toLocaleDateString("vi-VI", {
+                          month: "long",
+                          year: "numeric",
+                        })}
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
@@ -389,15 +540,30 @@ const ThanhToan = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center border-b border-gray-100 dark:border-gray-700">
-                      {getStatusBadge(tt.trangThai)}
+                      {getStatusBadge(tt.daThanhToan)}
                     </td>
                     <td className="px-6 py-4 text-center text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700">
-                      {tt.ngayThanhToan || '-'}
+                      {tt.ngayThanhToan
+                        ? new Date(tt.ngayThanhToan).toLocaleDateString("vi-VI")
+                        : "-"}
                     </td>
                     <td className="px-6 py-4 text-right border-b border-gray-100 dark:border-gray-700">
-                      {tt.trangThai === 'Chưa thanh toán' ? (
+                      {/* {tt.daThanhToan === "Chưa thanh toán" ? (
                         <button
-                          onClick={() => handleThanhToan(tt.maTT)}
+                          onClick={() => handleThanhToan(tt.maTt)}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all duration-200"
+                        >
+                          <DollarSign className="w-4 h-4" />
+                          Thu tiền
+                        </button>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-500 text-sm">
+                          Đã hoàn thành
+                        </span>
+                      )} */}
+                      {!tt.daThanhToan ? (
+                        <button
+                          onClick={() => handleThanhToan(tt.maTt)}
                           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all duration-200"
                         >
                           <DollarSign className="w-4 h-4" />
