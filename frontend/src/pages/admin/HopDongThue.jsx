@@ -1,4 +1,5 @@
 import React, { useContext, useState } from "react";
+import BASE_URL from "../../config";
 import {
   FileText,
   FilePlus,
@@ -34,7 +35,7 @@ const HopDongThue = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/api/hop-dong-thue")
+      .get(`${BASE_URL}/api/hop-dong-thue`)
       .then((res) => {
         const formattedData = res.data.map((hd) => ({
           ...hd,
@@ -66,7 +67,7 @@ const HopDongThue = () => {
     };
 
     axios
-      .post("http://localhost:8080/api/hop-dong-thue", newContract)
+      .post(`${BASE_URL}/api/hop-dong-thue`, newContract)
       .then((res) => {
         setHopDongs([...hopDongs, res.data]);
         setNewHD({
@@ -91,7 +92,7 @@ const HopDongThue = () => {
   const ketThuc = (maHdt) => {
     if (confirm("Bạn có chắc chắn muốn kết thúc hợp đồng này?")) {
       axios
-        .put(`http://localhost:8080/api/hop-dong-thue/${maHdt}`, {
+        .put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, {
           trangThai: false,
         })
 
@@ -108,7 +109,7 @@ const HopDongThue = () => {
 
   const kichHoat = (maHdt) => {
     axios
-      .put(`http://localhost:8080/api/hop-dong-thue/${maHdt}`, {
+      .put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, {
         trangThai: true,
       })
 

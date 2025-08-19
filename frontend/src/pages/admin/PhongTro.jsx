@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useContext } from "react";
+import BASE_URL from "../../config";
+import { AppContext } from "../../context/AppContext";
 import {
   Home,
   Users,
@@ -12,24 +14,43 @@ import {
   CheckCircle,
   Settings,
 } from "lucide-react";
-import { AppContext } from "../../context/AppContext";
 import axios from "axios";
 
 const PhongTro = () => {
-  //const { phongTro, setPhongTro } = useContext(AppContext);
-  const [phongTro, setPhongTro] = useState([]);
+  const { phongTro, setPhongTro } = useContext(AppContext);
+  //const [phongTro, setPhongTro] = useState([]);
   const [newPhong, setNewPhong] = useState({ maPt: "", maKhu: "", slToiDa: 1 });
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
   
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/phong-tro")
-      .then((res) => setPhongTro(res.data))
-      .catch((err) => console.error("Lỗi tải danh sách phòng:", err));
-  }, []);
+  // useEffect(() => {
+  //   axios
+  //     .get(`${BASE_URL}/api/phong-tro`)
+  //     .then((res) => setPhongTro(res.data))
+  //     .catch((err) => console.error("Lỗi tải danh sách phòng:", err));
+  // }, []);
+useEffect(() => {
+  axios
+    .get(`${BASE_URL}/api/phong-tro`)
+    .then((res) => {
+      console.log("API /phong-tro:", res.data);
+
+      let data = [];
+      if (Array.isArray(res.data)) {
+        data = res.data;
+      } else if (res.data.content && Array.isArray(res.data.content)) {
+        data = res.data.content;
+      } else {
+        console.warn("API trả về không đúng định dạng, fallback []");
+        data = [];
+      }
+
+      setPhongTro(data);
+    })
+    .catch((err) => console.error("Lỗi tải danh sách phòng:", err));
+}, []);
 
   /**const handleAddPhong = () => {
     // Validate inputs
@@ -66,47 +87,92 @@ const PhongTro = () => {
     setNewPhong({ maPhong: '', tenKhu: '', sucChua: 1 });
   }; */
 
-  const handleAddPhong = () => {
-    if (
-      !newPhong.maPt ||
-      !newPhong.maKhu ||
-      newPhong.slToiDa < 1 ||
-      newPhong.slToiDa > 10
-    ) {
-      alert("Vui lòng nhập đầy đủ và hợp lệ thông tin phòng.");
-      return;
-    }
+  // const handleAddPhong = () => {
+  //   if (
+  //     !newPhong.maPt ||
+  //     !newPhong.maKhu ||
+  //     newPhong.slToiDa < 1 ||
+  //     newPhong.slToiDa > 10
+  //   ) {
+  //     alert("Vui lòng nhập đầy đủ và hợp lệ thông tin phòng.");
+  //     return;
+  //   }
 
-    const phongDto = {
-      maPt: newPhong.maPt.trim(),
-      maKhu: newPhong.maKhu.trim(),
-      tenPhong: newPhong.maPt.trim(),
-      slToiDa: newPhong.slToiDa,
-      trangThai: true,
-      trangThaiThue: false,
-      soLuongHienTai: 0,
-    };
+  //   const phongDto = {
+  //     maPt: newPhong.maPt.trim(),
+  //     maKhu: newPhong.maKhu.trim(),
+  //     tenPhong: newPhong.maPt.trim(),
+  //     slToiDa: newPhong.slToiDa,
+  //     trangThai: true,
+  //     trangThaiThue: false,
+  //     soLuongHienTai: 0,
+  //   };
 
-    axios
-      .post("http://localhost:8080/api/phong-tro", phongDto)
-      .then(() => {
-        // Sau khi thêm thành công → tải lại danh sách
-        return axios.get("http://localhost:8080/api/phong-tro");
-      })
-      .then((res) => {
-        setPhongTro(res.data);
-        setNewPhong({ maPt: "", maKhu: "", slToiDa: 1 });
-      })
-      .catch((err) => {
-        console.error("Lỗi thêm phòng:", err);
-        alert("Thêm phòng thất bại");
-      });
+  //   axios
+  //     .post(`${BASE_URL}/api/phong-tro`, phongDto)
+  //     .then(() => {
+  //       // Sau khi thêm thành công → tải lại danh sách
+  //       return axios.get(`${BASE_URL}/api/phong-tro`);
+  //     })
+  //     .then((res) => {
+  //       setPhongTro(res.data);
+  //       setNewPhong({ maPt: "", maKhu: "", slToiDa: 1 });
+  //     })
+  //     .catch((err) => {
+  //       console.error("Lỗi thêm phòng:", err);
+  //       alert("Thêm phòng thất bại");
+  //     });
+  // };
+const handleAddPhong = () => {
+  if (
+    !newPhong.maPt ||
+    !newPhong.maKhu ||
+    newPhong.slToiDa < 1 ||
+    newPhong.slToiDa > 10
+  ) {
+    alert("Vui lòng nhập đầy đủ và hợp lệ thông tin phòng.");
+    return;
+  }
+
+  const phongDto = {
+    maPt: newPhong.maPt.trim(),
+    maKhu: newPhong.maKhu.trim(),
+    tenPhong: newPhong.maPt.trim(),
+    slToiDa: newPhong.slToiDa,
+    trangThai: true,
+    trangThaiThue: false,
+    soLuongHienTai: 0,
   };
+
+  axios
+    .post(`${BASE_URL}/api/phong-tro`, phongDto)
+    .then(() => axios.get(`${BASE_URL}/api/phong-tro`))
+    .then((res) => {
+      console.log("API /phong-tro sau khi thêm:", res.data);
+
+      let data = [];
+      if (Array.isArray(res.data)) {
+        data = res.data;
+      } else if (res.data.content && Array.isArray(res.data.content)) {
+        data = res.data.content;
+      } else {
+        console.warn("API không đúng định dạng, fallback []");
+        data = [];
+      }
+
+      setPhongTro(data);
+      setNewPhong({ maPt: "", maKhu: "", slToiDa: 1 });
+    })
+    .catch((err) => {
+      console.error("Lỗi thêm phòng:", err);
+      alert("Thêm phòng thất bại");
+    });
+};
 
   const deletePhong = (maPt) => {
   if (confirm(`Xoá phòng ${maPt}?`)) {
     axios
-      .delete(`http://localhost:8080/api/phong-tro/${maPt}`)
+      .delete(`${BASE_URL}/api/phong-tro/${maPt}`)
       .then(() => {
         setPhongTro(phongTro.filter((p) => p.maPt !== maPt));
       })
@@ -147,17 +213,22 @@ const PhongTro = () => {
     );
   };
 
-  const filteredPhongs = phongTro.filter((phong) => {
-    const matchesSearch =
-      phong.maPt.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      phong.maKhu.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter =
-       filterStatus === "all" ||
+const filteredPhongs = Array.isArray(phongTro)
+  ? phongTro.filter((phong) => {
+      const matchesSearch =
+        (phong.maPt || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (phong.maKhu || "").toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesFilter =
+        filterStatus === "all" ||
         (filterStatus === "Trống" && phong.trangThaiThue === false) ||
         (filterStatus === "Đang thuê" && phong.trangThaiThue === true) ||
         (filterStatus === "Bảo trì" && phong.trangThai === "Bảo trì");
-    return matchesSearch && matchesFilter;
-  });
+
+      return matchesSearch && matchesFilter;
+    })
+  : [];
+
 
   // Statistics
   const totalRooms = phongTro.length;

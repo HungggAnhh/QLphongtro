@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import BASE_URL from "../../config";
 import {
   Settings,
   Plus,
@@ -35,7 +36,7 @@ const DichVu = () => {
 
   const fetchDichVu = () => {
     axios
-      .get("http://localhost:8080/api/dich-vu")
+      .get(`${BASE_URL}/api/dich-vu`)
       .then((res) => {
         // Gán thêm category để hiển thị badge
         const updated = res.data.map((dv) => ({
@@ -55,7 +56,7 @@ const DichVu = () => {
     }
 
     axios
-      .post("http://localhost:8080/api/dich-vu", {
+      .post(`${BASE_URL}/api/dich-vu`, {
         maDv: newDV.maDV,
         tenDv: newDV.tenDV,
         donGia: parseFloat(newDV.donGia),
@@ -81,7 +82,7 @@ const DichVu = () => {
   const handleDelete = (ma) => {
   if (confirm("Bạn có chắc chắn muốn xóa dịch vụ này?")) {
     axios
-      .delete(`http://localhost:8080/api/dich-vu/${ma}`) // ✅ ma chắc chắn có
+      .delete(`${BASE_URL}/api/dich-vu/${ma}`) // ✅ ma chắc chắn có
       .then(() => fetchDichVu())
       .catch((err) => console.error("Lỗi xóa dịch vụ:", err));
   }
@@ -101,7 +102,7 @@ const DichVu = () => {
   };
 
   axios
-    .put(`http://localhost:8080/api/dich-vu/${dv.maDV || dv.maDv}`, updatedDV) // ✅ luôn có id
+    .put(`${BASE_URL}/api/dich-vu/${dv.maDV || dv.maDv}`, updatedDV) // ✅ luôn có id
     .then(() => fetchDichVu())
     .catch((err) => console.error("Lỗi đổi trạng thái:", err));
 };

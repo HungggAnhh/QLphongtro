@@ -9,7 +9,7 @@ const navItems = [
   { path: "/admin/dichvu", label: "Dịch vụ" },
   { path: "/admin/hoadon", label: "Hóa đơn" },
   { path: "/admin/thanhtoan", label: "Thanh toán" },  
-  { path: "/admin/nguoidung", label: "Tài khoản" },
+  //{ path: "/admin/nguoidung", label: "Tài khoản" },
   { path: "/admin/themphong", label: "Thêm Phòng" },
 
 ];

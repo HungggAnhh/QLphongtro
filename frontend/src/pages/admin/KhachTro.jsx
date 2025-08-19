@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect } from "react";
+import BASE_URL from "../../config";
 import {
   Users,
   UserPlus,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppContext } from "../../context/AppContext";
 import axios from "axios"; // Added missing import
+
 
 const KhachTro = () => {
   const { khachTro, setKhachTro, phongTro, setPhongTro } =
@@ -35,25 +37,65 @@ const KhachTro = () => {
     fetchKhachTro();
   }, []);
 
-  const fetchPhongTro = async () => {
+//   const fetchPhongTro = async () => {
+//   try {
+//     const res = await axios.get(`${BASE_URL}/api/phong-tro`);
+//     console.log("Danh sách phòng:", res.data);
+//     setPhongTro(res.data);
+//   } catch (error) {
+//     console.error("Lỗi tải phòng trọ:", error);
+//   }
+// };
+const fetchPhongTro = async () => {
   try {
-    const res = await axios.get("http://localhost:8080/api/phong-tro");
-    console.log("Danh sách phòng:", res.data);
-    setPhongTro(res.data);
+    const res = await axios.get(`${BASE_URL}/api/phong-tro`);
+    console.log("API /phong-tro trả về:", res.data);
+
+    let data = [];
+    if (Array.isArray(res.data)) {
+      data = res.data;
+    } else if (res.data.content) {
+      data = res.data.content;
+    } else if (res.data.data) {
+      data = res.data.data;
+    }
+
+    setPhongTro(data);
   } catch (error) {
     console.error("Lỗi tải phòng trọ:", error);
+    setPhongTro([]); // fallback để tránh crash
   }
 };
 
 
-  const fetchKhachTro = async () => {
-    try {
-      const res = await axios.get("http://localhost:8080/api/khach-tro");
-      setKhachTro(res.data);
-    } catch (error) {
-      console.error("Lỗi tải khách trọ:", error);
+  // const fetchKhachTro = async () => {
+  //   try {
+  //     const res = await axios.get(`${BASE_URL}/api/khach-tro`);
+  //     setKhachTro(res.data);
+  //   } catch (error) {
+  //     console.error("Lỗi tải khách trọ:", error);
+  //   }
+  // };
+const fetchKhachTro = async () => {
+  try {
+    const res = await axios.get(`${BASE_URL}/api/khach-tro`);
+    console.log("API /khach-tro trả về:", res.data);
+
+    let data = [];
+    if (Array.isArray(res.data)) {
+      data = res.data;
+    } else if (res.data.content) {
+      data = res.data.content;
+    } else if (res.data.data) {
+      data = res.data.data;
     }
-  };
+
+    setKhachTro(data);
+  } catch (error) {
+    console.error("Lỗi tải khách trọ:", error);
+    setKhachTro([]); // fallback để UI không crash
+  }
+};
 
   // Fixed handleAddKhach function with proper async/await syntax
   const handleAddKhach = async () => {
@@ -63,7 +105,7 @@ const KhachTro = () => {
     }
 
     try {
-      const response = await axios.post("http://localhost:8080/api/khachtro", {
+      const response = await axios.post(`${BASE_URL}/api/khachtro`, {
         maKt: newKhach.maKt,
         hoTen: newKhach.hoTen,
         cccd: newKhach.cccd,
@@ -98,7 +140,7 @@ const KhachTro = () => {
 
     if (confirm(`Xoá khách ${khach.hoTen}?`)) {
       try {
-        await axios.delete(`http://localhost:8080/api/khach-tro/${maKt}`);
+        await axios.delete(`${BASE_URL}/api/khach-tro/${maKt}`);
         await fetchKhachTro();
         await fetchPhongTro();
 
