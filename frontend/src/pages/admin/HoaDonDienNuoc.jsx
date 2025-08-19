@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import BASE_URL from "../../config";
 import {
   Calculator,
   FileText,
@@ -40,7 +41,7 @@ const HoaDonDienNuoc = () => {
 
   const fetchPhongTro = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/phong-tro");
+      const res = await axios.get(`${BASE_URL}/api/phong-tro`);
       setPhongTro(res.data);
     } catch (err) {
       console.error("Lỗi khi load phòng trọ:", err);
@@ -49,7 +50,7 @@ const HoaDonDienNuoc = () => {
 
   const fetchHoaDon = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/hoa-don");
+      const res = await axios.get(`${BASE_URL}/api/hoa-don`);
       setHoaDon(res.data);
     } catch (err) {
       console.error("Lỗi khi load hóa đơn:", err);
@@ -68,7 +69,7 @@ const HoaDonDienNuoc = () => {
     }
 
     try {
-      const res = await axios.post("http://localhost:8080/api/hoa-don", newHD);
+      const res = await axios.post(`${BASE_URL}/api/hoa-don`, newHD);
       setHoaDon([...hoaDon, res.data]); // thêm vào state
       setNewHD({
         maPhong: "",
@@ -88,7 +89,7 @@ const HoaDonDienNuoc = () => {
   const deleteHoaDon = async (id) => {
     if (window.confirm("Bạn có chắc chắn muốn xóa hóa đơn này?")) {
       try {
-        await axios.delete(`http://localhost:8080/api/hoa-don/${id}`);
+        await axios.delete(`${BASE_URL}/api/hoa-don/${id}`);
         setHoaDon(hoaDon.filter((hd) => hd.maPhong !== id || hd.thang !== id));
       } catch (err) {
         console.error("Lỗi khi xóa hóa đơn:", err);

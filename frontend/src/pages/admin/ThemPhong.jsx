@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import BASE_URL from "../../config";
 import {
   Home,
   MapPin,
@@ -31,6 +32,93 @@ import {
   ChevronRight,
   Check,
 } from "lucide-react";
+
+// ✅ IMPORT InputField Component đã được tách ra
+const InputField = ({
+  label,
+  name,
+  type = "text",
+  placeholder,
+  icon: Icon,
+  required = false,
+  options = [],
+  value,
+  onChange,
+  rows = 4,
+  className = "",
+  disabled = false,
+  error = "",
+}) => {
+  return (
+    <div className={`space-y-2 ${className}`}>
+      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <div className="relative">
+        {Icon && (
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 z-10">
+            <Icon size={20} />
+          </div>
+        )}
+        
+        {type === "select" ? (
+          <select
+            name={name}
+            value={value ?? ""}
+            onChange={onChange}
+            disabled={disabled}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+            }`}
+          >
+            {options.map((option, index) => (
+              <option
+                key={index}
+                value={option.value || option}
+              >
+                {option.label || option}
+              </option>
+            ))}
+          </select>
+        ) : type === "textarea" ? (
+          <textarea
+            name={name}
+            value={value ?? ""}
+            onChange={onChange}
+            placeholder={placeholder}
+            rows={rows}
+            disabled={disabled}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none disabled:opacity-50 disabled:cursor-not-allowed ${
+              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+            }`}
+          />
+        ) : (
+          <input
+            type={type}
+            name={name}
+            value={value ?? ""}
+            onChange={onChange}
+            placeholder={placeholder}
+            disabled={disabled}
+            className={`w-full ${
+              Icon ? "pl-12" : "pl-4"
+            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+            }`}
+          />
+        )}
+      </div>
+      
+      {error && (
+        <p className="text-sm text-red-500 mt-1">{error}</p>
+      )}
+    </div>
+  );
+};
 
 const ThemPhongTro = () => {
   const [formData, setFormData] = useState({
@@ -139,7 +227,7 @@ const ThemPhongTro = () => {
         formUpload.append("files", image.file);
       });
 
-      const response = await fetch("http://localhost:8080/api/bai-dang", {
+      const response = await fetch(`${BASE_URL}/api/bai-dang`, {
         method: "POST",
         body: formUpload,
       });
@@ -150,7 +238,7 @@ const ThemPhongTro = () => {
 
         if (result.hinhAnhs && Array.isArray(result.hinhAnhs)) {
           const serverPreviews = result.hinhAnhs.map(
-            (img) => `http://localhost:8080/uploads/${img.tenFileAnh}`
+            (img) => `${BASE_URL}/uploads/${img.tenFileAnh}`
           );
           setPreviewImages(serverPreviews);
         }
@@ -196,73 +284,6 @@ const ThemPhongTro = () => {
       setCurrentStep(currentStep - 1);
     }
   };
-
-  const InputField = ({
-    label,
-    name,
-    type = "text",
-    placeholder,
-    icon: Icon,
-    required = false,
-    options = [],
-  }) => (
-    <div className="space-y-2">
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      <div className="relative">
-        {Icon && (
-          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-            <Icon size={20} />
-          </div>
-        )}
-        {type === "select" ? (
-          <select
-            name={name}
-            value={formData[name] ?? ""}
-          
-            onChange={handleInputChange}
-            className={`w-full ${
-              Icon ? "pl-12" : "pl-4"
-            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200`}
-          >
-            {options.map((option) => (
-              <option
-                key={option.value || option}
-                value={option.value || option}
-              >
-                {option.label || option}
-              </option>
-            ))}
-          </select>
-        ) : type === "textarea" ? (
-          <textarea
-            name={name}
-            value={formData[name] ?? ""}
-
-            onChange={handleInputChange}
-            placeholder={placeholder}
-            rows={4}
-            className={`w-full ${
-              Icon ? "pl-12" : "pl-4"
-            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none`}
-          />
-        ) : (
-          <input
-            type={type}
-            name={name}
-            value={formData[name] ?? ""}
-
-            onChange={handleInputChange}
-            placeholder={placeholder}
-            className={`w-full ${
-              Icon ? "pl-12" : "pl-4"
-            } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200`}
-          />
-        )}
-      </div>
-    </div>
-  );
 
   const StepIndicator = () => (
     <div className="flex items-center justify-center space-x-4 mb-8">
@@ -325,6 +346,8 @@ const ThemPhongTro = () => {
                       placeholder="VD: P006"
                       icon={Home}
                       required
+                      value={formData.ma_phong}
+                      onChange={handleInputChange}
                     />
 
                     <InputField
@@ -333,6 +356,8 @@ const ThemPhongTro = () => {
                       type="select"
                       icon={Building}
                       required
+                      value={formData.ma_khu}
+                      onChange={handleInputChange}
                       options={[
                         { value: "", label: "Chọn khu" },
                         ...khuData.map((khu) => ({
@@ -350,6 +375,8 @@ const ThemPhongTro = () => {
                       placeholder="VD: Phòng 103 - Khu A"
                       icon={Home}
                       required
+                      value={formData.ten_phong}
+                      onChange={handleInputChange}
                     />
 
                     <InputField
@@ -357,6 +384,8 @@ const ThemPhongTro = () => {
                       name="loai_phong"
                       type="select"
                       icon={Users}
+                      value={formData.loai_phong}
+                      onChange={handleInputChange}
                       options={loaiPhongOptions}
                     />
 
@@ -365,6 +394,8 @@ const ThemPhongTro = () => {
                       name="kich_thuoc"
                       placeholder="VD: 25m²"
                       icon={Ruler}
+                      value={formData.kich_thuoc}
+                      onChange={handleInputChange}
                     />
 
                     <InputField
@@ -374,6 +405,8 @@ const ThemPhongTro = () => {
                       placeholder="VD: 2500000"
                       icon={DollarSign}
                       required
+                      value={formData.gia_tien}
+                      onChange={handleInputChange}
                     />
                   </div>
 
@@ -383,6 +416,8 @@ const ThemPhongTro = () => {
                     placeholder="VD: 123 Nguyễn Văn Linh, Quận 7, TP.HCM"
                     icon={MapPin}
                     required
+                    value={formData.dia_chi}
+                    onChange={handleInputChange}
                   />
 
                   <div className="flex items-center space-x-3">
@@ -408,6 +443,8 @@ const ThemPhongTro = () => {
                     type="textarea"
                     placeholder="Mô tả chi tiết về phòng trọ..."
                     icon={FileText}
+                    value={formData.mo_ta}
+                    onChange={handleInputChange}
                   />
                 </div>
               )}
@@ -521,6 +558,8 @@ const ThemPhongTro = () => {
                       placeholder="VD: Nguyễn Văn A"
                       icon={User}
                       required
+                      value={formData.ten_nguoi_lien_he}
+                      onChange={handleInputChange}
                     />
 
                     <InputField
@@ -530,6 +569,8 @@ const ThemPhongTro = () => {
                       placeholder="VD: 0901234567"
                       icon={Phone}
                       required
+                      value={formData.so_dien_thoai}
+                      onChange={handleInputChange}
                     />
 
                     <div className="md:col-span-2">
@@ -539,6 +580,8 @@ const ThemPhongTro = () => {
                         type="email"
                         placeholder="VD: example@email.com"
                         icon={Mail}
+                        value={formData.email}
+                        onChange={handleInputChange}
                       />
                     </div>
                   </div>
@@ -549,6 +592,8 @@ const ThemPhongTro = () => {
                     name="trang_thai"
                     type="select"
                     icon={Eye}
+                    value={formData.trang_thai}
+                    onChange={handleInputChange}
                     options={[
                       { value: "draft", label: "Nháp" },
                       { value: "published", label: "Đã xuất bản" },

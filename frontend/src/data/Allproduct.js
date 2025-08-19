@@ -286,27 +286,49 @@ export default AllProduct;
  */
 
 import axios from "axios";
-
+import BASE_URL from "../config";
 let AllProduct = [];
 
 try {
-  const response = await axios.get("http://localhost:8080/api/bai-dang/all-product");
-  AllProduct = response.data.map(item => {
-    return {
+  const response = await axios.get(`${BASE_URL}/api/bai-dang/all-product`, {
+    headers: { "ngrok-skip-browser-warning": "true" } // tránh warning ngrok
+  });
+  console.log("Dữ liệu backend trả về:", response.data);
+
+  // Nếu response.data là array => dùng trực tiếp
+  if (Array.isArray(response.data)) {
+    AllProduct = response.data.map(item => ({
       ...item,
-      images: item.imageUrls || [`http://localhost:8080/uploads/${item.tenFileAnh}`],
-      thumbnail: item.imageUrls?.[0] || `http://localhost:8080/uploads/${item.tenFileAnh}`,
-      amenities: item.amenities || [], // nếu có
+      images: item.imageUrls || [`${BASE_URL}/uploads/${item.tenFileAnh}`],
+      thumbnail: item.imageUrls?.[0] || `${BASE_URL}/uploads/${item.tenFileAnh}`,
+      amenities: item.amenities || [],
       contact: {
         owner: item.owner || "Chủ trọ",
         phone: item.phone || "0123 456 789",
         email: item.email || "contact@example.com",
         createdAt: item.ngayDang || "15/12/2024"
       }
-    };
-  });
+    }));
+  } else if (response.data.content) {
+    // Trường hợp backend trả về { content: [...] }
+    AllProduct = response.data.content.map(item => ({
+      ...item,
+      images: item.imageUrls || [`${BASE_URL}/uploads/${item.tenFileAnh}`],
+      thumbnail: item.imageUrls?.[0] || `${BASE_URL}/uploads/${item.tenFileAnh}`,
+      amenities: item.amenities || [],
+      contact: {
+        owner: item.owner || "Chủ trọ",
+        phone: item.phone || "0123 456 789",
+        email: item.email || "contact@example.com",
+        createdAt: item.ngayDang || "15/12/2024"
+      }
+    }));
+  } else {
+    console.error("Dữ liệu API không đúng định dạng mong đợi:", response.data);
+  }
 } catch (error) {
   console.error("Lỗi tải dữ liệu AllProduct:", error);
+  AllProduct = []; // fallback rỗng
 }
 
-export default AllProduct;
+export default Array.isArray(AllProduct) ? AllProduct : [];

@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import axios from "axios";
+import api from "../utils/axiosInstance"; // ✅ thay axios bằng api
 
 export const AppContext = createContext();
 
@@ -12,13 +12,14 @@ export const AppProvider = ({ children }) => {
   const [inventory, setInventory] = useState([]);
   const [schedule, setSchedule] = useState([]);
 
+  // 📌 Safe parse localStorage
   useEffect(() => {
     const safeParse = (key, defaultValue = []) => {
       try {
         const data = localStorage.getItem(key);
         return data ? JSON.parse(data) : defaultValue;
       } catch (error) {
-        console.error(`Error parsing ${key} from localStorage:`, error);
+        console.error(`Error parsing ${key}:`, error);
         return defaultValue;
       }
     };
@@ -31,29 +32,39 @@ export const AppProvider = ({ children }) => {
     setSchedule(safeParse("schedule"));
   }, []);
 
-  // 🟢 Fetch dữ liệu khách trọ từ API khi load lần đầu
+  // 🟢 Fetch Khách trọ
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/khach-tro")
+    api.get("/api/khach-tro")
       .then((res) => {
-        // Map lại key cho đúng với frontend
-        const mappedData = res.data.map((k) => ({
+        console.log("API /khach-tro:", res.data);
+
+        let data = [];
+        if (Array.isArray(res.data)) data = res.data;
+        else if (res.data.content) data = res.data.content;
+
+        const mappedData = data.map((k) => ({
           maKt: k.maKt || k.ma_kt,
           hoTen: k.hoTen || k.ho_ten,
           soDienThoai: k.soDienThoai || k.so_dien_thoai,
         }));
+
         setKhachTro(mappedData);
         localStorage.setItem("khachTro", JSON.stringify(mappedData));
       })
-      .catch((err) => console.error("Lỗi khi load khách trọ:", err));
+      .catch((err) => console.error("❌ Lỗi khi load khách trọ:", err));
   }, []);
 
+  // 🟢 Fetch Phòng trọ
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/phong-tro")
+    api.get("/api/phong-tro")
       .then((res) => {
-        // Map lại key cho đúng với frontend
-        const mappedData = res.data.map((p) => ({
+        console.log("API /phong-tro:", res.data);
+
+        let data = [];
+        if (Array.isArray(res.data)) data = res.data;
+        else if (res.data.content) data = res.data.content;
+
+        const mappedData = data.map((p) => ({
           maPt: p.maPt || p.ma_pt,
           maKhu: p.maKhu || p.ma_khu,
           tenPhong: p.tenPhong || p.ten_phong,
@@ -61,54 +72,35 @@ export const AppProvider = ({ children }) => {
           soLuongHienTai: p.soLuongHienTai || p.so_luong_hien_tai,
           trangThai: p.trangThai,
         }));
+
         setPhongTro(mappedData);
         localStorage.setItem("phongTro", JSON.stringify(mappedData));
       })
-      .catch((err) => console.error("Lỗi khi load phòng trọ:", err));
+      .catch((err) => console.error("❌ Lỗi khi load phòng trọ:", err));
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem("phongTro", JSON.stringify(phongTro));
-  }, [phongTro]);
-
-  useEffect(() => {
-    localStorage.setItem("khachTro", JSON.stringify(khachTro));
-  }, [khachTro]);
-
-  useEffect(() => {
-    localStorage.setItem("thanhToan", JSON.stringify(thanhToan));
-  }, [thanhToan]);
-
-  useEffect(() => {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-  }, [tasks]);
-
-  useEffect(() => {
-    localStorage.setItem("inventory", JSON.stringify(inventory));
-  }, [inventory]);
-
-  useEffect(() => {
-    localStorage.setItem("schedule", JSON.stringify(schedule));
-  }, [schedule]);
+  // 🔄 Đồng bộ state -> localStorage
+  useEffect(() => localStorage.setItem("phongTro", JSON.stringify(phongTro)), [phongTro]);
+  useEffect(() => localStorage.setItem("khachTro", JSON.stringify(khachTro)), [khachTro]);
+  useEffect(() => localStorage.setItem("thanhToan", JSON.stringify(thanhToan)), [thanhToan]);
+  useEffect(() => localStorage.setItem("tasks", JSON.stringify(tasks)), [tasks]);
+  useEffect(() => localStorage.setItem("inventory", JSON.stringify(inventory)), [inventory]);
+  useEffect(() => localStorage.setItem("schedule", JSON.stringify(schedule)), [schedule]);
 
   return (
     <AppContext.Provider
       value={{
-        phongTro,
-        setPhongTro,
-        khachTro,
-        setKhachTro,
-        thanhToan,
-        setThanhToan,
-        tasks,
-        setTasks,
-        inventory,
-        setInventory,
-        schedule,
-        setSchedule,
+        phongTro, setPhongTro,
+        khachTro, setKhachTro,
+        thanhToan, setThanhToan,
+        tasks, setTasks,
+        inventory, setInventory,
+        schedule, setSchedule,
       }}
     >
       {children}
     </AppContext.Provider>
   );
 };
+
+export default AppContext;

@@ -18,7 +18,7 @@ const Home = () => {
   const [showAll, setShowAll] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [baiDangList, setBaiDangList] = useState([])
-  const [allProduct, setAllProduct] = useState([]);
+  const [allProduc  , setAllProduct] = useState([]);
 
   /**
    * 
@@ -50,28 +50,59 @@ const Home = () => {
 
    * 
    */
-  useEffect(() => {
-  fetchAllBaiDang()
-    .then((data) => setAllProduct(data))
-    .catch((error) => console.error("Lỗi tải bài đăng:", error));
-}, []);
+//   useEffect(() => {
+//   fetchAllBaiDang()
+//     .then((data) => setAllProduct(data))
+//     .catch((error) => console.error("Lỗi tải bài đăng:", error));
+// }, []);
 
-  useEffect(() => {
-    fetchAllBaiDang().then(setBaiDangList).catch(console.error);
-  }, []);
+//   useEffect(() => {
+//     fetchAllBaiDang().then(setBaiDangList).catch(console.error);
+//   }, []);
   /**
-  
+
   
  */
-const filteredRooms = baiDangList.filter((room) => {
-  const keyword = searchKeyword.toLowerCase();
-  return (
-    (room.tenPhong || "").toLowerCase().includes(keyword) ||
-    (room.diaChi || "").toLowerCase().includes(keyword) ||
-    (room.moTa || "").toLowerCase().includes(keyword) ||
-    (room.kichThuoc || "").toLowerCase().includes(keyword)
-  );
-});
+useEffect(() => {
+  fetchAllBaiDang()
+    .then((data) => {
+      console.log("API /all-product trả về:", data);
+
+      // Ép kiểu array
+      if (Array.isArray(data)) {
+        setBaiDangList(data);
+      } else if (data?.content && Array.isArray(data.content)) {
+        setBaiDangList(data.content);
+      } else {
+        setBaiDangList([]); // fallback
+      }
+    })
+    .catch((error) => {
+      console.error("Lỗi tải bài đăng:", error);
+      setBaiDangList([]); // fallback khi lỗi
+    });
+}, []);
+
+// const filteredRooms = baiDangList.filter((room) => {
+//   const keyword = searchKeyword.toLowerCase();
+//   return (
+//     (room.tenPhong || "").toLowerCase().includes(keyword) ||
+//     (room.diaChi || "").toLowerCase().includes(keyword) ||
+//     (room.moTa || "").toLowerCase().includes(keyword) ||
+//     (room.kichThuoc || "").toLowerCase().includes(keyword)
+//   );
+// });
+const filteredRooms = Array.isArray(baiDangList)
+  ? baiDangList.filter((room) => {
+      const keyword = searchKeyword.toLowerCase();
+      return (
+        (room.tenPhong || room.title || "").toLowerCase().includes(keyword) ||
+        (room.diaChi || room.location || "").toLowerCase().includes(keyword) ||
+        (room.moTa || room.description || "").toLowerCase().includes(keyword) ||
+        (room.kichThuoc || room.area || "").toLowerCase().includes(keyword)
+      );
+    })
+  : [];
 
   /** 
    * const filteredRooms = baiDangList.filter((room) => {

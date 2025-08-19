@@ -12,7 +12,7 @@ import HopDongThue from "./pages/admin/HopDongThue";
 import DichVu from "./pages/admin/DichVu";
 import ThanhToan from "./pages/admin/ThanhToan";
 import HoaDonDienNuoc from "./pages/admin/HoaDonDienNuoc";
-import NguoiDung from "./pages/admin/NguoiDung";
+//import NguoiDung from "./pages/admin/NguoiDung";
 import DangNhap from "./pages/admin/DangNhap";
 import ThemPhong from "./pages/admin/ThemPhong";
 
@@ -37,24 +37,23 @@ function App() {
             <Route path="/login" element={<Login />} />
           </Route>
 
-{/* 🛠 Trang quản trị */}
-<Route path="/admin">
-  <Route path="dangnhap" element={<DangNhap />} />
-  <Route element={<AdminLayout />}>
-    <Route index element={<Dashboard />} />
-    <Route path="dashboard" element={<Dashboard />} />
-    <Route path="phongtro" element={<PhongTro />} />
-    <Route path="khachtro" element={<KhachTro />} />
-    <Route path="hopdong" element={<HopDongThue />} />
-    <Route path="dichvu" element={<DichVu />} />
-    <Route path="thanhtoan" element={<ThanhToan />} />
-    <Route path="hoadon" element={<HoaDonDienNuoc />} />
-    <Route path="nguoidung" element={<NguoiDung />} />
-    <Route path="themphong" element={<ThemPhong />} />
-    <Route path="sidebar" element={<Sidebar />} />
-    <Route path="footer" element={<Footer />} />
-  </Route>
-</Route>
+          {/* 🛠 Trang quản trị */}
+          <Route path="/admin">
+            <Route path="dangnhap" element={<DangNhap />} />
+            <Route element={<AdminLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="phongtro" element={<PhongTro />} />
+              <Route path="khachtro" element={<KhachTro />} />
+              <Route path="hopdong" element={<HopDongThue />} />
+              <Route path="dichvu" element={<DichVu />} />
+              <Route path="thanhtoan" element={<ThanhToan />} />
+              <Route path="hoadon" element={<HoaDonDienNuoc />} />
+              <Route path="themphong" element={<ThemPhong />} />
+              <Route path="sidebar" element={<Sidebar />} />
+              <Route path="footer" element={<Footer />} />
+            </Route>
+          </Route>
 
         </Routes>
       </Router>
