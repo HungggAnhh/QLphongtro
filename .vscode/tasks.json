@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ngrok backend",
+      "type": "shell",
+      "command": ".\\ngrok.exe http 8080"
+    },
+    {
+      "label": "ngrok frontend",
+      "type": "shell",
+      "command": ".\\ngrok.exe http 3000"
+    }
+  ]
+}
