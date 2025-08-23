@@ -1,5 +1,7 @@
 package com.Nhom2.Room_management_project.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,22 +20,37 @@ public class NguoiDung {
     @Column(name = "ten_dang_nhap", nullable = false, unique = true)
     private String tenDangNhap;
 
+    @Column(nullable = false, unique = true)
+    private String email;
+
     @Column(name = "mat_khau", nullable = false)
     private String matKhau;
 
     @Column(name = "vai_tro")
-    private String vaiTro;
+    private String vaiTro = "Người dùng";
 
+    @Column(name = "ngay_tao", insertable = false, updatable = false)
+    private LocalDateTime ngayTao;
+
+    @Column(name = "ma_xac_thuc")
+    private String maXacThuc;
+
+    // ==========================
+    // Constructors
+    // ==========================
     public NguoiDung() {
     }
 
-    public NguoiDung(Integer id, String matKhau, String tenDangNhap, String vaiTro) {
-        this.id = id;
-        this.matKhau = matKhau;
+    public NguoiDung(String tenDangNhap, String email, String matKhau, String vaiTro) {
         this.tenDangNhap = tenDangNhap;
+        this.email = email;
+        this.matKhau = matKhau;
         this.vaiTro = vaiTro;
     }
 
+    // ==========================
+    // Getters & Setters
+    // ==========================
     public Integer getId() {
         return id;
     }
@@ -48,6 +65,14 @@ public class NguoiDung {
 
     public void setTenDangNhap(String tenDangNhap) {
         this.tenDangNhap = tenDangNhap;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getMatKhau() {
@@ -66,4 +91,19 @@ public class NguoiDung {
         this.vaiTro = vaiTro;
     }
 
+    public LocalDateTime getNgayTao() {
+        return ngayTao;
+    }
+
+    public void setNgayTao(LocalDateTime ngayTao) {
+        this.ngayTao = ngayTao;
+    }
+
+    public String getMaXacThuc() {
+        return maXacThuc;
+    }
+
+    public void setMaXacThuc(String maXacThuc) {
+        this.maXacThuc = maXacThuc;
+    }
 }

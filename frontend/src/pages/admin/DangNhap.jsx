@@ -1,6 +1,6 @@
-import { useSignIn, useAuth } from "@clerk/clerk-react";
+//import { useSignIn, useAuth } from "@clerk/clerk-react";
 import React, { useState, useEffect } from "react";
-
+//import { Await } from "react-router-dom";
 import {
   User,
   Lock,
@@ -17,7 +17,7 @@ import {
   Heart,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
- // ✅ Thêm Clerk
+// ✅ Thêm Clerk
 
 // ✅ TÁCH COMPONENT InputField RA NGOÀI
 const InputField = ({
@@ -63,12 +63,12 @@ const DangNhap = () => {
   const navigate = useNavigate();
 
   // ✅ Clerk hooks
-  const { isLoaded, signIn, setActive } = useSignIn();
-  const { isSignedIn } = useAuth(); 
+  //const { isLoaded, signIn, setActive } = useSignIn();
+  //onst { isSignedIn } = useAuth();
 
   const [loginForm, setLoginForm] = useState({ tenDangNhap: "", matKhau: "" });
   const [resetForm, setResetForm] = useState({ tenDangNhap: "", email: "" });
-  
+
   const [registerForm, setRegisterForm] = useState({
     tenDangNhap: "",
     email: "",
@@ -78,54 +78,164 @@ const DangNhap = () => {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    const token = localStorage.getItem("token");
 
-  // ✅ handleLogin dùng Clerk
-  const handleLogin = async (e) => {
-  e.preventDefault();
-
-  if (!isLoaded) {
-    alert("Clerk chưa sẵn sàng. Vui lòng thử lại.");
-    return;
-  }
-
-  // Nếu đã đăng nhập thì chuyển luôn
-  if (isSignedIn) {
-    navigate("/admin/dashboard");
-    return;
-  }
-
-  if (!loginForm.tenDangNhap || !loginForm.matKhau) {
-    alert("Vui lòng nhập đầy đủ thông tin");
-    return;
-  }
-
-  setIsLoading(true);
-  try {
-    const result = await signIn.create({
-      identifier: loginForm.tenDangNhap.trim(),
-      password: loginForm.matKhau
-    });
-
-    if (result.status === "complete") {
-      await setActive({ session: result.createdSessionId });
-      alert("Đăng nhập thành công!");
+    // Nếu đã có token thì điều hướng tới dashboard
+    if (token) {
       navigate("/admin/dashboard");
     } else {
-      console.warn("Cần thêm bước xác thực:", result);
-      alert("Cần thêm bước xác thực khác. Vui lòng kiểm tra lại.");
+      return; // Nếu chưa có token thì thoát, tránh gọi API không cần thiết
     }
-  } catch (err) {
-    console.error("Lỗi đăng nhập Clerk:", err);
-    if (err.errors && err.errors[0]) {
-      alert(`Lỗi: ${err.errors[0].message}`);
-    } else {
-      alert("Không thể đăng nhập. Vui lòng thử lại.");
+
+    // Gọi API xác thực token
+    fetch("http://localhost:8080/api/nguoi-dung/me", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Token không hợp lệ hoặc hết hạn");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        console.log("Thông tin người dùng:", data);
+      })
+      .catch((err) => {
+        console.error("Lỗi khi lấy thông tin người dùng:", err);
+      });
+  }, [navigate]);
+
+  // const handleLogin = async (e) => {
+  //   e.preventDefault();
+  //   if (!loginForm.tenDangNhap || !loginForm.matKhau) {
+  //     alert("Vui lòng nhập đầy đủ thông tin");
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch(
+  //       "http://localhost:8080/api/nguoi-dung/dang-nhap",
+  //       {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({
+  //           identifier: loginForm.tenDangNhap.trim(),
+  //           matKhau: loginForm.matKhau,
+  //         }),
+  //       }
+  //     );
+
+  //     if (!response.ok) {
+  //       throw new Error("Sai tên đăng nhập hoặc mật khẩu");
+  //     }
+
+  //     const data = await response.json();
+  //     localStorage.setItem("token", data.token); // Lưu JWT
+  //     alert("Đăng nhập thành công!");
+  //     navigate("/admin/dashboard");
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert(err.message);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!loginForm.tenDangNhap || !loginForm.matKhau) {
+      alert("Vui lòng nhập đầy đủ thông tin");
+      return;
     }
-  } finally {
-    setIsLoading(false);
-  }
-};
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/nguoi-dung/dang-nhap",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identifier: loginForm.tenDangNhap.trim(),
+            matKhau: loginForm.matKhau,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+
+        // Nếu backend trả về message cụ thể
+        if (errorData && errorData.message) {
+          throw new Error(errorData.message);
+        }
+
+        // Nếu backend không có message thì dùng status code
+        switch (response.status) {
+          case 400:
+            throw new Error(
+              "Yêu cầu không hợp lệ. Vui lòng kiểm tra thông tin!"
+            );
+          case 401:
+            throw new Error("Sai tên đăng nhập hoặc mật khẩu!");
+          case 404:
+            throw new Error("Tài khoản không tồn tại!");
+          case 500:
+            throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
+          default:
+            throw new Error("Đăng nhập thất bại, vui lòng thử lại!");
+        }
+      }
+
+      const data = await response.json();
+      localStorage.setItem("token", data.token);
+      alert("Đăng nhập thành công!");
+      navigate("/admin/dashboard");
+    } catch (err) {
+      console.error("Lỗi đăng nhập:", err);
+      alert(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // const handleForgot = async (e) => {
+  //   e.preventDefault();
+  //   if (!resetForm.tenDangNhap || !resetForm.email) {
+  //     alert("Vui lòng nhập đầy đủ thông tin");
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch(
+  //       "http://localhost:8080/api/nguoi-dung/quen-mat-khau",
+  //       {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({
+  //           tenDangNhap: resetForm.tenDangNhap.trim(),
+  //           email: resetForm.email.trim(),
+  //         }),
+  //       }
+  //     );
+
+  //     if (!response.ok) {
+  //       throw new Error("Không tìm thấy tài khoản hoặc email không khớp!");
+  //     }
+
+  //     alert("Mã OTP đã được gửi về email của bạn!");
+  //     setMode("login");
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert(err.message);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const handleForgot = async (e) => {
     e.preventDefault();
@@ -133,16 +243,108 @@ const DangNhap = () => {
       alert("Vui lòng nhập đầy đủ thông tin");
       return;
     }
+
     setIsLoading(true);
-    setTimeout(() => {
-      alert(
-        `Gửi yêu cầu khôi phục cho: ${resetForm.tenDangNhap}, Email: ${resetForm.email}`
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/nguoi-dung/quen-mat-khau",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenDangNhap: resetForm.tenDangNhap.trim(),
+            email: resetForm.email.trim(),
+          }),
+        }
       );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+
+        if (errorData && errorData.message) {
+          throw new Error(errorData.message);
+        }
+
+        switch (response.status) {
+          case 400:
+            throw new Error("Thông tin yêu cầu không hợp lệ!");
+          case 404:
+            throw new Error("Tài khoản hoặc email không tồn tại!");
+          case 500:
+            throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
+          default:
+            throw new Error("Không thể gửi yêu cầu, vui lòng thử lại!");
+        }
+      }
+
+      alert("Mã OTP đã được gửi về email của bạn!");
       setMode("login");
+    } catch (err) {
+      console.error("Lỗi quên mật khẩu:", err);
+      alert(err.message);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
+  // const handleRegister = async (e) => {
+  //   e.preventDefault();
+  //   if (
+  //     !registerForm.tenDangNhap ||
+  //     !registerForm.email ||
+  //     !registerForm.matKhau ||
+  //     !registerForm.nhapLai
+  //   ) {
+  //     alert("Vui lòng nhập đầy đủ thông tin");
+  //     return;
+  //   }
+
+  //   if (registerForm.matKhau !== registerForm.nhapLai) {
+  //     alert("Mật khẩu không khớp!");
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch(
+  //       "http://localhost:8080/api/nguoi-dung/dang-ky",
+  //       {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({
+  //           tenDangNhap: registerForm.tenDangNhap.trim(),
+  //           email: registerForm.email.trim(),
+  //           matKhau: registerForm.matKhau,
+  //         }),
+  //       }
+  //     );
+
+  //     if (!response.ok) {
+  //       const errorData = await response.json().catch(() => null);
+
+  //       // Nếu backend trả 409 Conflict
+  //       if (response.status === 409 && errorData && errorData.message) {
+  //         throw new Error(errorData.message);
+  //       }
+
+  //       // Nếu backend có message cụ thể
+  //       if (errorData && errorData.message) {
+  //         throw new Error(errorData.message);
+  //       }
+
+  //       // Nếu backend không trả message
+  //       throw new Error("Đăng ký thất bại, vui lòng thử lại!");
+  //     }
+
+  //     alert("Đăng ký thành công! Vui lòng đăng nhập.");
+  //     setMode("login");
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert(err.message);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
   const handleRegister = async (e) => {
     e.preventDefault();
     if (
@@ -154,18 +356,56 @@ const DangNhap = () => {
       alert("Vui lòng nhập đầy đủ thông tin");
       return;
     }
+
     if (registerForm.matKhau !== registerForm.nhapLai) {
       alert("Mật khẩu không khớp!");
       return;
     }
+
     setIsLoading(true);
-    setTimeout(() => {
-      alert(
-        `Đăng ký thành công: ${registerForm.tenDangNhap}, Email: ${registerForm.email}`
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/nguoi-dung/dang-ky",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenDangNhap: registerForm.tenDangNhap.trim(),
+            email: registerForm.email.trim(),
+            matKhau: registerForm.matKhau,
+          }),
+        }
       );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+
+        // Nếu backend trả message lỗi
+        if (errorData && errorData.message) {
+          throw new Error(errorData.message);
+        }
+
+        // Nếu không có message -> hiển thị theo status code
+        switch (response.status) {
+          case 400:
+            throw new Error("Thông tin không hợp lệ. Vui lòng kiểm tra!");
+          case 409:
+            throw new Error("Tên đăng nhập hoặc email đã tồn tại!");
+          case 500:
+            throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
+          default:
+            throw new Error("Đăng ký thất bại, vui lòng thử lại!");
+        }
+      }
+
+      alert("Đăng ký thành công! Vui lòng đăng nhập.");
       setMode("login");
+    } catch (err) {
+      console.error("Lỗi đăng ký:", err);
+      alert(err.message);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   const LoadingSpinner = () => (
@@ -215,6 +455,13 @@ const DangNhap = () => {
   };
 
   const TitleIcon = getIcon();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token"); // Xóa JWT token
+    alert("Đăng xuất thành công!");
+    setMode("login"); // Quay về form đăng nhập
+    navigate("/admin/dang-nhap"); // Hoặc chuyển về trang chính, tùy yêu cầu
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-gray-900 dark:via-indigo-900 dark:to-purple-900 flex items-center justify-center p-4 relative overflow-hidden">
