@@ -261,65 +261,75 @@ const DangNhap = () => {
     }
   };
 
-<<<<<<< HEAD
+
   // Set new password - sẽ gửi OTP sau khi đặt password
-  const handleSetNewPassword = async () => {
-=======
-  // Verify OTP
-  const handleVerifyOTP = async () => {
-    if (!otpForm.otp || otpForm.otp.length !== 6) {
-      alert("Vui lòng nhập đầy đủ mã OTP");
-      return;
-    }
+  // Set new password - sau khi nhập password mới
+const handleSetNewPassword = async () => {
+  if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
+    alert("Vui lòng nhập đầy đủ thông tin");
+    return;
+  }
 
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/dat",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenDangNhap: resetForm.tenDangNhap.trim(),
-            email: resetForm.email.trim(),
-            otp: otpForm.otp,
-          }),
-        }
-      );
+  if (passwordForm.matKhauMoi !== passwordForm.xacNhanMatKhau) {
+    alert("Mật khẩu xác nhận không khớp!");
+    return;
+  }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
+  if (passwordForm.matKhauMoi.length < 6) {
+    alert("Mật khẩu phải có ít nhất 6 ký tự!");
+    return;
+  }
 
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
+  // Chuyển sang bước OTP để xác thực
+  setMode("otp");
+  setCountdown(300); // Bắt đầu đếm ngược 5 phút
+  alert("Mã OTP xác thực đã được gửi tới email của bạn!");
+};
 
-        switch (response.status) {
-          case 400:
-            throw new Error("Mã OTP không hợp lệ!");
-          case 404:
-            throw new Error("Mã OTP đã hết hạn hoặc không tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
-          default:
-            throw new Error("Xác thực thất bại, vui lòng thử lại!");
-        }
+// Verify OTP và hoàn thành đổi mật khẩu
+const handleVerifyOTP = async () => {
+  if (!otpForm.otp || otpForm.otp.length !== 6) {
+    alert("Vui lòng nhập đầy đủ mã OTP");
+    return;
+  }
+
+  setIsLoading(true);
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/nguoi-dung/dat-lai-mat-khau",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenDangNhap: resetForm.tenDangNhap.trim(),
+          email: resetForm.email.trim(),
+          otp: otpForm.otp,
+          matKhauMoi: passwordForm.matKhauMoi,
+        }),
       }
+    );
 
-      console.log("OTP verified successfully");
-      setMode("newPassword");
-      
-    } catch (err) {
-      console.error("Lỗi xác thức OTP:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Xác thực OTP thất bại");
     }
-  };
+
+    alert("Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.");
+    setResetForm({ tenDangNhap: "", email: "" });
+    setOtpForm({ otp: "" });
+    setPasswordForm({ matKhauMoi: "", xacNhanMatKhau: "" });
+    setMode("login");
+  } catch (err) {
+    console.error("Lỗi xác thực OTP:", err);
+    alert(err.message);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   // Reset password
   const handleResetPassword = async () => {
->>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
+
     if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
       alert("Vui lòng nhập đầy đủ thông tin");
       return;
@@ -341,64 +351,6 @@ const DangNhap = () => {
     alert("Mã OTP xác thực đã được gửi tới email của bạn!");
   };
 
-  // Verify OTP và hoàn thành đổi mật khẩu
-  const handleVerifyOTP = async () => {
-    if (!otpForm.otp || otpForm.otp.length !== 6) {
-      alert("Vui lòng nhập đầy đủ mã OTP");
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/dat-lai-mat-khau",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenDangNhap: resetForm.tenDangNhap.trim(),
-            email: resetForm.email.trim(),
-            otp: otpForm.otp,
-            matKhauMoi: passwordForm.matKhauMoi,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
-
-        switch (response.status) {
-          case 400:
-            throw new Error("Mã OTP không hợp lệ!");
-          case 404:
-            throw new Error("Mã OTP đã hết hạn hoặc không tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
-          default:
-            throw new Error("Xác thực thất bại, vui lòng thử lại!");
-        }
-      }
-
-      console.log("Password reset successfully");
-      alert("Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.");
-
-      // Reset all forms
-      setResetForm({ tenDangNhap: "", email: "" });
-      setOtpForm({ otp: "" });
-      setPasswordForm({ matKhauMoi: "", xacNhanMatKhau: "" });
-      setMode("login");
-
-    } catch (err) {
-      console.error("Lỗi xác thực OTP:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // Resend OTP
   const handleResendOTP = async () => {
@@ -755,27 +707,27 @@ const DangNhap = () => {
                   onToggleShow={() => setShowNewPassword(!showNewPassword)}
                   autoComplete="new-password"
                 />
-<<<<<<< HEAD
 
-                <InputField
-=======
+
+               
+
                 
-                {/* <InputField
->>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
-                  type={showConfirmNewPassword ? "text" : "password"}
-                  placeholder="Xác nhận mật khẩu mới"
-                  value={passwordForm.xacNhanMatKhau}
-                  onChange={(e) =>
-                    setPasswordForm({
-                      ...passwordForm,
-                      xacNhanMatKhau: e.target.value,
-                    })
-                  }
-                  icon={Lock}
-                  showToggle={true}
-                  onToggleShow={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
-                  autoComplete="new-password"
-                /> */}
+//                 {/* <InputField
+// >>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
+//                   type={showConfirmNewPassword ? "text" : "password"}
+//                   placeholder="Xác nhận mật khẩu mới"
+//                   value={passwordForm.xacNhanMatKhau}
+//                   onChange={(e) =>
+//                     setPasswordForm({
+//                       ...passwordForm,
+//                       xacNhanMatKhau: e.target.value,
+//                     })
+//                   }
+//                   icon={Lock}
+//                   showToggle={true}
+//                   onToggleShow={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+//                   autoComplete="new-password"
+//                 /> */}
 
                 <InputField
                 type={showConfirmNewPassword ? "text" : "password"}
