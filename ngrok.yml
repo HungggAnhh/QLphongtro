@@ -1,0 +1,10 @@
+version: "2"
+authtoken: 31SGTudsPKJ7nF5E61hdpsJgCZu_2RSXsF4so4vHyNU3rg1GQ
+
+tunnels:
+  react:
+    addr: 5173
+    proto: http
+  springboot:
+    addr: 8080
+    proto: http
