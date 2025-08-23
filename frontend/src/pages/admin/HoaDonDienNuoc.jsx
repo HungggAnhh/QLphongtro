@@ -42,20 +42,37 @@ const HoaDonDienNuoc = () => {
   const fetchPhongTro = async () => {
     try {
       const res = await axios.get(`${BASE_URL}/api/phong-tro`);
-      setPhongTro(res.data);
+      // ✅ Add safety check to ensure we set an array
+      if (Array.isArray(res.data)) {
+        setPhongTro(res.data);
+      } else if (res.data && Array.isArray(res.data.data)) {
+        setPhongTro(res.data.data);
+      } else {
+        setPhongTro([]); // fallback to empty array
+      }
     } catch (err) {
       console.error("Lỗi khi load phòng trọ:", err);
+      setPhongTro([]); // ✅ Set empty array on error
     }
   };
 
-  const fetchHoaDon = async () => {
-    try {
-      const res = await axios.get(`${BASE_URL}/api/hoa-don`);
+const fetchHoaDon = async () => {
+  try {
+    const res = await axios.get(`${BASE_URL}/api/hoa-don`);
+    console.log("API hóa đơn trả về:", res.data);
+
+    if (Array.isArray(res.data)) {
       setHoaDon(res.data);
-    } catch (err) {
-      console.error("Lỗi khi load hóa đơn:", err);
+    } else if (res.data && Array.isArray(res.data.data)) {
+      setHoaDon(res.data.data);
+    } else {
+      setHoaDon([]); // fallback an toàn
     }
-  };
+  } catch (err) {
+    console.error("Lỗi khi load hóa đơn:", err);
+    setHoaDon([]);
+  }
+};
 
   // ✅ Thêm hóa đơn
   const handleAdd = async () => {
@@ -212,7 +229,8 @@ const HoaDonDienNuoc = () => {
               className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="">Chọn phòng</option>
-              {phongTro.map((p) => (
+              {/* ✅ Add safety check before mapping */}
+              {Array.isArray(phongTro) && phongTro.map((p) => (
                 <option key={p.maPt} value={p.maPt}>
                   {p.tenPhong} ({p.maPt})
                 </option>
@@ -383,7 +401,8 @@ const HoaDonDienNuoc = () => {
               className="w-full pl-10 pr-8 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none"
             >
               <option value="all">Tất cả phòng</option>
-              {phongTro.map((p) => (
+              {/* ✅ Add safety check before mapping */}
+              {Array.isArray(phongTro) && phongTro.map((p) => (
                 <option key={p.maPt} value={p.maPt}>
                   {p.tenPhong} ( {p.maPt})
                 </option>
@@ -514,7 +533,7 @@ const HoaDonDienNuoc = () => {
                           <div className="font-semibold text-gray-900 dark:text-white">
                             {(hd.nuocTieuThu ?? 0).toLocaleString()} m³
                           </div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                         <div className="text-xs text-gray-500 dark:text-gray-400">
                             {((hd.nuocTieuThu ?? 0) * 18000).toLocaleString()}đ
                           </div>
                         </div>

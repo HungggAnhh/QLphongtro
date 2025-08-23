@@ -3,7 +3,6 @@
 -- Host: 127.0.0.1    Database: qlphongtro
 -- ------------------------------------------------------
 -- Server version	8.0.42
-create 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -27,22 +26,22 @@ CREATE TABLE `bai_dang` (
   `id` int NOT NULL AUTO_INCREMENT,
   `ma_phong` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `ma_khu` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ten_phong` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ten_phong` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `dia_chi` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `kich_thuoc` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `loai_phong` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kich_thuoc` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `loai_phong` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `wc_rieng` tinyint(1) DEFAULT NULL,
   `mo_ta` text COLLATE utf8mb4_unicode_ci,
-  `tien_nghi` text COLLATE utf8mb4_unicode_ci,
+  `tien_nghi` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `gia_tien` int DEFAULT NULL,
   `ten_nguoi_lien_he` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `so_dien_thoai` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `trang_thai` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `so_dien_thoai` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `trang_thai` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `ngay_dang` date DEFAULT NULL,
-  `ten_nguoi_dang` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ten_nguoi_dang` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51,7 +50,7 @@ CREATE TABLE `bai_dang` (
 
 LOCK TABLES `bai_dang` WRITE;
 /*!40000 ALTER TABLE `bai_dang` DISABLE KEYS */;
-INSERT INTO `bai_dang` VALUES (1,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(2,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(3,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(4,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(5,NULL,NULL,NULL,NULL,NULL,NULL,0,'s','1',0,NULL,NULL,NULL,NULL,'2025-08-12',NULL);
+INSERT INTO `bai_dang` VALUES (1,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(2,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(3,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(4,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1',0,NULL,NULL,NULL,NULL,'2025-08-05',NULL),(5,NULL,NULL,NULL,NULL,NULL,NULL,0,'s','1',0,NULL,NULL,NULL,NULL,'2025-08-12',NULL),(6,NULL,NULL,NULL,NULL,NULL,NULL,0,'','1,8',0,NULL,NULL,NULL,NULL,'2025-08-16',NULL),(7,NULL,NULL,NULL,NULL,NULL,NULL,0,'','8',0,NULL,NULL,NULL,NULL,'2025-08-18',NULL);
 /*!40000 ALTER TABLE `bai_dang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -124,7 +123,7 @@ CREATE TABLE `hinh_anh_bai_dang` (
   PRIMARY KEY (`id`),
   KEY `id_bai_dang` (`id_bai_dang`),
   CONSTRAINT `hinh_anh_bai_dang_ibfk_1` FOREIGN KEY (`id_bai_dang`) REFERENCES `bai_dang` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -133,7 +132,7 @@ CREATE TABLE `hinh_anh_bai_dang` (
 
 LOCK TABLES `hinh_anh_bai_dang` WRITE;
 /*!40000 ALTER TABLE `hinh_anh_bai_dang` DISABLE KEYS */;
-INSERT INTO `hinh_anh_bai_dang` VALUES (1,5,'1754992465775_bd4f14ac632e6526e64457.gif');
+INSERT INTO `hinh_anh_bai_dang` VALUES (1,5,'1754992465775_bd4f14ac632e6526e64457.gif'),(2,6,'1755331361440_Screenshot 2025-08-16 131057.png'),(3,7,'1755511364475_Screenshot 2025-08-15 133443.png');
 /*!40000 ALTER TABLE `hinh_anh_bai_dang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -145,12 +144,13 @@ DROP TABLE IF EXISTS `hoa_don_dien`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `hoa_don_dien` (
-  `ma_hd_dien` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ma_hd_dien` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `ma_pt` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `chi_so_cu` int DEFAULT NULL,
   `chi_so_moi` int DEFAULT NULL,
   `so_kw_tieu_thu` int DEFAULT NULL,
   `tong_tien` int DEFAULT NULL,
+  `thang` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`ma_hd_dien`),
   KEY `ma_pt` (`ma_pt`),
   CONSTRAINT `hoa_don_dien_ibfk_1` FOREIGN KEY (`ma_pt`) REFERENCES `phong_tro` (`ma_pt`)
@@ -163,7 +163,7 @@ CREATE TABLE `hoa_don_dien` (
 
 LOCK TABLES `hoa_don_dien` WRITE;
 /*!40000 ALTER TABLE `hoa_don_dien` DISABLE KEYS */;
-INSERT INTO `hoa_don_dien` VALUES ('D001','P001',100,120,20,60000),('D002','P002',150,180,30,90000),('D003','P003',200,230,30,90000),('D004','P004',50,60,10,30000),('D005','P005',300,340,40,120000);
+INSERT INTO `hoa_don_dien` VALUES ('D001','P001',100,120,20,60000,NULL),('D002','P002',150,180,30,90000,NULL),('D003','P003',200,230,30,90000,NULL),('D004','P004',50,60,10,30000,NULL),('D005','P005',300,340,40,120000,NULL),('HD_D1755416627693','P002',500,600,NULL,NULL,NULL),('HD_D1755417829842','P002',500,600,NULL,NULL,NULL),('HD_D1755420249192','P001',500,600,NULL,NULL,'2025-10'),('HD_D1755420296574','P001',500,600,NULL,NULL,'2025-09'),('HD_D1755421089134','P001',500,600,NULL,NULL,'2025-09'),('HD_D1755421130410','P001',500,600,NULL,NULL,'2025-09'),('HD_D1755421168420','P001',500,600,NULL,NULL,'2025-09'),('HD_D1755422429365','P001',500,600,NULL,NULL,'2025-09');
 /*!40000 ALTER TABLE `hoa_don_dien` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -175,12 +175,13 @@ DROP TABLE IF EXISTS `hoa_don_nuoc`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `hoa_don_nuoc` (
-  `ma_hd_nuoc` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ma_hd_nuoc` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `ma_pt` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `chi_so_cu` int DEFAULT NULL,
   `chi_so_moi` int DEFAULT NULL,
   `so_m3_tieu_thu` int DEFAULT NULL,
   `tong_tien` int DEFAULT NULL,
+  `thang` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`ma_hd_nuoc`),
   KEY `ma_pt` (`ma_pt`),
   CONSTRAINT `hoa_don_nuoc_ibfk_1` FOREIGN KEY (`ma_pt`) REFERENCES `phong_tro` (`ma_pt`)
@@ -193,7 +194,7 @@ CREATE TABLE `hoa_don_nuoc` (
 
 LOCK TABLES `hoa_don_nuoc` WRITE;
 /*!40000 ALTER TABLE `hoa_don_nuoc` DISABLE KEYS */;
-INSERT INTO `hoa_don_nuoc` VALUES ('N001','P001',100,110,10,50000),('N002','P002',110,125,15,75000),('N003','P003',90,100,10,50000),('N004','P004',70,80,10,50000),('N005','P005',50,60,10,50000);
+INSERT INTO `hoa_don_nuoc` VALUES ('HD_N1755417829929','P002',50,90,NULL,NULL,NULL),('HD_N1755420249627','P001',50,100,NULL,NULL,'2025-10'),('HD_N1755420296589','P001',100,110,NULL,NULL,'2025-09'),('HD_N1755421089214','P001',50,90,NULL,NULL,'2025-09'),('HD_N1755421130424','P001',50,90,NULL,NULL,'2025-09'),('HD_N1755421168435','P001',50,90,NULL,NULL,'2025-09'),('HD_N1755422429395','P001',60,89,NULL,NULL,'2025-09'),('N001','P001',100,110,10,50000,NULL),('N002','P002',110,125,15,75000,NULL),('N003','P003',90,100,10,50000,NULL),('N004','P004',70,80,10,50000,NULL),('N005','P005',50,60,10,50000,NULL);
 /*!40000 ALTER TABLE `hoa_don_nuoc` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -293,12 +294,16 @@ DROP TABLE IF EXISTS `nguoi_dung`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `nguoi_dung` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `ten_dang_nhap` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `mat_khau` varchar(15) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `vai_tro` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT 'Người dùng',
+  `ten_dang_nhap` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `mat_khau` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `vai_tro` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ngay_tao` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `ma_xac_thuc` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `ten_dang_nhap` (`ten_dang_nhap`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  UNIQUE KEY `ten_dang_nhap` (`ten_dang_nhap`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -307,7 +312,7 @@ CREATE TABLE `nguoi_dung` (
 
 LOCK TABLES `nguoi_dung` WRITE;
 /*!40000 ALTER TABLE `nguoi_dung` DISABLE KEYS */;
-INSERT INTO `nguoi_dung` VALUES (1,'admin','admin123','Quản trị'),(2,'user1','password1','Người dùng'),(3,'user2','password2','Người dùng'),(4,'user3','pass123','Người dùng'),(5,'user4','hello456','Người dùng'),(11,'dsfdfg','132435324','Quản trị'),(12,'325swte','2345324','Người dùng');
+INSERT INTO `nguoi_dung` VALUES (1,'abc','abc@gmail.com','$2a$10$7Yrj7ieD9W0ImLCD.Xe4G.3zBiZQzPNowNb0zLixbKb/6Jk7pl.Ei','Người dùng','2025-08-23 08:37:55','293327'),(2,'huutoan','toan@gmail.com','$2a$10$PSL0dv2ZHuhYkffZhFCr8u92chpQVZ2vgZSLhjDjFok7KeeiQgPMK','Người dùng','2025-08-23 09:02:07',NULL),(3,'huutoan1','toan1@gmail.com','$2a$10$1WnHcR2yo8HtrE9VgO3fDeeYHlgvajmGsR4MlmtsUa83LXplfdKpm','Người dùng','2025-08-23 09:05:14',NULL);
 /*!40000 ALTER TABLE `nguoi_dung` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -433,35 +438,8 @@ CREATE TABLE `thong_tin_thanh_toan` (
 
 LOCK TABLES `thong_tin_thanh_toan` WRITE;
 /*!40000 ALTER TABLE `thong_tin_thanh_toan` DISABLE KEYS */;
-INSERT INTO `thong_tin_thanh_toan` VALUES ('TT03','KT03','P003','2025-06-01',2800000,90000,50000,30000,2970000,1,'2025-07-08'),('TT04','KT04','P005','2025-06-01',3200000,120000,50000,80000,3450000,0,'2025-07-08'),('TT05','KT05','P005','2025-06-01',3200000,120000,50000,80000,3450000,1,'2025-07-08');
+INSERT INTO `thong_tin_thanh_toan` VALUES ('TT03','KT03','P003','2025-06-01',2800000,90000,50000,30000,2970000,1,'2025-07-08'),('TT04','KT04','P005','2025-06-01',3200000,120000,50000,80000,3450000,1,'2025-08-19'),('TT05','KT05','P005','2025-06-01',3200000,120000,50000,80000,3450000,1,'2025-07-08'),('TT06','KT01','P005','2025-09-01',0,0,0,0,55555,1,'2025-08-19');
 /*!40000 ALTER TABLE `thong_tin_thanh_toan` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `xac_thuc`
---
-
-DROP TABLE IF EXISTS `xac_thuc`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `xac_thuc` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_nguoi_dung` int DEFAULT NULL,
-  `ma_xac_thuc` varchar(6) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `id_nguoi_dung` (`id_nguoi_dung`),
-  CONSTRAINT `xac_thuc_ibfk_1` FOREIGN KEY (`id_nguoi_dung`) REFERENCES `nguoi_dung` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `xac_thuc`
---
-
-LOCK TABLES `xac_thuc` WRITE;
-/*!40000 ALTER TABLE `xac_thuc` DISABLE KEYS */;
-INSERT INTO `xac_thuc` VALUES (1,1,'ABC123'),(2,2,'XYZ789'),(3,3,'LMN456'),(4,4,'DEF111'),(5,5,'GHI222');
-/*!40000 ALTER TABLE `xac_thuc` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -473,4 +451,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-08-16 14:46:23
+-- Dump completed on 2025-08-23 16:55:42

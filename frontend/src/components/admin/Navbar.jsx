@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const navItems = [
   { path: "/admin/dashboard", label: "Dashboard" },
@@ -8,58 +9,61 @@ const navItems = [
   { path: "/admin/hopdong", label: "Hợp đồng" },
   { path: "/admin/dichvu", label: "Dịch vụ" },
   { path: "/admin/hoadon", label: "Hóa đơn" },
-  { path: "/admin/thanhtoan", label: "Thanh toán" },  
-  //{ path: "/admin/nguoidung", label: "Tài khoản" },
+  { path: "/admin/thanhtoan", label: "Thanh toán" },
   { path: "/admin/themphong", label: "Thêm Phòng" },
 ];
 
 const Navbar = () => {
   const location = useLocation();
   const currentPath = location.pathname;
-  
-  // State để quản lý trạng thái đăng nhập
+  const navigate = useNavigate();
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Kiểm tra trạng thái đăng nhập khi component mount
+  // ✅ Kiểm tra token khi component load (sử dụng key "token" giống như trong DangNhap)
   useEffect(() => {
-    // Kiểm tra token trong localStorage hoặc sessionStorage
-    const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+    const token = localStorage.getItem("token"); // Đổi từ "authToken" thành "token"
     setIsLoggedIn(!!token);
-  }, []);
+    console.log("Navbar - Token found:", !!token); // Debug log
+  }, [location]);
 
-  // Hàm xử lý đăng xuất
-  const handleLogout = () => {
-    // Xóa token khỏi storage
-    localStorage.removeItem('authToken');
-    sessionStorage.removeItem('authToken');
-    
-    // Cập nhật state
-    setIsLoggedIn(false);
-    
-    // Chuyển hướng về trang đăng nhập (tùy chọn)
-    // window.location.href = '/admin/dangnhap';
-    
-    // Hoặc có thể emit event để các component khác biết
-    window.dispatchEvent(new Event('logout'));
-  };
-
-  // Hàm để cập nhật trạng thái đăng nhập từ bên ngoài
-  const updateLoginStatus = (status) => {
-    setIsLoggedIn(status);
-  };
-
-  // Lắng nghe sự kiện đăng nhập thành công
+  // ✅ Lắng nghe sự kiện đăng nhập thành công
   useEffect(() => {
     const handleLoginSuccess = () => {
+      console.log("Navbar - Login success event received");
       setIsLoggedIn(true);
     };
 
-    window.addEventListener('loginSuccess', handleLoginSuccess);
+    const handleStorageChange = () => {
+      const token = localStorage.getItem("token");
+      console.log("Navbar - Storage changed, token:", !!token);
+      setIsLoggedIn(!!token);
+    };
+
+    // Lắng nghe custom event
+    window.addEventListener("loginSuccess", handleLoginSuccess);
+    
+    // Lắng nghe thay đổi storage
+    window.addEventListener("storage", handleStorageChange);
     
     return () => {
-      window.removeEventListener('loginSuccess', handleLoginSuccess);
+      window.removeEventListener("loginSuccess", handleLoginSuccess);
+      window.removeEventListener("storage", handleStorageChange);
     };
   }, []);
+
+  // ✅ Đăng xuất
+  const handleLogout = () => {
+    localStorage.removeItem("token"); // Xóa token
+    setIsLoggedIn(false);
+    console.log("Navbar - User logged out");
+    
+    // Emit logout event
+    window.dispatchEvent(new Event("logout"));
+    
+    // Chuyển về trang đăng nhập
+    navigate("/admin/dangnhap");
+  };
 
   const navClass = (path) => {
     const base =
@@ -73,7 +77,7 @@ const Navbar = () => {
     <header className="bg-white dark:bg-gray-800 shadow-sm">
       <div className="max-w-full mx-auto px-6 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between min-h-[88px]">
-          {/* ✅ Logo có thể click được */}
+          {/* ✅ Logo */}
           <Link to="/admin/dashboard" className="flex items-center mr-8">
             <i className="fas fa-home text-primary-600 dark:text-primary-400 text-4xl mr-3"></i>
             <span className="text-3xl font-bold text-gray-900 dark:text-white">
@@ -81,21 +85,18 @@ const Navbar = () => {
             </span>
           </Link>
 
-          {/* Navigation menu */}
+          {/* ✅ Menu */}
           <nav className="flex-1 hidden sm:flex overflow-x-auto space-x-8 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
             {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={navClass(item.path)}
-              >
+              <Link key={item.path} to={item.path} className={navClass(item.path)}>
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          {/* Góc phải: dark mode + đăng nhập/đăng xuất */}
+          {/* ✅ Góc phải */}
           <div className="flex items-center space-x-6 ml-6">
+            {/* Dark mode toggle */}
             <button
               onClick={() => document.documentElement.classList.toggle("dark")}
               className="text-gray-600 hover:text-blue-600 dark:text-gray-400 dark:hover:text-gray-200"
@@ -111,7 +112,7 @@ const Navbar = () => {
               </svg>
             </button>
 
-            {/* Hiển thị Đăng nhập hoặc Đăng xuất dựa trên trạng thái */}
+            {/* ✅ Đăng nhập / Đăng xuất */}
             {isLoggedIn ? (
               <button
                 onClick={handleLogout}

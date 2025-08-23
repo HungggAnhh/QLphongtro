@@ -1,5 +1,6 @@
 //import { useSignIn, useAuth } from "@clerk/clerk-react";
 import React, { useState, useEffect } from "react";
+import { useToast } from "../../components/admin/Toast";
 //import { Await } from "react-router-dom";
 import {
   User,
@@ -144,63 +145,65 @@ const DangNhap = () => {
   //     setIsLoading(false);
   //   }
   // };
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    if (!loginForm.tenDangNhap || !loginForm.matKhau) {
-      alert("Vui lòng nhập đầy đủ thông tin");
-      return;
-    }
+const handleLogin = async (e) => {
+  e.preventDefault();
+  if (!loginForm.tenDangNhap || !loginForm.matKhau) {
+    alert("Vui lòng nhập đầy đủ thông tin");
+    return;
+  }
 
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/dang-nhap",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            identifier: loginForm.tenDangNhap.trim(),
-            matKhau: loginForm.matKhau,
-          }),
-        }
-      );
+  setIsLoading(true);
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/nguoi-dung/dang-nhap",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: loginForm.tenDangNhap.trim(),
+          matKhau: loginForm.matKhau,
+        }),
+      }
+    );
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
 
-        // Nếu backend trả về message cụ thể
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
-
-        // Nếu backend không có message thì dùng status code
-        switch (response.status) {
-          case 400:
-            throw new Error(
-              "Yêu cầu không hợp lệ. Vui lòng kiểm tra thông tin!"
-            );
-          case 401:
-            throw new Error("Sai tên đăng nhập hoặc mật khẩu!");
-          case 404:
-            throw new Error("Tài khoản không tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
-          default:
-            throw new Error("Đăng nhập thất bại, vui lòng thử lại!");
-        }
+      if (errorData && errorData.message) {
+        throw new Error(errorData.message);
       }
 
-      const data = await response.json();
-      localStorage.setItem("token", data.token);
-      alert("Đăng nhập thành công!");
-      navigate("/admin/dashboard");
-    } catch (err) {
-      console.error("Lỗi đăng nhập:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
+      switch (response.status) {
+        case 400:
+          throw new Error("Yêu cầu không hợp lệ. Vui lòng kiểm tra thông tin!");
+        case 401:
+          throw new Error("Sai tên đăng nhập hoặc mật khẩu!");
+        case 404:
+          throw new Error("Tài khoản không tồn tại!");
+        case 500:
+          throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
+        default:
+          throw new Error("Đăng nhập thất bại, vui lòng thử lại!");
+      }
     }
-  };
+
+    const data = await response.json();
+    localStorage.setItem("token", data.token);
+    
+    // ✅ Emit event để Navbar biết đã đăng nhập
+    window.dispatchEvent(new Event("loginSuccess"));
+    
+    console.log("Login successful, token saved");
+    
+    // ✅ LOẠI BỎ ALERT - Tự động chuyển trang
+    navigate("/admin/dashboard");
+  } catch (err) {
+    console.error("Lỗi đăng nhập:", err);
+    alert(err.message); // Chỉ giữ alert cho lỗi
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   // const handleForgot = async (e) => {
   //   e.preventDefault();
@@ -237,55 +240,62 @@ const DangNhap = () => {
   //   }
   // };
 
-  const handleForgot = async (e) => {
-    e.preventDefault();
-    if (!resetForm.tenDangNhap || !resetForm.email) {
-      alert("Vui lòng nhập đầy đủ thông tin");
-      return;
-    }
+// ========== CẬP NHẬT HÀM handleForgot (tùy chọn) ==========
+const handleForgot = async (e) => {
+  e.preventDefault();
+  if (!resetForm.tenDangNhap || !resetForm.email) {
+    alert("Vui lòng nhập đầy đủ thông tin");
+    return;
+  }
 
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/quen-mat-khau",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenDangNhap: resetForm.tenDangNhap.trim(),
-            email: resetForm.email.trim(),
-          }),
-        }
-      );
+  setIsLoading(true);
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/nguoi-dung/quen-mat-khau",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenDangNhap: resetForm.tenDangNhap.trim(),
+          email: resetForm.email.trim(),
+        }),
+      }
+    );
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
 
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
-
-        switch (response.status) {
-          case 400:
-            throw new Error("Thông tin yêu cầu không hợp lệ!");
-          case 404:
-            throw new Error("Tài khoản hoặc email không tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
-          default:
-            throw new Error("Không thể gửi yêu cầu, vui lòng thử lại!");
-        }
+      if (errorData && errorData.message) {
+        throw new Error(errorData.message);
       }
 
-      alert("Mã OTP đã được gửi về email của bạn!");
-      setMode("login");
-    } catch (err) {
-      console.error("Lỗi quên mật khẩu:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
+      switch (response.status) {
+        case 400:
+          throw new Error("Thông tin yêu cầu không hợp lệ!");
+        case 404:
+          throw new Error("Tài khoản hoặc email không tồn tại!");
+        case 500:
+          throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
+        default:
+          throw new Error("Không thể gửi yêu cầu, vui lòng thử lại!");
+      }
     }
-  };
+
+    console.log("Password reset request sent successfully");
+    
+    // ✅ LOẠI BỎ ALERT - Tự động chuyển về form đăng nhập
+    setMode("login");
+    
+    // ✅ Reset form
+    setResetForm({ tenDangNhap: "", email: "" });
+    
+  } catch (err) {
+    console.error("Lỗi quên mật khẩu:", err);
+    alert(err.message); // Chỉ giữ alert cho lỗi
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   // const handleRegister = async (e) => {
   //   e.preventDefault();
@@ -345,68 +355,77 @@ const DangNhap = () => {
   //     setIsLoading(false);
   //   }
   // };
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    if (
-      !registerForm.tenDangNhap ||
-      !registerForm.email ||
-      !registerForm.matKhau ||
-      !registerForm.nhapLai
-    ) {
-      alert("Vui lòng nhập đầy đủ thông tin");
-      return;
-    }
+const handleRegister = async (e) => {
+  e.preventDefault();
+  if (
+    !registerForm.tenDangNhap ||
+    !registerForm.email ||
+    !registerForm.matKhau ||
+    !registerForm.nhapLai
+  ) {
+    alert("Vui lòng nhập đầy đủ thông tin");
+    return;
+  }
 
-    if (registerForm.matKhau !== registerForm.nhapLai) {
-      alert("Mật khẩu không khớp!");
-      return;
-    }
+  if (registerForm.matKhau !== registerForm.nhapLai) {
+    alert("Mật khẩu không khớp!");
+    return;
+  }
 
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/dang-ky",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenDangNhap: registerForm.tenDangNhap.trim(),
-            email: registerForm.email.trim(),
-            matKhau: registerForm.matKhau,
-          }),
-        }
-      );
+  setIsLoading(true);
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/nguoi-dung/dang-ky",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenDangNhap: registerForm.tenDangNhap.trim(),
+          email: registerForm.email.trim(),
+          matKhau: registerForm.matKhau,
+        }),
+      }
+    );
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
 
-        // Nếu backend trả message lỗi
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
-
-        // Nếu không có message -> hiển thị theo status code
-        switch (response.status) {
-          case 400:
-            throw new Error("Thông tin không hợp lệ. Vui lòng kiểm tra!");
-          case 409:
-            throw new Error("Tên đăng nhập hoặc email đã tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
-          default:
-            throw new Error("Đăng ký thất bại, vui lòng thử lại!");
-        }
+      if (errorData && errorData.message) {
+        throw new Error(errorData.message);
       }
 
-      alert("Đăng ký thành công! Vui lòng đăng nhập.");
-      setMode("login");
-    } catch (err) {
-      console.error("Lỗi đăng ký:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
+      switch (response.status) {
+        case 400:
+          throw new Error("Thông tin không hợp lệ. Vui lòng kiểm tra!");
+        case 409:
+          throw new Error("Tên đăng nhập hoặc email đã tồn tại!");
+        case 500:
+          throw new Error("Lỗi máy chủ. Vui lòng thử lại sau!");
+        default:
+          throw new Error("Đăng ký thất bại, vui lòng thử lại!");
+      }
     }
-  };
+
+    console.log("Register successful");
+    
+    // ✅ LOẠI BỎ ALERT - Tự động chuyển về form đăng nhập
+    setMode("login");
+    
+    // ✅ Reset form đăng ký
+    setRegisterForm({
+      tenDangNhap: "",
+      email: "",
+      matKhau: "",
+      nhapLai: "",
+    });
+    
+  } catch (err) {
+    console.error("Lỗi đăng ký:", err);
+    alert(err.message); // Chỉ giữ alert cho lỗi
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const LoadingSpinner = () => (
     <div className="inline-flex items-center">
