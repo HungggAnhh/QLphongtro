@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const navItems = [
@@ -11,12 +11,55 @@ const navItems = [
   { path: "/admin/thanhtoan", label: "Thanh toán" },  
   //{ path: "/admin/nguoidung", label: "Tài khoản" },
   { path: "/admin/themphong", label: "Thêm Phòng" },
-
 ];
 
 const Navbar = () => {
   const location = useLocation();
   const currentPath = location.pathname;
+  
+  // State để quản lý trạng thái đăng nhập
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Kiểm tra trạng thái đăng nhập khi component mount
+  useEffect(() => {
+    // Kiểm tra token trong localStorage hoặc sessionStorage
+    const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+    setIsLoggedIn(!!token);
+  }, []);
+
+  // Hàm xử lý đăng xuất
+  const handleLogout = () => {
+    // Xóa token khỏi storage
+    localStorage.removeItem('authToken');
+    sessionStorage.removeItem('authToken');
+    
+    // Cập nhật state
+    setIsLoggedIn(false);
+    
+    // Chuyển hướng về trang đăng nhập (tùy chọn)
+    // window.location.href = '/admin/dangnhap';
+    
+    // Hoặc có thể emit event để các component khác biết
+    window.dispatchEvent(new Event('logout'));
+  };
+
+  // Hàm để cập nhật trạng thái đăng nhập từ bên ngoài
+  const updateLoginStatus = (status) => {
+    setIsLoggedIn(status);
+  };
+
+  // Lắng nghe sự kiện đăng nhập thành công
+  useEffect(() => {
+    const handleLoginSuccess = () => {
+      setIsLoggedIn(true);
+    };
+
+    window.addEventListener('loginSuccess', handleLoginSuccess);
+    
+    return () => {
+      window.removeEventListener('loginSuccess', handleLoginSuccess);
+    };
+  }, []);
 
   const navClass = (path) => {
     const base =
@@ -51,7 +94,7 @@ const Navbar = () => {
             ))}
           </nav>
 
-          {/* Góc phải: dark mode + đăng nhập */}
+          {/* Góc phải: dark mode + đăng nhập/đăng xuất */}
           <div className="flex items-center space-x-6 ml-6">
             <button
               onClick={() => document.documentElement.classList.toggle("dark")}
@@ -68,12 +111,22 @@ const Navbar = () => {
               </svg>
             </button>
 
-            <Link
-              to="/admin/dangnhap"
-              className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-            >
-              Đăng nhập
-            </Link>
+            {/* Hiển thị Đăng nhập hoặc Đăng xuất dựa trên trạng thái */}
+            {isLoggedIn ? (
+              <button
+                onClick={handleLogout}
+                className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+              >
+                Đăng xuất
+              </button>
+            ) : (
+              <Link
+                to="/admin/dangnhap"
+                className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+              >
+                Đăng nhập
+              </Link>
+            )}
           </div>
         </div>
       </div>
