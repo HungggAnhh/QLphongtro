@@ -99,7 +99,7 @@ const OTPInput = ({ value, onChange, length = 6 }) => {
 };
 
 const DangNhap = () => {
-  const [mode, setMode] = useState("login"); // login, register, forgot, otp, newPassword
+  const [mode, setMode] = useState("login"); // login, register, forgot, newPassword, otp
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -195,10 +195,10 @@ const DangNhap = () => {
 
       const data = await response.json();
       localStorage.setItem("token", data.token);
-      
+
       window.dispatchEvent(new Event("loginSuccess"));
       console.log("Login successful, token saved");
-      
+
       // Simulate navigation
       alert("Đăng nhập thành công!");
     } catch (err) {
@@ -250,9 +250,9 @@ const DangNhap = () => {
       }
 
       console.log("OTP sent successfully");
-      setMode("otp");
+      setMode("newPassword"); // Đổi từ "otp" thành "newPassword"
       setCountdown(300); // 5 phút countdown
-      
+
     } catch (err) {
       console.error("Lỗi gửi OTP:", err);
       alert(err.message);
@@ -261,60 +261,8 @@ const DangNhap = () => {
     }
   };
 
-  // Verify OTP
-  const handleVerifyOTP = async () => {
-    if (!otpForm.otp || otpForm.otp.length !== 6) {
-      alert("Vui lòng nhập đầy đủ mã OTP");
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const response = await fetch(
-        "http://localhost:8080/api/nguoi-dung/xac-thuc-otp",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenDangNhap: resetForm.tenDangNhap.trim(),
-            email: resetForm.email.trim(),
-            otp: otpForm.otp,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-
-        if (errorData && errorData.message) {
-          throw new Error(errorData.message);
-        }
-
-        switch (response.status) {
-          case 400:
-            throw new Error("Mã OTP không hợp lệ!");
-          case 404:
-            throw new Error("Mã OTP đã hết hạn hoặc không tồn tại!");
-          case 500:
-            throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
-          default:
-            throw new Error("Xác thực thất bại, vui lòng thử lại!");
-        }
-      }
-
-      console.log("OTP verified successfully");
-      setMode("newPassword");
-      
-    } catch (err) {
-      console.error("Lỗi xác thức OTP:", err);
-      alert(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Reset password
-  const handleResetPassword = async () => {
+  // Set new password - sẽ gửi OTP sau khi đặt password
+  const handleSetNewPassword = async () => {
     if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
       alert("Vui lòng nhập đầy đủ thông tin");
       return;
@@ -327,6 +275,19 @@ const DangNhap = () => {
 
     if (passwordForm.matKhauMoi.length < 6) {
       alert("Mật khẩu phải có ít nhất 6 ký tự!");
+      return;
+    }
+
+    // Chuyển sang bước OTP để xác thực
+    setMode("otp");
+    setCountdown(300); // Bắt đầu đếm ngược 5 phút
+    alert("Mã OTP xác thực đã được gửi tới email của bạn!");
+  };
+
+  // Verify OTP và hoàn thành đổi mật khẩu
+  const handleVerifyOTP = async () => {
+    if (!otpForm.otp || otpForm.otp.length !== 6) {
+      alert("Vui lòng nhập đầy đủ mã OTP");
       return;
     }
 
@@ -355,27 +316,27 @@ const DangNhap = () => {
 
         switch (response.status) {
           case 400:
-            throw new Error("Thông tin không hợp lệ!");
+            throw new Error("Mã OTP không hợp lệ!");
           case 404:
-            throw new Error("Phiên khôi phục đã hết hạn!");
+            throw new Error("Mã OTP đã hết hạn hoặc không tồn tại!");
           case 500:
             throw new Error("Lỗi máy chủ. Vui lòng thử lại!");
           default:
-            throw new Error("Đặt lại mật khẩu thất bại!");
+            throw new Error("Xác thực thất bại, vui lòng thử lại!");
         }
       }
 
       console.log("Password reset successfully");
       alert("Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.");
-      
+
       // Reset all forms
       setResetForm({ tenDangNhap: "", email: "" });
       setOtpForm({ otp: "" });
       setPasswordForm({ matKhauMoi: "", xacNhanMatKhau: "" });
       setMode("login");
-      
+
     } catch (err) {
-      console.error("Lỗi đặt lại mật khẩu:", err);
+      console.error("Lỗi xác thực OTP:", err);
       alert(err.message);
     } finally {
       setIsLoading(false);
@@ -385,7 +346,7 @@ const DangNhap = () => {
   // Resend OTP
   const handleResendOTP = async () => {
     if (countdown > 0) return;
-    
+
     setIsLoading(true);
     try {
       const response = await fetch(
@@ -465,14 +426,14 @@ const DangNhap = () => {
       console.log("Register successful");
       alert("Đăng ký thành công! Vui lòng đăng nhập.");
       setMode("login");
-      
+
       setRegisterForm({
         tenDangNhap: "",
         email: "",
         matKhau: "",
         nhapLai: "",
       });
-      
+
     } catch (err) {
       console.error("Lỗi đăng ký:", err);
       alert(err.message);
@@ -487,10 +448,10 @@ const DangNhap = () => {
         return "Chào mừng trở lại";
       case "forgot":
         return "Khôi phục tài khoản";
-      case "otp":
-        return "Xác thực OTP";
       case "newPassword":
         return "Đặt mật khẩu mới";
+      case "otp":
+        return "Xác thực OTP";
       case "register":
         return "Tạo tài khoản mới";
       default:
@@ -504,10 +465,10 @@ const DangNhap = () => {
         return "Đăng nhập để tiếp tục hành trình";
       case "forgot":
         return "Nhập thông tin để khôi phục mật khẩu";
-      case "otp":
-        return "Nhập mã 6 số đã được gửi về email";
       case "newPassword":
         return "Tạo mật khẩu mới cho tài khoản";
+      case "otp":
+        return "Nhập mã 6 số đã được gửi về email";
       case "register":
         return "Gia nhập cộng đồng của chúng tôi";
       default:
@@ -521,10 +482,10 @@ const DangNhap = () => {
         return Heart;
       case "forgot":
         return Shield;
-      case "otp":
-        return KeyRound;
       case "newPassword":
         return Lock;
+      case "otp":
+        return KeyRound;
       case "register":
         return Sparkles;
       default:
@@ -535,7 +496,7 @@ const DangNhap = () => {
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   const TitleIcon = getIcon();
@@ -547,23 +508,22 @@ const DangNhap = () => {
         {[...Array(20)].map((_, i) => (
           <div
             key={i}
-            className={`absolute w-2 h-2 bg-white/20 rounded-full animate-float ${
-              mounted ? "opacity-100" : "opacity-0"
-            }`}
+            className={`absolute w-2 h-2 bg-white/20 rounded-full animate-float ${mounted ? "opacity-100" : "opacity-0"
+              }`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
               animationDelay: `${Math.random() * 3}s`,
               animationDuration: `${3 + Math.random() * 4}s`,
             }}
+
           />
         ))}
       </div>
 
       <div
-        className={`relative w-full max-w-md transform transition-all duration-1000 ${
-          mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-        }`}
+        className={`relative w-full max-w-md transform transition-all duration-1000 ${mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+          }`}
       >
         <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-gray-700/50 overflow-hidden">
           {/* Header */}
@@ -579,23 +539,23 @@ const DangNhap = () => {
                 {getTitle()}
               </h2>
               <p className="text-white/80 text-sm">{getSubtitle()}</p>
-              
-              {/* Progress indicator for password recovery flow */}
-              {(mode === "forgot" || mode === "otp" || mode === "newPassword") && (
+
+              {/* Progress indicator for password recovery flow - Đã đổi thứ tự */}
+              {(mode === "forgot" || mode === "newPassword" || mode === "otp") && (
                 <div className="flex justify-center mt-6 space-x-2">
-                  {["forgot", "otp", "newPassword"].map((step, index) => (
+                  {["forgot", "newPassword", "otp"].map((step, index) => (
                     <div
                       key={step}
-                      className={`w-8 h-1 rounded-full transition-all duration-500 ${
-                        ["forgot", "otp", "newPassword"].indexOf(mode) >= index
+                      className={`w-8 h-1 rounded-full transition-all duration-500 ${["forgot", "newPassword", "otp"].indexOf(mode) >= index
                           ? "bg-white"
                           : "bg-white/30"
-                      }`}
+                        }`}
+
                     />
                   ))}
                 </div>
               )}
-              
+
               {(mode === "login" || mode === "register") && (
                 <div className="w-16 h-1 bg-white/30 rounded-full mx-auto mt-4 animate-pulse"></div>
               )}
@@ -700,7 +660,7 @@ const DangNhap = () => {
                       <LoadingSpinner />
                     ) : (
                       <>
-                        <Send size={18} /> Gửi OTP
+                        <Send size={18} /> Tiếp tục
                       </>
                     )}
                   </button>
@@ -708,77 +668,18 @@ const DangNhap = () => {
               </div>
             )}
 
-            {/* OTP Verification */}
-            {mode === "otp" && (
-              <div className="space-y-6">
-                <div className="text-center mb-6">
-                  <p className="text-gray-600 dark:text-gray-400 mb-2">
-                    Mã OTP đã được gửi tới email:
-                  </p>
-                  <p className="font-semibold text-indigo-600 dark:text-indigo-400">
-                    {resetForm.email}
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <OTPInput
-                    value={otpForm.otp}
-                    onChange={(value) => setOtpForm({ otp: value })}
-                    length={6}
-                  />
-                  
-                  {countdown > 0 && (
-                    <div className="text-center flex items-center justify-center gap-2 text-sm text-gray-500">
-                      <Clock size={16} />
-                      Mã hết hạn sau: <span className="font-semibold text-red-500">{formatTime(countdown)}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex gap-4">
-                  <button
-                    onClick={() => setMode("forgot")}
-                    className="flex-1 py-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold flex justify-center items-center gap-2 transition-all duration-300"
-                  >
-                    <ArrowLeft size={18} /> Quay lại
-                  </button>
-                  <button
-                    onClick={handleVerifyOTP}
-                    disabled={isLoading || otpForm.otp.length !== 6}
-                    className="flex-1 py-4 rounded-2xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
-                  >
-                    {isLoading ? (
-                      <LoadingSpinner />
-                    ) : (
-                      <>
-                        <CheckCircle size={18} /> Xác thực
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="text-center">
-                  <button
-                    onClick={handleResendOTP}
-                    disabled={countdown > 0 || isLoading}
-                    className="text-indigo-600 hover:text-indigo-700 disabled:text-gray-400 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-1 mx-auto transition-all duration-300"
-                  >
-                    <RefreshCw size={14} />
-                    {countdown > 0 ? `Gửi lại sau ${formatTime(countdown)}` : "Gửi lại mã OTP"}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* New Password Form */}
+            {/* New Password Form - Bây giờ là bước thứ 2 */}
             {mode === "newPassword" && (
               <div className="space-y-6">
                 <div className="text-center mb-6">
-                  <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full mb-4">
-                    <CheckCircle className="w-8 h-8 text-green-600" />
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full mb-4">
+                    <Lock className="w-8 h-8 text-blue-600" />
                   </div>
                   <p className="text-gray-600 dark:text-gray-400">
-                    Xác thực thành công! Hãy tạo mật khẩu mới
+                    Tạo mật khẩu mới cho tài khoản <br />
+                    <span className="font-semibold text-indigo-600">
+                      {resetForm.tenDangNhap}
+                    </span>
                   </p>
                 </div>
 
@@ -797,7 +698,7 @@ const DangNhap = () => {
                   onToggleShow={() => setShowNewPassword(!showNewPassword)}
                   autoComplete="new-password"
                 />
-                
+
                 <InputField
                   type={showConfirmNewPassword ? "text" : "password"}
                   placeholder="Xác nhận mật khẩu mới"
@@ -816,24 +717,91 @@ const DangNhap = () => {
 
                 <div className="flex gap-4">
                   <button
-                    onClick={() => setMode("otp")}
+                    onClick={() => setMode("forgot")}
                     className="flex-1 py-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold flex justify-center items-center gap-2 transition-all duration-300"
                   >
                     <ArrowLeft size={18} /> Quay lại
                   </button>
                   <button
-                    onClick={handleResetPassword}
+                    onClick={handleSetNewPassword}
                     disabled={isLoading}
-                    className="flex-1 py-4 rounded-2xl bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
+                    className="flex-1 py-4 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
                   >
                     {isLoading ? (
                       <LoadingSpinner />
                     ) : (
                       <>
-                        <CheckCircle size={18} /> Hoàn thành
+                        <Send size={18} /> Xác thực
                       </>
                     )}
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* OTP Verification - Bây giờ là bước thứ 3 */}
+            {mode === "otp" && (
+              <div className="space-y-6">
+                <div className="text-center mb-6">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full mb-4">
+                    <KeyRound className="w-8 h-8 text-green-600" />
+                  </div>
+                  <p className="text-gray-600 dark:text-gray-400 mb-2">
+                    Mã OTP đã được gửi tới email:
+                  </p>
+                  <p className="font-semibold text-indigo-600 dark:text-indigo-400">
+                    {resetForm.email}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <OTPInput
+                    value={otpForm.otp}
+                    onChange={(value) => setOtpForm({ otp: value })}
+                    length={6}
+                  />
+
+                  {countdown > 0 && (
+                    <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center justify-center gap-2">
+                      <Clock size={16} />
+                      Mã hết hạn sau:{" "}
+                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        {formatTime(countdown)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex gap-4">
+                    <button
+                      onClick={() => setMode("newPassword")}
+                      className="flex-1 py-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold flex justify-center items-center gap-2 transition-all duration-300"
+                    >
+                      <ArrowLeft size={18} /> Quay lại
+                    </button>
+                    <button
+                      onClick={handleVerifyOTP}
+                      disabled={isLoading}
+                      className="flex-1 py-4 rounded-2xl bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
+                    >
+                      {isLoading ? (
+                        <LoadingSpinner />
+                      ) : (
+                        <>
+                          <CheckCircle size={18} /> Xác nhận
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="text-center">
+                    <button
+                      onClick={handleResendOTP}
+                      disabled={countdown > 0 || isLoading}
+                      className="text-indigo-600 hover:underline flex items-center justify-center gap-1 mx-auto mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <RefreshCw size={16} /> Gửi lại mã OTP
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -856,10 +824,13 @@ const DangNhap = () => {
                 />
                 <InputField
                   type="email"
-                  placeholder="Địa chỉ email"
+                  placeholder="Email"
                   value={registerForm.email}
                   onChange={(e) =>
-                    setRegisterForm({ ...registerForm, email: e.target.value })
+                    setRegisterForm({
+                      ...registerForm,
+                      email: e.target.value,
+                    })
                   }
                   icon={Mail}
                   autoComplete="email"
@@ -881,7 +852,7 @@ const DangNhap = () => {
                 />
                 <InputField
                   type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Xác nhận mật khẩu"
+                  placeholder="Nhập lại mật khẩu"
                   value={registerForm.nhapLai}
                   onChange={(e) =>
                     setRegisterForm({
@@ -891,9 +862,12 @@ const DangNhap = () => {
                   }
                   icon={Lock}
                   showToggle={true}
-                  onToggleShow={() => setShowConfirmPassword(!showConfirmPassword)}
+                  onToggleShow={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
                   autoComplete="new-password"
                 />
+
                 <div className="flex gap-4">
                   <button
                     onClick={() => setMode("login")}
@@ -904,7 +878,7 @@ const DangNhap = () => {
                   <button
                     onClick={handleRegister}
                     disabled={isLoading}
-                    className="flex-1 py-4 rounded-2xl bg-purple-600 text-white font-semibold hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
+                    className="flex-1 py-4 rounded-2xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 transition-all duration-300"
                   >
                     {isLoading ? (
                       <LoadingSpinner />
@@ -919,47 +893,7 @@ const DangNhap = () => {
             )}
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="text-center mt-8 text-sm text-gray-500 dark:text-gray-400 flex justify-center items-center gap-2">
-          <Heart size={16} className="text-red-400" />
-          © 2025 Hệ thống quản lý nhà trọ
-          <Heart size={16} className="text-red-400" />
-        </div>
       </div>
-
-      <style jsx>{`
-        @keyframes gradient-x {
-          0%,
-          100% {
-            transform: translateX(0%);
-          }
-          50% {
-            transform: translateX(-100%);
-          }
-        }
-
-        @keyframes float {
-          0%,
-          100% {
-            transform: translateY(0px) rotate(0deg);
-            opacity: 1;
-          }
-          50% {
-            transform: translateY(-20px) rotate(180deg);
-            opacity: 0.8;
-          }
-        }
-
-        .animate-gradient-x {
-          animation: gradient-x 6s ease infinite;
-          background-size: 200% 200%;
-        }
-
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   );
 };
