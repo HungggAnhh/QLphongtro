@@ -707,12 +707,7 @@ const handleVerifyOTP = async () => {
                   onToggleShow={() => setShowNewPassword(!showNewPassword)}
                   autoComplete="new-password"
                 />
-
-
-               
-
-                
-//                 {/* <InputField
+          {/* <InputField
 // >>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
 //                   type={showConfirmNewPassword ? "text" : "password"}
 //                   placeholder="Xác nhận mật khẩu mới"
