@@ -43,9 +43,6 @@ const PublicLayout = () => {
               <a href="/" className="text-white/90 hover:text-white font-medium transition-colors duration-200 hover:underline underline-offset-4">
                 Trang chủ
               </a>
-              <a href="/contact" className="text-white/90 hover:text-white font-medium transition-colors duration-200 hover:underline underline-offset-4">
-                Liên hệ
-              </a>
             </nav>
 
             {/* Auth Section */}
