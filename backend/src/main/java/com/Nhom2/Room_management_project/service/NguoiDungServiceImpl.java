@@ -31,9 +31,13 @@ public class NguoiDungServiceImpl implements NguoiDungService {
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
 
+    @Autowired
+    private EmailService emailService;
+
     // ===== Helpers =====
     private NguoiDungDTO toDTO(NguoiDung e) {
-        if (e == null) return null;
+        if (e == null)
+            return null;
         return new NguoiDungDTO(e.getId(), e.getTenDangNhap(), e.getEmail(), e.getVaiTro(), e.getNgayTao());
     }
 
@@ -46,9 +50,11 @@ public class NguoiDungServiceImpl implements NguoiDungService {
     private NguoiDung getByIdentifier(String identifier) {
         // tìm theo tên đăng nhập trước, nếu không có -> email
         Optional<NguoiDung> byUser = nguoiDungRepository.findByTenDangNhap(identifier);
-        if (byUser.isPresent()) return byUser.get();
+        if (byUser.isPresent())
+            return byUser.get();
         return nguoiDungRepository.findByEmail(identifier)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sai tên đăng nhập/email hoặc mật khẩu"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "Sai tên đăng nhập/email hoặc mật khẩu"));
     }
 
     // ===== Public APIs =====
@@ -94,20 +100,42 @@ public class NguoiDungServiceImpl implements NguoiDungService {
         return new AuthResponse(token, toDTO(user));
     }
 
+    // @Override
+    // public String quenMatKhau(ForgotPasswordRequest req) {
+    //     if (req.getEmail() == null || req.getEmail().isBlank()) {
+    //         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+    //     }
+    //     NguoiDung user = nguoiDungRepository.findByEmail(req.getEmail().trim())
+    //             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email không tồn tại"));
+
+    //     String otp = randomOTP();
+    //     user.setMaXacThuc(otp);            // LƯU THẲNG VÀO DB (cột ma_xac_thuc)
+    //     nguoiDungRepository.save(user);
+
+    //     // Nếu bạn có cấu hình mail, có thể gửi ở đây. Ở bản này mình chỉ lưu DB.
+    //     return "Đã tạo OTP và lưu vào hệ thống. Vui lòng kiểm tra email đã cấu hình để nhận OTP (nếu có).";
+    // }
+
     @Override
     public String quenMatKhau(ForgotPasswordRequest req) {
-        if (req.getEmail() == null || req.getEmail().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+        Optional<NguoiDung> optional = nguoiDungRepository.findByEmail(req.getEmail());
+
+        if (!optional.isPresent()) {
+            throw new RuntimeException("Email không tồn tại trong hệ thống");
         }
-        NguoiDung user = nguoiDungRepository.findByEmail(req.getEmail().trim())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email không tồn tại"));
 
-        String otp = randomOTP();
-        user.setMaXacThuc(otp);            // LƯU THẲNG VÀO DB (cột ma_xac_thuc)
-        nguoiDungRepository.save(user);
+        NguoiDung nguoiDung = optional.get();
 
-        // Nếu bạn có cấu hình mail, có thể gửi ở đây. Ở bản này mình chỉ lưu DB.
-        return "Đã tạo OTP và lưu vào hệ thống. Vui lòng kiểm tra email đã cấu hình để nhận OTP (nếu có).";
+        // Tạo OTP ngẫu nhiên 6 chữ số
+        String otp = String.valueOf((int) (Math.random() * 900000) + 100000);
+        nguoiDung.setMaXacThuc(otp);
+
+        nguoiDungRepository.save(nguoiDung);
+
+        // Gửi OTP qua email
+        emailService.sendOtpEmail(req.getEmail(), otp);
+
+        return "✅ Đã tạo OTP và gửi về email của bạn.";
     }
 
     @Override
@@ -147,7 +175,7 @@ public class NguoiDungServiceImpl implements NguoiDungService {
         return toDTO(user);
     }
 
-    @Override    
+    @Override
     public NguoiDung findByEmail(String email) {
         return nguoiDungRepository.findByEmail(email).orElse(null);
     }
