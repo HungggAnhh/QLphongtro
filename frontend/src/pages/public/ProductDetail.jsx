@@ -1,12 +1,13 @@
 // src/pages/public/ProductDetail.jsx
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import AllProduct from "../../data/Allproduct"; // Đảm bảo đường dẫn đúng
-//import { fetchAllBaiDang } from "../../services/BaiDangService";
+import { useState, useRef } from "react";
+import AllProduct from "../../data/Allproduct";
 import { fetchAllBaiDang } from "../../data/BaiDangService";
 import { useEffect } from "react";
-
-
+import { useFavorites } from "../../context/FavoritesContext";
+import { useToast } from "../../context/ToastContext";
+import HeartAnimation from "../../components/HeartAnimation";
+import ActionButtons from "./ActionButtons";
 
 import {
   FaMapMarkerAlt,
@@ -28,48 +29,52 @@ import {
   FaTv,
   FaUtensils,
   FaCheckCircle,
-  FaHome
+  FaHome,
+  FaHeart,
+  FaShare
 } from "react-icons/fa";
 
-console.log("AllProduct data:", AllProduct); // Debug log
-
-
+console.log("AllProduct data:", AllProduct);
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [allProduct, setAllProduct] = useState([]);
+  const [triggerHeartAnimation, setTriggerHeartAnimation] = useState(false);
+  const heartButtonRef = useRef(null);
+  
+  // Context hooks
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { showFavorite, showSuccess } = useToast();
 
-  
-  console.log("Product ID from params:", id); // Debug log
-  
+  console.log("Product ID from params:", id);
+
   // Tìm sản phẩm theo ID
   const product = allProduct.find(item => item.id === id);
 
-  
-  console.log("Found product:", product); // Debug log
-useEffect(() => {
-  fetchAllBaiDang()
-    .then((data) => {
-      let backendData = [];
+  console.log("Found product:", product);
 
-      if (Array.isArray(data)) {
-        backendData = data;
-      } else if (data?.content && Array.isArray(data.content)) {
-        backendData = data.content;
-      }
+  useEffect(() => {
+    fetchAllBaiDang()
+      .then((data) => {
+        let backendData = [];
 
-      // Gộp phòng mặc định + backend
-      setAllProduct([...AllProduct, ...backendData]);
-    })
-    .catch((error) => {
-      console.error("Lỗi tải chi tiết sản phẩm:", error);
-      setAllProduct(AllProduct); // fallback chỉ có dữ liệu cứng
-    });
-}, []);
+        if (Array.isArray(data)) {
+          backendData = data;
+        } else if (data?.content && Array.isArray(data.content)) {
+          backendData = data.content;
+        }
 
-  
+        // Gộp phòng mặc định + backend
+        setAllProduct([...AllProduct, ...backendData]);
+      })
+      .catch((error) => {
+        console.error("Lỗi tải chi tiết sản phẩm:", error);
+        setAllProduct(AllProduct); // fallback chỉ có dữ liệu cứng
+      });
+  }, []);
+
   // Nếu không tìm thấy sản phẩm
   if (!product) {
     return (
@@ -100,6 +105,53 @@ useEffect(() => {
     );
   };
 
+  // Enhanced favorite handling với animation và toast
+  const handleFavorite = () => {
+    const wasAlreadyFavorite = isFavorite(product.id);
+    
+    if (!wasAlreadyFavorite) {
+      // Trigger heart animation
+      setTriggerHeartAnimation(true);
+      
+      // Add to favorites
+      toggleFavorite(product);
+      
+      // Show toast notification
+      showFavorite(
+        "Đã thêm vào yêu thích!",
+        `${product.title} đã được lưu vào danh sách yêu thích của bạn.`,
+        3000
+      );
+    } else {
+      // Nếu đã yêu thích, chuyển đến trang favorites
+      navigate("/favorites");
+    }
+  };
+
+  // Handle save favorite button
+  const handleSaveFavorite = () => {
+    if (!isFavorite(product.id)) {
+      toggleFavorite(product);
+      showSuccess(
+        "Đã lưu tin!",
+        "Phòng trọ đã được thêm vào danh sách yêu thích.",
+        2500
+      );
+    }
+  };
+
+  // Get heart button position for animation
+  const getHeartButtonPosition = () => {
+    if (heartButtonRef.current) {
+      const rect = heartButtonRef.current.getBoundingClientRect();
+      return {
+        x: (rect.left / window.innerWidth) * 100,
+        y: (rect.top / window.innerHeight) * 100
+      };
+    }
+    return { x: 50, y: 20 };
+  };
+
   // Default amenities nếu không có trong data
   const defaultAmenities = [
     { name: "Wifi miễn phí", icon: "wifi" },
@@ -122,16 +174,44 @@ useEffect(() => {
 
   return (
     <div className="bg-gray-50 min-h-screen">
-      {/* Header với nút quay lại */}
+      {/* Heart Animation Component */}
+      <HeartAnimation
+        triggerAnimation={triggerHeartAnimation}
+        targetPosition={getHeartButtonPosition()}
+        onAnimationComplete={() => setTriggerHeartAnimation(false)}
+      />
+
+      {/* Header với nút quay lại và favorite */}
       <div className="bg-white shadow-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center text-blue-500 hover:text-blue-600 transition-colors"
-          >
-            <FaArrowLeft className="mr-2" />
-            Quay lại
-          </button>
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center text-blue-500 hover:text-blue-600 transition-colors"
+            >
+              <FaArrowLeft className="mr-2" />
+              Quay lại
+            </button>
+
+            <div className="flex items-center space-x-3">
+              <button
+                ref={heartButtonRef}
+                onClick={handleFavorite}
+                className={`p-2 rounded-full transition-all duration-300 ${
+                  isFavorite(product.id)
+                    ? 'bg-red-500 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-500'
+                }`}
+                title={isFavorite(product.id) ? 'Xem danh sách yêu thích' : 'Thêm vào yêu thích'}
+              >
+                <FaHeart />
+              </button>
+
+              <button className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                <FaShare />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -337,9 +417,25 @@ useEffect(() => {
                   Gửi email
                 </a>
                 
-                <button className="w-full border border-gray-300 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-50 transition-colors">
-                  <FaStar className="mr-2" />
-                  Lưu tin
+                <button 
+                  onClick={handleSaveFavorite}
+                  className={`w-full py-3 px-4 rounded-lg font-medium transition-colors border flex items-center justify-center ${
+                    isFavorite(product.id)
+                      ? 'bg-red-50 text-red-600 border-red-300 hover:bg-red-100'
+                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {isFavorite(product.id) ? (
+                    <>
+                      <FaHeart className="mr-2 text-red-500" />
+                      Đã Thêm Vào Yêu Thích
+                    </>
+                  ) : (
+                    <>
+                      <FaStar className="mr-2" />
+                      Thêm Vào Yêu Thích
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -400,6 +496,8 @@ useEffect(() => {
           </div>
         </div>
       </div>
+
+      <ActionButtons />
     </div>
   );
 };

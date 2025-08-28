@@ -1,9 +1,12 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
+import { FavoritesProvider } from "./context/FavoritesContext";
 
 import AdminLayout from "./layouts/AdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
 import ProtectedRoute from "./components/public/ProtectedRoute";
+
+import { ToastProvider } from "./context/ToastContext";
 
 import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
@@ -22,11 +25,13 @@ import Sidebar from "./components/admin/Sidebar";
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
 import ProductDetail from "./pages/public/ProductDetail";
-
+import Favorites from "./pages/public/Favorites";
 
 function App() {
   return (
     <AppProvider>
+      <FavoritesProvider>
+        <ToastProvider>
       <Router>
         <Routes>
           {/* 👥 Trang người dùng */}
@@ -34,12 +39,13 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/favorites" element={<Favorites />} />
           </Route>
 
           {/* 🛠 Trang quản trị */}
           <Route path="/admin">
             <Route path="dangnhap" element={<DangNhap />} />
-            <Route element={<AdminLayout />}>
+            <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="phongtro" element={<PhongTro />} />
@@ -56,6 +62,8 @@ function App() {
 
         </Routes>
       </Router>
+      </ToastProvider>
+      </FavoritesProvider>
     </AppProvider>
   );
 }
