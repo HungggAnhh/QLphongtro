@@ -235,10 +235,6 @@ const ProductDetail = () => {
               >
                 <FaHeart />
               </button>
-
-              <button className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-50 hover:text-blue-600 transition-colors">
-                <FaShare />
-              </button>
             </div>
           </div>
         </div>
