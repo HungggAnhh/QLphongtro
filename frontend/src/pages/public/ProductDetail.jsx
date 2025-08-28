@@ -49,9 +49,26 @@ const ProductDetail = () => {
 
   
   console.log("Found product:", product); // Debug log
-  useEffect(() => {
-  fetchAllBaiDang().then(setAllProduct);
-  }, []);
+useEffect(() => {
+  fetchAllBaiDang()
+    .then((data) => {
+      let backendData = [];
+
+      if (Array.isArray(data)) {
+        backendData = data;
+      } else if (data?.content && Array.isArray(data.content)) {
+        backendData = data.content;
+      }
+
+      // Gộp phòng mặc định + backend
+      setAllProduct([...AllProduct, ...backendData]);
+    })
+    .catch((error) => {
+      console.error("Lỗi tải chi tiết sản phẩm:", error);
+      setAllProduct(AllProduct); // fallback chỉ có dữ liệu cứng
+    });
+}, []);
+
   
   // Nếu không tìm thấy sản phẩm
   if (!product) {
