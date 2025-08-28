@@ -8,6 +8,8 @@ import { useFavorites } from "../../context/FavoritesContext";
 import { useToast } from "../../context/ToastContext";
 import HeartAnimation from "../../components/HeartAnimation";
 import ActionButtons from "./ActionButtons";
+import { useUser, useClerk } from "@clerk/clerk-react";
+
 
 import {
   FaMapMarkerAlt,
@@ -43,6 +45,9 @@ const ProductDetail = () => {
   const [allProduct, setAllProduct] = useState([]);
   const [triggerHeartAnimation, setTriggerHeartAnimation] = useState(false);
   const heartButtonRef = useRef(null);
+  const { user } = useUser();
+  const { openSignIn } = useClerk();
+
   
   // Context hooks
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -107,38 +112,62 @@ const ProductDetail = () => {
 
   // Enhanced favorite handling với animation và toast
   const handleFavorite = () => {
-    const wasAlreadyFavorite = isFavorite(product.id);
-    
-    if (!wasAlreadyFavorite) {
-      // Trigger heart animation
-      setTriggerHeartAnimation(true);
-      
-      // Add to favorites
-      toggleFavorite(product);
-      
-      // Show toast notification
-      showFavorite(
-        "Đã thêm vào yêu thích!",
-        `${product.title} đã được lưu vào danh sách yêu thích của bạn.`,
-        3000
-      );
-    } else {
-      // Nếu đã yêu thích, chuyển đến trang favorites
-      navigate("/favorites");
-    }
-  };
+  if (!user) {
+    openSignIn({
+      redirectUrl: window.location.pathname, // Sau đăng nhập, quay lại trang hiện tại
+    });
+    return;
+  }
+
+  const wasAlreadyFavorite = isFavorite(product.id);
+
+  if (!wasAlreadyFavorite) {
+    // Thêm vào yêu thích
+    setTriggerHeartAnimation(true);
+    toggleFavorite(product);
+    showFavorite(
+      "Đã thêm vào yêu thích!",
+      `${product.title} đã được lưu vào danh sách yêu thích của bạn.`,
+      3000
+    );
+  } else {
+    // Bỏ yêu thích
+    toggleFavorite(product);
+    showFavorite(
+      "Đã xóa khỏi yêu thích!",
+      `${product.title} đã bị xóa khỏi danh sách yêu thích.`,
+      3000
+    );
+  }
+};
+
 
   // Handle save favorite button
   const handleSaveFavorite = () => {
-    if (!isFavorite(product.id)) {
-      toggleFavorite(product);
-      showSuccess(
-        "Đã lưu tin!",
-        "Phòng trọ đã được thêm vào danh sách yêu thích.",
-        2500
-      );
-    }
-  };
+  if (!user) {
+    openSignIn({
+      redirectUrl: window.location.pathname,
+    });
+    return;
+  }
+
+  if (!isFavorite(product.id)) {
+    toggleFavorite(product);
+    showSuccess(
+      "Đã lưu tin!",
+      "Phòng trọ đã được thêm vào danh sách yêu thích.",
+      2500
+    );
+  } else {
+    toggleFavorite(product);
+    showSuccess(
+      "Đã bỏ lưu tin!",
+      "Phòng trọ đã bị xóa khỏi danh sách yêu thích.",
+      2500
+    );
+  }
+};
+
 
   // Get heart button position for animation
   const getHeartButtonPosition = () => {
