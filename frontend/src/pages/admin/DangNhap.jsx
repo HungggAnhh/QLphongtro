@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
- 
+import { useNavigate } from "react-router-dom";
+
 import {
   User,
   Lock,
@@ -108,6 +109,7 @@ const DangNhap = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const navigate = useNavigate();
 
   // Form states
   const [loginForm, setLoginForm] = useState({ tenDangNhap: "", matKhau: "" });
@@ -182,7 +184,9 @@ const DangNhap = () => {
 
         switch (response.status) {
           case 400:
-            throw new Error("Yêu cầu không hợp lệ. Vui lòng kiểm tra thông tin!");
+            throw new Error(
+              "Yêu cầu không hợp lệ. Vui lòng kiểm tra thông tin!"
+            );
           case 401:
             throw new Error("Sai tên đăng nhập hoặc mật khẩu!");
           case 404:
@@ -202,6 +206,7 @@ const DangNhap = () => {
 
       // Simulate navigation
       alert("Đăng nhập thành công!");
+      navigate("/admin");
     } catch (err) {
       console.error("Lỗi đăng nhập:", err);
       alert(err.message);
@@ -253,7 +258,6 @@ const DangNhap = () => {
       console.log("OTP sent successfully");
       setMode("newPassword"); // Đổi từ "otp" thành "newPassword"
       setCountdown(300); // 5 phút countdown
-
     } catch (err) {
       console.error("Lỗi gửi OTP:", err);
       alert(err.message);
@@ -262,75 +266,9 @@ const DangNhap = () => {
     }
   };
 
-
   // Set new password - sẽ gửi OTP sau khi đặt password
   // Set new password - sau khi nhập password mới
-const handleSetNewPassword = async () => {
-  if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
-    alert("Vui lòng nhập đầy đủ thông tin");
-    return;
-  }
-
-  if (passwordForm.matKhauMoi !== passwordForm.xacNhanMatKhau) {
-    alert("Mật khẩu xác nhận không khớp!");
-    return;
-  }
-
-  if (passwordForm.matKhauMoi.length < 6) {
-    alert("Mật khẩu phải có ít nhất 6 ký tự!");
-    return;
-  }
-
-  // Chuyển sang bước OTP để xác thực
-  setMode("otp");
-  setCountdown(300); // Bắt đầu đếm ngược 5 phút
-  alert("Mã OTP xác thực đã được gửi tới email của bạn!");
-};
-
-// Verify OTP và hoàn thành đổi mật khẩu
-const handleVerifyOTP = async () => {
-  if (!otpForm.otp || otpForm.otp.length !== 6) {
-    alert("Vui lòng nhập đầy đủ mã OTP");
-    return;
-  }
-
-  setIsLoading(true);
-  try {
-    const response = await fetch(
-      "http://localhost:8080/api/nguoi-dung/dat-lai-mat-khau",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tenDangNhap: resetForm.tenDangNhap.trim(),
-          email: resetForm.email.trim(),
-          otp: otpForm.otp,
-          matKhauMoi: passwordForm.matKhauMoi,
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      throw new Error(errorData?.message || "Xác thực OTP thất bại");
-    }
-
-    alert("Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.");
-    setResetForm({ tenDangNhap: "", email: "" });
-    setOtpForm({ otp: "" });
-    setPasswordForm({ matKhauMoi: "", xacNhanMatKhau: "" });
-    setMode("login");
-  } catch (err) {
-    console.error("Lỗi xác thực OTP:", err);
-    alert(err.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-  // Reset password
-  const handleResetPassword = async () => {
-
+  const handleSetNewPassword = async () => {
     if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
       alert("Vui lòng nhập đầy đủ thông tin");
       return;
@@ -352,6 +290,71 @@ const handleVerifyOTP = async () => {
     alert("Mã OTP xác thực đã được gửi tới email của bạn!");
   };
 
+  // Verify OTP và hoàn thành đổi mật khẩu
+  const handleVerifyOTP = async () => {
+    if (!otpForm.otp || otpForm.otp.length !== 6) {
+      alert("Vui lòng nhập đầy đủ mã OTP");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/nguoi-dung/dat-lai-mat-khau",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenDangNhap: resetForm.tenDangNhap.trim(),
+            email: resetForm.email.trim(),
+            otp: otpForm.otp,
+            matKhauMoi: passwordForm.matKhauMoi,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || "Xác thực OTP thất bại");
+      }
+
+      alert(
+        "Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới."
+      );
+      setResetForm({ tenDangNhap: "", email: "" });
+      setOtpForm({ otp: "" });
+      setPasswordForm({ matKhauMoi: "", xacNhanMatKhau: "" });
+      setMode("login");
+    } catch (err) {
+      console.error("Lỗi xác thực OTP:", err);
+      alert(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Reset password
+  const handleResetPassword = async () => {
+    if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
+      alert("Vui lòng nhập đầy đủ thông tin");
+      return;
+    }
+
+    if (passwordForm.matKhauMoi !== passwordForm.xacNhanMatKhau) {
+      alert("Mật khẩu xác nhận không khớp!");
+      return;
+    }
+
+    if (passwordForm.matKhauMoi.length < 6) {
+      alert("Mật khẩu phải có ít nhất 6 ký tự!");
+      return;
+    }
+
+    // Chuyển sang bước OTP để xác thực
+    setMode("otp");
+    setCountdown(300); // Bắt đầu đếm ngược 5 phút
+    alert("Mã OTP xác thực đã được gửi tới email của bạn!");
+  };
 
   // Resend OTP
   const handleResendOTP = async () => {
@@ -443,7 +446,6 @@ const handleVerifyOTP = async () => {
         matKhau: "",
         nhapLai: "",
       });
-
     } catch (err) {
       console.error("Lỗi đăng ký:", err);
       alert(err.message);
@@ -518,22 +520,23 @@ const handleVerifyOTP = async () => {
         {[...Array(20)].map((_, i) => (
           <div
             key={i}
-            className={`absolute w-2 h-2 bg-white/20 rounded-full animate-float ${mounted ? "opacity-100" : "opacity-0"
-              }`}
+            className={`absolute w-2 h-2 bg-white/20 rounded-full animate-float ${
+              mounted ? "opacity-100" : "opacity-0"
+            }`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
               animationDelay: `${Math.random() * 3}s`,
               animationDuration: `${3 + Math.random() * 4}s`,
             }}
-
           />
         ))}
       </div>
 
       <div
-        className={`relative w-full max-w-md transform transition-all duration-1000 ${mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+        className={`relative w-full max-w-md transform transition-all duration-1000 ${
+          mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+        }`}
       >
         <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-gray-700/50 overflow-hidden">
           {/* Header */}
@@ -551,16 +554,18 @@ const handleVerifyOTP = async () => {
               <p className="text-white/80 text-sm">{getSubtitle()}</p>
 
               {/* Progress indicator for password recovery flow - Đã đổi thứ tự */}
-              {(mode === "forgot" || mode === "newPassword" || mode === "otp") && (
+              {(mode === "forgot" ||
+                mode === "newPassword" ||
+                mode === "otp") && (
                 <div className="flex justify-center mt-6 space-x-2">
                   {["forgot", "newPassword", "otp"].map((step, index) => (
                     <div
                       key={step}
-                      className={`w-8 h-1 rounded-full transition-all duration-500 ${["forgot", "newPassword", "otp"].indexOf(mode) >= index
+                      className={`w-8 h-1 rounded-full transition-all duration-500 ${
+                        ["forgot", "newPassword", "otp"].indexOf(mode) >= index
                           ? "bg-white"
                           : "bg-white/30"
-                        }`}
-
+                      }`}
                     />
                   ))}
                 </div>
@@ -708,7 +713,7 @@ const handleVerifyOTP = async () => {
                   onToggleShow={() => setShowNewPassword(!showNewPassword)}
                   autoComplete="new-password"
                 />
-          {/* <InputField
+                {/* <InputField
 // >>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
 //                   type={showConfirmNewPassword ? "text" : "password"}
 //                   placeholder="Xác nhận mật khẩu mới"
@@ -726,38 +731,36 @@ const handleVerifyOTP = async () => {
 //                 /> */}
 
                 <InputField
-                type={showConfirmNewPassword ? "text" : "password"}
-                placeholder="Xác nhận mật khẩu mới"
-                value={passwordForm.xacNhanMatKhau}
-                onChange={(e) =>
-                  setPasswordForm({
-                    ...passwordForm,
-                    xacNhanMatKhau: e.target.value,
-                  })
-                }
-                icon={Lock}
-                showToggle={true}
-                onToggleShow={() =>
-                  setShowConfirmNewPassword(!showConfirmNewPassword)
-                }
-                autoComplete="new-password"
+                  type={showConfirmNewPassword ? "text" : "password"}
+                  placeholder="Xác nhận mật khẩu mới"
+                  value={passwordForm.xacNhanMatKhau}
+                  onChange={(e) =>
+                    setPasswordForm({
+                      ...passwordForm,
+                      xacNhanMatKhau: e.target.value,
+                    })
+                  }
+                  icon={Lock}
+                  showToggle={true}
+                  onToggleShow={() =>
+                    setShowConfirmNewPassword(!showConfirmNewPassword)
+                  }
+                  autoComplete="new-password"
                 />
-                
-                              <button
-                onClick={handleResetPassword}
-                disabled={isLoading}
-                className="w-full py-4 rounded-2xl bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex justify-center items-center gap-2"
-              >
-                {isLoading ? (
-                  <LoadingSpinner />
-                ) : (
-                  <>
-                    <CheckCircle size={20} /> Đặt lại mật khẩu
-                  </>
-                )}
-              </button>
 
-
+                <button
+                  onClick={handleResetPassword}
+                  disabled={isLoading}
+                  className="w-full py-4 rounded-2xl bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex justify-center items-center gap-2"
+                >
+                  {isLoading ? (
+                    <LoadingSpinner />
+                  ) : (
+                    <>
+                      <CheckCircle size={20} /> Đặt lại mật khẩu
+                    </>
+                  )}
+                </button>
 
                 <div className="flex gap-4">
                   <button
