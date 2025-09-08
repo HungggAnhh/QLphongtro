@@ -40,6 +40,21 @@ public class SecurityConfig {
                     "/api/nguoi-dung/dang-nhap",
                     "/api/nguoi-dung/quen-mat-khau",
                     "/api/nguoi-dung/dat-lai-mat-khau",
+                    "/api/bai-dang/**",    // ✅ Cho phép xem bài đăng
+                    "/api/phong-tro/**",   // ✅ Cho phép lấy phòng trọ
+                    "/api/khach-tro/**", // ✅ Cho phép lấy khách trọ
+                    "/api/dich-vu/**",
+                    "/api/dich-vu-phong/**",
+                    "/api/hd-dien/**",
+                    "/api/hd-nuoc/**",
+                    "/api/nguoi-dung/**",
+                    "/api/thiet-bi/**",
+                    "/api/thiet-bi-phong/**",
+                    "/api/khu/**",
+                    "/api/hop-dong-thue/**",
+                    "/api/hoa-don/**",
+                    "/api/tai-khoan/**",
+                    "/api/thanh-toan/**",
                     "/error"
                 ).permitAll()
                 .anyRequest().authenticated()
