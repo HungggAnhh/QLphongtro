@@ -424,14 +424,14 @@ useEffect(() => {
       </section>
 
       {/* Custom CSS */}
-      <style jsx>{`
+      {/* <style jsx>{`
         .line-clamp-2 {
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 };

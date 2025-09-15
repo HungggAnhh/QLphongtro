@@ -48,7 +48,7 @@ const ProductDetail = () => {
   const { user } = useUser();
   const { openSignIn } = useClerk();
 
-  
+
   // Context hooks
   const { isFavorite, toggleFavorite } = useFavorites();
   const { showFavorite, showSuccess } = useToast();
@@ -87,8 +87,8 @@ const ProductDetail = () => {
         <h2 className="text-2xl font-bold text-gray-800 mb-4">Không tìm thấy phòng trọ</h2>
         <p className="text-gray-600 mb-4">ID: {id}</p>
         <p className="text-gray-600 mb-4">Available IDs: {AllProduct.map(p => p.id).join(', ')}</p>
-        <Link 
-          to="/" 
+        <Link
+          to="/"
           className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors"
         >
           Quay về trang chủ
@@ -99,74 +99,74 @@ const ProductDetail = () => {
 
   // Chuyển ảnh trước/sau
   const prevImage = () => {
-    setCurrentImageIndex(prev => 
+    setCurrentImageIndex(prev =>
       prev === 0 ? product.images.length - 1 : prev - 1
     );
   };
 
   const nextImage = () => {
-    setCurrentImageIndex(prev => 
+    setCurrentImageIndex(prev =>
       prev === product.images.length - 1 ? 0 : prev + 1
     );
   };
 
   // Enhanced favorite handling với animation và toast
   const handleFavorite = () => {
-  if (!user) {
-    openSignIn({
-      redirectUrl: window.location.pathname, // Sau đăng nhập, quay lại trang hiện tại
-    });
-    return;
-  }
+    if (!user) {
+      openSignIn({
+        redirectUrl: window.location.pathname, // Sau đăng nhập, quay lại trang hiện tại
+      });
+      return;
+    }
 
-  const wasAlreadyFavorite = isFavorite(product.id);
+    const wasAlreadyFavorite = isFavorite(product.id);
 
-  if (!wasAlreadyFavorite) {
-    // Thêm vào yêu thích
-    setTriggerHeartAnimation(true);
-    toggleFavorite(product);
-    showFavorite(
-      "Đã thêm vào yêu thích!",
-      `${product.title} đã được lưu vào danh sách yêu thích của bạn.`,
-      3000
-    );
-  } else {
-    // Bỏ yêu thích
-    toggleFavorite(product);
-    showFavorite(
-      "Đã xóa khỏi yêu thích!",
-      `${product.title} đã bị xóa khỏi danh sách yêu thích.`,
-      3000
-    );
-  }
-};
+    if (!wasAlreadyFavorite) {
+      // Thêm vào yêu thích
+      setTriggerHeartAnimation(true);
+      toggleFavorite(product);
+      showFavorite(
+        "Đã thêm vào yêu thích!",
+        `${product.title} đã được lưu vào danh sách yêu thích của bạn.`,
+        3000
+      );
+    } else {
+      // Bỏ yêu thích
+      toggleFavorite(product);
+      showFavorite(
+        "Đã xóa khỏi yêu thích!",
+        `${product.title} đã bị xóa khỏi danh sách yêu thích.`,
+        3000
+      );
+    }
+  };
 
 
   // Handle save favorite button
   const handleSaveFavorite = () => {
-  if (!user) {
-    openSignIn({
-      redirectUrl: window.location.pathname,
-    });
-    return;
-  }
+    if (!user) {
+      openSignIn({
+        redirectUrl: window.location.pathname,
+      });
+      return;
+    }
 
-  if (!isFavorite(product.id)) {
-    toggleFavorite(product);
-    showSuccess(
-      "Đã lưu tin!",
-      "Phòng trọ đã được thêm vào danh sách yêu thích.",
-      2500
-    );
-  } else {
-    toggleFavorite(product);
-    showSuccess(
-      "Đã bỏ lưu tin!",
-      "Phòng trọ đã bị xóa khỏi danh sách yêu thích.",
-      2500
-    );
-  }
-};
+    if (!isFavorite(product.id)) {
+      toggleFavorite(product);
+      showSuccess(
+        "Đã lưu tin!",
+        "Phòng trọ đã được thêm vào danh sách yêu thích.",
+        2500
+      );
+    } else {
+      toggleFavorite(product);
+      showSuccess(
+        "Đã bỏ lưu tin!",
+        "Phòng trọ đã bị xóa khỏi danh sách yêu thích.",
+        2500
+      );
+    }
+  };
 
 
   // Get heart button position for animation
@@ -225,12 +225,14 @@ const ProductDetail = () => {
             <div className="flex items-center space-x-3">
               <button
                 ref={heartButtonRef}
-                onClick={handleFavorite}
-                className={`p-2 rounded-full transition-all duration-300 ${
-                  isFavorite(product.id)
+                onClick={() => {
+                  handleFavorite();       // toggle trạng thái yêu thích
+                  navigate("/favorites"); // ✅ chuyển trang
+                }}
+                className={`p-2 rounded-full transition-all duration-300 ${isFavorite(product.id)
                     ? 'bg-red-500 text-white'
                     : 'bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-500'
-                }`}
+                  }`}
                 title={isFavorite(product.id) ? 'Xem danh sách yêu thích' : 'Thêm vào yêu thích'}
               >
                 <FaHeart />
@@ -257,7 +259,7 @@ const ProductDetail = () => {
                     objectPosition: 'center'
                   }}
                 />
-                
+
                 {/* Navigation buttons */}
                 {product.images.length > 1 && (
                   <>
@@ -306,11 +308,10 @@ const ProductDetail = () => {
                       <button
                         key={index}
                         onClick={() => setCurrentImageIndex(index)}
-                        className={`flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden border-3 transition-all ${
-                          index === currentImageIndex 
-                            ? 'border-blue-500 shadow-lg transform scale-105' 
+                        className={`flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden border-3 transition-all ${index === currentImageIndex
+                            ? 'border-blue-500 shadow-lg transform scale-105'
                             : 'border-gray-200 hover:border-gray-300'
-                        }`}
+                          }`}
                       >
                         <img
                           src={image}
@@ -327,7 +328,7 @@ const ProductDetail = () => {
             {/* Thông tin chi tiết */}
             <div className="bg-white rounded-lg shadow-md p-6 mb-6">
               <h1 className="text-3xl font-bold text-gray-800 mb-4">{product.title}</h1>
-              
+
               <div className="flex items-center text-gray-600 mb-4">
                 <FaMapMarkerAlt className="text-red-500 mr-2" />
                 <span className="text-lg">{product.location}</span>
@@ -397,7 +398,7 @@ const ProductDetail = () => {
                       <div className="text-xs text-gray-500">Chủ trọ</div>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center p-2 bg-gray-50 rounded">
                     <FaPhone className="mr-3 text-green-500" />
                     <div>
@@ -405,7 +406,7 @@ const ProductDetail = () => {
                       <div className="text-xs text-gray-500">Điện thoại</div>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center p-2 bg-gray-50 rounded">
                     <FaEnvelope className="mr-3 text-blue-500" />
                     <div>
@@ -413,7 +414,7 @@ const ProductDetail = () => {
                       <div className="text-xs text-gray-500">Email</div>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center p-2 bg-gray-50 rounded">
                     <FaCalendarAlt className="mr-3 text-purple-500" />
                     <div>
@@ -433,7 +434,7 @@ const ProductDetail = () => {
                   <FaPhone className="mr-2" />
                   Gọi điện thoại
                 </a>
-                
+
                 <a
                   href={`mailto:${contact.email}`}
                   className="w-full bg-purple-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-purple-600 transition-colors flex items-center justify-center"
@@ -441,14 +442,13 @@ const ProductDetail = () => {
                   <FaEnvelope className="mr-2" />
                   Gửi email
                 </a>
-                
-                <button 
+
+                <button
                   onClick={handleSaveFavorite}
-                  className={`w-full py-3 px-4 rounded-lg font-medium transition-colors border flex items-center justify-center ${
-                    isFavorite(product.id)
+                  className={`w-full py-3 px-4 rounded-lg font-medium transition-colors border flex items-center justify-center ${isFavorite(product.id)
                       ? 'bg-red-50 text-red-600 border-red-300 hover:bg-red-100'
                       : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
                   {isFavorite(product.id) ? (
                     <>

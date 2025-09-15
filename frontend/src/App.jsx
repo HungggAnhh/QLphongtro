@@ -12,15 +12,14 @@ import Dashboard from "./pages/admin/Dashboard";
 import PhongTro from "./pages/admin/PhongTro";
 import KhachTro from "./pages/admin/KhachTro";
 import HopDongThue from "./pages/admin/HopDongThue";
+
+
 import DichVu from "./pages/admin/DichVu";
 import ThanhToan from "./pages/admin/ThanhToan";
 import HoaDonDienNuoc from "./pages/admin/HoaDonDienNuoc";
 //import NguoiDung from "./pages/admin/NguoiDung";
 import DangNhap from "./pages/admin/DangNhap";
 import ThemPhong from "./pages/admin/ThemPhong";
-
-import Footer from "./components/admin/Footer";
-import Sidebar from "./components/admin/Sidebar";
 
 import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
@@ -43,9 +42,9 @@ function App() {
           </Route>
 
           {/* 🛠 Trang quản trị */}
-          <Route path="/admin">
+          <Route path="/admin" element={<AdminLayout />}>
             <Route path="dangnhap" element={<DangNhap />} />
-            <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+             <Route element={<ProtectedRoute />}>
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="phongtro" element={<PhongTro />} />
@@ -55,15 +54,13 @@ function App() {
               <Route path="thanhtoan" element={<ThanhToan />} />
               <Route path="hoadon" element={<HoaDonDienNuoc />} />
               <Route path="themphong" element={<ThemPhong />} />
-              <Route path="sidebar" element={<Sidebar />} />
-              <Route path="footer" element={<Footer />} />
             </Route>
           </Route>
-
         </Routes>
       </Router>
       </ToastProvider>
       </FavoritesProvider>
+      
     </AppProvider>
   );
 }

@@ -55,7 +55,12 @@ public class SecurityConfig {
                     "/api/hoa-don/**",
                     "/api/tai-khoan/**",
                     "/api/thanh-toan/**",
-                    "/error"
+                    "/error",
+                    "/",                  // ✅ cho phép vào trang chủ
+        "/index.html",        // ✅ cho phép vào React entry point
+        "/static/**",         // ✅ static resources build từ React
+        "/assets/**",         // ✅ nếu React Vite build assets
+        "/uploads/**"         // ✅ nếu có upload ảnh
                 ).permitAll()
                 .anyRequest().authenticated()
             );

@@ -129,7 +129,7 @@ export const ToastProvider = ({ children }) => {
       </div>
 
       {/* Custom CSS for animations */}
-      <style jsx>{`
+      {/* <style jsx>{`
         @keyframes slideIn {
           from {
             transform: translateX(100%);
@@ -144,7 +144,7 @@ export const ToastProvider = ({ children }) => {
         .animate-slideIn {
           animation: slideIn 0.3s ease-out;
         }
-      `}</style>
+      `}</style> */}
     </ToastContext.Provider>
   );
 };

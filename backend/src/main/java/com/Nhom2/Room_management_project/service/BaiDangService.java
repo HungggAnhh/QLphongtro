@@ -1,90 +1,80 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package com.Nhom2.Room_management_project.service;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
 import com.Nhom2.Room_management_project.entity.BaiDang;
-import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
+import com.Nhom2.Room_management_project.entity.HinhAnh;
 import com.Nhom2.Room_management_project.repository.BaiDangRepository;
-import com.Nhom2.Room_management_project.repository.HinhAnhBaiDangRepository;
+import com.Nhom2.Room_management_project.repository.HinhAnhRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class BaiDangService {
-    
 
     private final BaiDangRepository baiDangRepository;
-    private final HinhAnhBaiDangRepository hinhAnhRepository;
+    private final HinhAnhRepository hinhAnhRepository;
 
-    private final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads/";
-    @Value("${upload.folder}")
-private String uploadFolder;
+    private final String UPLOAD_DIR = "uploads/";
 
-
-    public BaiDangService(BaiDangRepository baiDangRepository,
-                          HinhAnhBaiDangRepository hinhAnhRepository) {
+    public BaiDangService(BaiDangRepository baiDangRepository, HinhAnhRepository hinhAnhRepository) {
         this.baiDangRepository = baiDangRepository;
         this.hinhAnhRepository = hinhAnhRepository;
     }
 
     public BaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
         BaiDang baiDang = new BaiDang();
-
-        // Set dữ liệu bài đăng từ DTO
         baiDang.setTenPhong(dto.getTenPhong());
-        baiDang.setLoaiPhong(dto.getLoaiPhong());
-        baiDang.setGiaTien(dto.getGiaTien());
-        baiDang.setMoTa(dto.getMoTa());
-        baiDang.setTienNghi(dto.getTienNghi());
         baiDang.setDiaChi(dto.getDiaChi());
-        baiDang.setEmail(dto.getEmail());
-        baiDang.setSoDienThoai(dto.getSoDienThoai());
-        baiDang.setTrangThai(dto.getTrangThai());
+        baiDang.setGiaTien(dto.getGiaTien());
         baiDang.setKichThuoc(dto.getKichThuoc());
-        baiDang.setWcRieng(dto.getWcRieng());
-        baiDang.setNgayDang(LocalDate.now());
+        baiDang.setMoTa(dto.getMoTa());
+        baiDang.setSoDienThoai(dto.getSoDienThoai());
+        baiDang.setEmail(dto.getEmail());
+        baiDang.setNgayDang(LocalDateTime.now());
 
-        // Lưu bài đăng trước để lấy id
         BaiDang saved = baiDangRepository.save(baiDang);
 
-        // Tạo thư mục nếu chưa tồn tại
-        File uploadDir = new File(uploadFolder);
-if (!uploadDir.exists()) {
-    uploadDir.mkdirs(); // tạo thư mục nếu chưa có
-}
+        // Xử lý upload file
+        if (files != null && !files.isEmpty()) {
+            Files.createDirectories(Paths.get(UPLOAD_DIR));
 
-    for (MultipartFile file : files) {
-        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-        Path filePath = Paths.get(uploadFolder + File.separator + fileName);
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+            List<HinhAnh> hinhAnhs = new ArrayList<>();
+            for (MultipartFile file : files) {
+                String contentType = file.getContentType();
 
-        HinhAnhBaiDang img = new HinhAnhBaiDang();
-        img.setBaiDang(saved);              // liên kết ảnh với bài đăng đã lưu
-        img.setTenFileAnh(fileName);        // lưu tên file ảnh
+                // Chỉ cho phép các loại file hợp lệ
+                if (contentType != null &&
+                        (contentType.startsWith("image/") ||
+                         contentType.equals("application/pdf") ||
+                         contentType.equals("application/msword") ||
+                         contentType.equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
 
-        hinhAnhRepository.save(img);       
+                    String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+                    Path filePath = Paths.get(UPLOAD_DIR, fileName);
 
-    }
+                    Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+                    HinhAnh hinhAnh = new HinhAnh();
+                    hinhAnh.setTenFileAnh(fileName);
+                    hinhAnh.setBaiDang(saved);
+                    hinhAnhs.add(hinhAnh);
+                }
+            }
+            hinhAnhRepository.saveAll(hinhAnhs);
+            saved.setHinhAnhs(hinhAnhs);
+        }
 
         return saved;
     }
 
     public List<BaiDang> getAll() {
-        return baiDangRepository.findAll();
+return baiDangRepository.findAll();
     }
 }

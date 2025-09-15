@@ -365,7 +365,7 @@ const Favorites = () => {
       )}
 
       {/* Custom CSS */}
-      <style jsx>{`
+      {/* <style jsx>{`
         .line-clamp-1 {
           display: -webkit-box;
           -webkit-line-clamp: 1;
@@ -378,7 +378,7 @@ const Favorites = () => {
           -webkit-box-orient: vertical;
           overflow: hidden;
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 };

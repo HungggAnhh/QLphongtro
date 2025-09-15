@@ -55,7 +55,7 @@ const HeartAnimation = ({ triggerAnimation, targetPosition, onAnimationComplete 
         </div>
       ))}
 
-      <style jsx>{`
+      {/* <style jsx>{`
         @keyframes heartFly {
           0% {
             opacity: 1;
@@ -82,7 +82,7 @@ const HeartAnimation = ({ triggerAnimation, targetPosition, onAnimationComplete 
         .animate-heartFly {
           animation: heartFly 1500ms ease-out forwards;
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 };
