@@ -1,35 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+// Ví dụ trong BaiDangMapper.java
+public BaiDang toEntity(BaiDangDTO dto) {
+    BaiDang e = new BaiDang();
+    e.setMaPhong(dto.getMaPhong());
+    e.setMaKhu(dto.getMaKhu());
 
-package com.Nhom2.Room_management_project.mapper;
+    e.setTenPhong(dto.getTenPhong());
+    e.setDiaChi(dto.getDiaChi());
+    e.setKichThuoc(dto.getKichThuoc());
+    e.setLoaiPhong(dto.getLoaiPhong());
+    e.setWcRieng(dto.isWcRieng());
+    e.setMoTa(dto.getMoTa());
+    e.setTienNghi(dto.getTienNghi());
+    e.setGiaTien(dto.getGiaTien());
 
-import java.time.LocalDate;
-
-import com.Nhom2.Room_management_project.dto.BaiDangDTO;
-import com.Nhom2.Room_management_project.entity.BaiDang;
-
-/**
- *
- * @author ASUS
- */
-public class BaiDangMapper {
- public static BaiDang toEntity(BaiDangDTO dto) {
-        BaiDang entity = new BaiDang();
-        entity.setTenPhong(dto.getTenPhong());
-        entity.setDiaChi(dto.getDiaChi());
-        entity.setKichThuoc(dto.getKichThuoc());
-        entity.setLoaiPhong(dto.getLoaiPhong());
-        entity.setWcRieng(dto.isWcRieng());
-        entity.setMoTa(dto.getMoTa());
-        entity.setTienNghi(dto.getTienNghi());
-        entity.setGiaTien(dto.getGiaTien());
-        entity.setTenNguoiDang(dto.getTenNguoiDang());
-        entity.setSoDienThoai(dto.getSoDienThoai());
-        entity.setEmail(dto.getEmail());
-        entity.setTrangThai(dto.getTrangThai());
-        entity.setNgayDang(LocalDate.now());
-        return entity;
+    // Ưu tiên tên người liên hệ; nếu null, dùng tên người đăng (tuỳ nghiệp vụ của bạn)
+    String tenLH = dto.getTenNguoiLienHe();
+    if (tenLH == null || tenLH.isBlank()) {
+        tenLH = dto.getTenNguoiDang();
     }
+    e.setTenNguoiLienHe(tenLH);
+    e.setTenNguoiDang(dto.getTenNguoiDang());
+
+    e.setSoDienThoai(dto.getSoDienThoai());
+    e.setEmail(dto.getEmail());
+    e.setTrangThai(dto.getTrangThai());
+    // ngayDang để @PrePersist tự set nếu muốn
+
+    return e;
 }

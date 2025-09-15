@@ -12,13 +12,13 @@ import {
   User,
   User2,
 } from "lucide-react";
-import { AppContext } from "../../context/AppContext";
+import { useApp } from "../../context/AppContext";
 import axios from "axios"; // Added missing import
 
 
 const KhachTro = () => {
   const { khachTro, setKhachTro, phongTro, setPhongTro } =
-    useContext(AppContext);
+    useApp(AppContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoom, setFilterRoom] = useState("all");
   const [filterGender, setFilterGender] = useState("all");

@@ -1,24 +1,121 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Home, Key, Users, DollarSign, TrendingUp, Building } from 'lucide-react';
-import { AppContext } from '../../context/AppContext';
+import { useApp } from "../../context/AppContext";
+import axios from 'axios';
 
 const Dashboard = () => {
-  const { phongTro, khachTro, thanhToan } = useContext(AppContext);
+  const { phongTro, khachTro, thanhToan } = useApp();
 
   const [soPhong, setSoPhong] = useState(0);
   const [phongDangThue, setPhongDangThue] = useState(0);
   const [tongKhach, setTongKhach] = useState(0);
   const [doanhThu, setDoanhThu] = useState(0);
 
-  useEffect(() => {
-    setSoPhong(phongTro.length);
-    setPhongDangThue(phongTro.filter(p => p.trangThai === 'Đang thuê').length);
-    setTongKhach(khachTro.length);
-    const tong = thanhToan
-      .filter(t => t.trangThai === 'Đã thanh toán')
-      .reduce((acc, curr) => acc + parseFloat(curr.tongTien || 0), 0);
-    setDoanhThu(tong);
-  }, [phongTro, khachTro, thanhToan]);
+useEffect(() => {
+  // cập nhật số liệu phòng/khách
+  setSoPhong(phongTro.length);
+  setPhongDangThue(phongTro.filter((p) => p.trangThai === "Đang thuê").length);
+  setTongKhach(khachTro.length);
+
+  console.log("[Dashboard] raw thanhToan (context) =", thanhToan);
+
+  // helper lấy value theo list tên khả thi, có case-insensitive
+  const getVal = (obj, candidates = []) => {
+    if (!obj) return undefined;
+    for (const c of candidates) {
+      if (Object.prototype.hasOwnProperty.call(obj, c)) return obj[c];
+    }
+    // case-insensitive search
+    const keys = Object.keys(obj || {});
+    const lowerMap = keys.reduce((m, k) => (m[k.toLowerCase()] = k, m), {});
+    for (const c of candidates) {
+      const kl = String(c).toLowerCase();
+      if (lowerMap[kl]) return obj[lowerMap[kl]];
+    }
+    return undefined;
+  };
+
+  const parseMoney = (raw) => {
+    if (raw == null) return 0;
+    if (typeof raw === "number" && !isNaN(raw)) return Math.round(raw);
+    const s = String(raw);
+    // loại bỏ mọi ký tự không phải chữ số hoặc dấu '-'
+    const digits = s.replace(/[^\d-]/g, "");
+    if (digits === "") return 0;
+    const n = parseInt(digits, 10);
+    return isNaN(n) ? 0 : n;
+  };
+
+  const isPaid = (obj) => {
+    const raw = getVal(obj, ["daThanhToan", "dathanhtoan", "trangThai", "trang_thai", "status", "paid", "isPaid"]);
+    if (raw === true || raw === 1) return true;
+    if (raw === false || raw === 0) return false;
+    if (typeof raw === "string") {
+      const s = raw.trim().toLowerCase();
+      if (["đã thanh toán", "dathanhtoan", "da thanh toan", "paid", "true", "1"].includes(s)) return true;
+      if (["chưa thanh toán", "chua thanh toan", "unpaid", "false", "0"].includes(s)) return false;
+    }
+    return false;
+  };
+
+  const normalizeArray = (arr) =>
+    (Array.isArray(arr) ? arr : []).map((it, idx) => {
+      const soTienRaw = getVal(it, ["tongTien", "soTien", "so_tien", "tong_tien", "amount", "soTien_raw"]);
+      return {
+        __orig: it,
+        idx,
+        maTt: getVal(it, ["maTt", "maTT", "matt", "id", "MaTT"]),
+        maKt: getVal(it, ["maKt", "maKT", "makt", "ma_khach", "maKt"]),
+        maPt: getVal(it, ["maPt", "maPhong", "ma_phong", "mapt"]),
+        soTienRaw,
+        tongTien: parseMoney(soTienRaw),
+        daThanhToan: isPaid(it),
+        keys: Object.keys(it || {})
+      };
+    });
+
+  const computeFrom = async (sourceArray) => {
+    const normalized = normalizeArray(sourceArray);
+    console.log("[Dashboard] normalized preview =", normalized.slice(0, 10));
+    const totalPaid = normalized.filter(n => n.daThanhToan).reduce((acc, n) => acc + n.tongTien, 0);
+    console.log("[Dashboard] totalPaid =", totalPaid);
+    setDoanhThu(totalPaid);
+  };
+
+  // nếu context có dữ liệu nhưng tất cả tongTien = 0 (hoặc undefined) --> fetch trực tiếp
+  const needFetchDirect = (() => {
+if (!thanhToan || thanhToan.length === 0) return true;
+    // nếu any item có giá trị tiền > 0 thì không cần fetch
+    const someHasAmount = thanhToan.some(it => {
+      const candidates = ["tongTien","soTien","so_tien","tong_tien","amount"];
+      for (const c of candidates) {
+        if (getVal(it, [c]) != null && parseMoney(getVal(it, [c])) > 0) return true;
+      }
+      return false;
+    });
+    return !someHasAmount;
+  })();
+
+  (async () => {
+    if (needFetchDirect) {
+      console.log("[Dashboard] context thanhToan không có giá trị tiền -> fetch trực tiếp /api/thanh-toan");
+      try {
+        const res = await axios.get("http://localhost:8080/api/thanh-toan");
+        const apiData = res?.data ?? [];
+        console.log("[Dashboard] fetched thanhToan from API =", apiData);
+        await computeFrom(apiData);
+      } catch (err) {
+        console.error("[Dashboard] fetch /thanh-toan lỗi:", err);
+        // fallback: vẫn thử compute từ context (nếu có)
+        await computeFrom(thanhToan || []);
+      }
+    } else {
+      // compute trực tiếp từ context
+      await computeFrom(thanhToan || []);
+    }
+  })();
+}, [phongTro, khachTro, thanhToan]);
+
 
   const cards = [
     {

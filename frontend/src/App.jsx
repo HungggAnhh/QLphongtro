@@ -25,6 +25,7 @@ import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
 import ProductDetail from "./pages/public/ProductDetail";
 import Favorites from "./pages/public/Favorites";
+import AdminRoute from "./components/public/AdminRoute";
 
 function App() {
   return (
@@ -42,20 +43,24 @@ function App() {
           </Route>
 
           {/* 🛠 Trang quản trị */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route path="dangnhap" element={<DangNhap />} />
-             <Route element={<ProtectedRoute />}>
-              <Route index element={<Dashboard />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="phongtro" element={<PhongTro />} />
-              <Route path="khachtro" element={<KhachTro />} />
-              <Route path="hopdong" element={<HopDongThue />} />
-              <Route path="dichvu" element={<DichVu />} />
-              <Route path="thanhtoan" element={<ThanhToan />} />
-              <Route path="hoadon" element={<HoaDonDienNuoc />} />
-              <Route path="themphong" element={<ThemPhong />} />
-            </Route>
-          </Route>
+<Route path="/admin" element={<AdminLayout />}>
+  <Route path="dangnhap" element={<DangNhap />} />
+
+  {/* ✅ Chỉ ADMIN mới vào được các trang bên dưới */}
+  <Route element={<ProtectedRoute requireAdmin />}>
+    <Route index element={<Dashboard />} />
+    <Route path="dashboard" element={<Dashboard />} />
+    <Route path="phongtro" element={<PhongTro />} />
+    <Route path="khachtro" element={<KhachTro />} />
+    <Route path="hopdong" element={<HopDongThue />} />
+    <Route path="dichvu" element={<DichVu />} />
+    <Route path="thanhtoan" element={<ThanhToan />} />
+    <Route path="hoadon" element={<HoaDonDienNuoc />} />
+    <Route path="themphong" element={<ThemPhong />} />
+    {/* ✅ (tuỳ chọn) trang chi tiết để admin có nút XÓA */}
+    <Route path="product/:id" element={<ProductDetail />} />
+  </Route>
+</Route>
         </Routes>
       </Router>
       </ToastProvider>
@@ -66,6 +71,7 @@ function App() {
 }
 
 export default App;
+
 // import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 // import { AppProvider } from "./context/AppContext";
 // import { FavoritesProvider } from "./context/FavoritesContext";

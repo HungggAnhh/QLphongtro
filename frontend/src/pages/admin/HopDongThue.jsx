@@ -16,12 +16,12 @@ import {
   Clock,
   Users,
 } from "lucide-react";
-import { AppContext } from "../../context/AppContext";
+import { useApp } from "../../context/AppContext";
 import axios from "axios";
 import { useEffect } from "react";
 
 const HopDongThue = () => {
-  const { khachTro } = useContext(AppContext);
+  const { khachTro } = useApp(AppContext);
   const [hopDongs, setHopDongs] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");

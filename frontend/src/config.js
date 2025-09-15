@@ -1,3 +1,5 @@
 
-const BASE_URL = "https://b1e8f08f570d.ngrok-free.app"; // đổi 1 chỗ là xong
+// Trong môi trường dev dùng trực tiếp localhost
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 export default BASE_URL;
+

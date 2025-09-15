@@ -7,7 +7,7 @@ import {
   Users,
   Wifi,
   Car,
-  Shield,     
+  Shield,
   Tv,
   Snowflake,
   Fan,
@@ -16,9 +16,6 @@ import {
   Package,
   BookOpen,
   Camera,
-  Plus,
-  X,
-  Upload,
   Save,
   Eye,
   DollarSign,
@@ -31,9 +28,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  X,
 } from "lucide-react";
 
-// ✅ IMPORT InputField Component đã được tách ra
+// ✅ InputField tái sử dụng
 const InputField = ({
   label,
   name,
@@ -60,7 +58,7 @@ const InputField = ({
             <Icon size={20} />
           </div>
         )}
-        
+
         {type === "select" ? (
           <select
             name={name}
@@ -70,14 +68,13 @@ const InputField = ({
             className={`w-full ${
               Icon ? "pl-12" : "pl-4"
             } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
-              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+              error
+                ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                : ""
             }`}
           >
             {options.map((option, index) => (
-              <option
-                key={index}
-                value={option.value || option}
-              >
+              <option key={index} value={option.value || option}>
                 {option.label || option}
               </option>
             ))}
@@ -93,7 +90,9 @@ const InputField = ({
             className={`w-full ${
               Icon ? "pl-12" : "pl-4"
             } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 resize-none disabled:opacity-50 disabled:cursor-not-allowed ${
-              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+              error
+                ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                : ""
             }`}
           />
         ) : (
@@ -107,20 +106,21 @@ const InputField = ({
             className={`w-full ${
               Icon ? "pl-12" : "pl-4"
             } pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
-              error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
+              error
+                ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                : ""
             }`}
           />
         )}
       </div>
-      
-      {error && (
-        <p className="text-sm text-red-500 mt-1">{error}</p>
-      )}
+
+      {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
     </div>
   );
 };
 
 const ThemPhongTro = () => {
+  // ====== STATE ======
   const [formData, setFormData] = useState({
     ma_phong: "",
     ma_khu: "",
@@ -138,12 +138,12 @@ const ThemPhongTro = () => {
   });
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [images, setImages] = useState([]);
-  const [previewImages, setPreviewImages] = useState([]);
+  const [images, setImages] = useState([]); // [{file, id, preview}]
+  const [previewImages, setPreviewImages] = useState([]); // ["blob:/..."]
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Dữ liệu mẫu cho khu và tiện nghi
+  // ====== DATA MẪU ======
   const khuData = [
     { MaKhu: "K001", TenKhu: "Khu A", GiaTien: 2500000 },
     { MaKhu: "K002", TenKhu: "Khu B", GiaTien: 3000000 },
@@ -172,11 +172,35 @@ const ThemPhongTro = () => {
     "Phòng gia đình",
   ];
 
+  // ====== EFFECT: dọn blob URL khi unmount / thay đổi ======
+  useEffect(() => {
+    return () => {
+      // cleanup tất cả preview URL
+      previewImages.forEach((src) => {
+        try {
+          URL.revokeObjectURL(src);
+        } catch {}
+      });
+    };
+  }, [previewImages]);
+
+  // ====== HANDLERS ======
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  // Auto set giá tiền khi chọn Khu
+  const handleKhuChange = (e) => {
+    const maKhu = e.target.value;
+    const khu = khuData.find((k) => k.MaKhu === maKhu);
+    setFormData((prev) => ({
+      ...prev,
+      ma_khu: maKhu,
+      gia_tien: khu ? String(khu.GiaTien) : "",
     }));
   };
 
@@ -189,10 +213,14 @@ const ThemPhongTro = () => {
   };
 
   const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
+    const files = Array.from(e.target.files || []).filter((f) =>
+      f.type.startsWith("image/")
+    );
+    if (!files.length) return;
+
     const newImages = files.map((file) => ({
       file,
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).slice(2),
       preview: URL.createObjectURL(file),
     }));
 
@@ -201,88 +229,153 @@ const ThemPhongTro = () => {
       ...prev,
       ...newImages.map((img) => img.preview),
     ]);
+
+    // cho phép up trùng ảnh lần sau
+    e.target.value = null;
+  };
+
+  const handleDragOver = (e) => e.preventDefault();
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files || []).filter((f) =>
+      f.type.startsWith("image/")
+    );
+    if (!files.length) return;
+
+    const newImages = files.map((file) => ({
+      file,
+      id: Math.random().toString(36).slice(2),
+      preview: URL.createObjectURL(file),
+    }));
+    setImages((prev) => [...prev, ...newImages]);
+    setPreviewImages((prev) => [
+      ...prev,
+      ...newImages.map((img) => img.preview),
+    ]);
   };
 
   const removeImage = (index) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
+    setImages((prev) => {
+      const copy = [...prev];
+      const [removed] = copy.splice(index, 1);
+      if (removed?.preview) {
+        try {
+          URL.revokeObjectURL(removed.preview);
+        } catch {}
+      }
+      return copy;
+    });
     setPreviewImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const clearAllImages = () => {
+    previewImages.forEach((src) => {
+      try {
+        URL.revokeObjectURL(src);
+      } catch {}
+    });
+    setImages([]);
+    setPreviewImages([]);
+  };
+
+  // ====== SUBMIT (khớp DTO hiện tại) ======
   const handleSubmit = async () => {
+    setIsLoading(true);
     try {
       const baiDangData = {
-        maPt: formData.ma_phong,
+        // DTO hiện tại dùng maPt (không phải maPhong)
+        maPt: (formData.ma_phong || "").trim(),
         idNguoiDung: 1,
-        moTa: formData.mo_ta,
-        tienNghi: selectedAmenities.join(","),
+
+        tenPhong: (formData.ten_phong || "").trim(),
+        diaChi: (formData.dia_chi || "").trim(),
+        kichThuoc: (formData.kich_thuoc || "").trim(),
+        loaiPhong: formData.loai_phong || "Phòng đơn",
+        wcRieng: !!formData.wc_rieng,
+        moTa: (formData.mo_ta || "").trim(),
+
+        // tiện nghi dạng chuỗi
+        tienNghi:
+          Array.isArray(selectedAmenities) && selectedAmenities.length
+            ? selectedAmenities.join(",")
+            : "",
+
+        giaTien: Number(formData.gia_tien || 0),
+
+        // DTO hiện tại có "tenNguoiDang"
+        tenNguoiDang: (formData.ten_nguoi_lien_he || "").trim(),
+        soDienThoai: (formData.so_dien_thoai || "").trim(),
+        email: (formData.email || "").trim(),
+        trangThai: formData.trang_thai || "draft",
       };
 
       const formUpload = new FormData();
       formUpload.append(
         "data",
-        new Blob([JSON.stringify(baiDangData)], { type: "application/json" })
+        new Blob([JSON.stringify(baiDangData)], {
+          type: "application/json",
+        })
       );
 
-      images.forEach((image) => {
-        formUpload.append("files", image.file);
-      });
+      images.forEach((image) => formUpload.append("files", image.file));
 
-      const response = await fetch(`${BASE_URL}/api/bai-dang`, {
+      const res = await fetch(`${BASE_URL}/api/bai-dang`, {
         method: "POST",
         body: formUpload,
       });
 
-      if (response.ok) {
-        alert("Đăng bài thành công!");
-        const result = await response.json();
-
-        if (result.hinhAnhs && Array.isArray(result.hinhAnhs)) {
-          const serverPreviews = result.hinhAnhs.map(
-            (img) => `${BASE_URL}/uploads/${img.tenFileAnh}`
-          );
-          setPreviewImages(serverPreviews);
-        }
-
-        setFormData({
-          ma_phong: "",
-          ma_khu: "",
-          ten_phong: "",
-          dia_chi: "",
-          kich_thuoc: "",
-          loai_phong: "Phòng đơn",
-          wc_rieng: false,
-          mo_ta: "",
-          gia_tien: "",
-          ten_nguoi_lien_he: "",
-          so_dien_thoai: "",
-          email: "",
-          trang_thai: "draft",
-        });
-        setSelectedAmenities([]);
-        setImages([]);
-        setPreviewImages([]);
-        setCurrentStep(1);
-      } else {
-        alert("Có lỗi xảy ra khi gửi dữ liệu.");
+      if (!res.ok) {
+        const err = await res.text().catch(() => "");
+        console.error("POST /api/bai-dang failed:", err, baiDangData);
+        throw new Error("Có lỗi xảy ra khi gửi dữ liệu.");
       }
-    } catch (error) {
-      console.error("Lỗi gửi bài đăng:", error);
-      alert("Đã xảy ra lỗi.");
+
+      const result = await res.json();
+
+      // nếu BE trả danh sách ảnh
+      if (Array.isArray(result.hinhAnhs)) {
+        setPreviewImages(
+          result.hinhAnhs.map((img) => `${BASE_URL}/uploads/${img.tenFileAnh}`)
+        );
+      }
+
+      alert("Đăng bài thành công!");
+
+      // reset cơ bản (tuỳ chỉnh theo nhu cầu)
+      setFormData({
+        ma_phong: "",
+        ma_khu: "",
+        ten_phong: "",
+        dia_chi: "",
+        kich_thuoc: "",
+        loai_phong: "Phòng đơn",
+        wc_rieng: false,
+        mo_ta: "",
+        gia_tien: "",
+        ten_nguoi_lien_he: "",
+        so_dien_thoai: "",
+        email: "",
+        trang_thai: "draft",
+      });
+      setSelectedAmenities([]);
+      clearAllImages();
+      setCurrentStep(1);
+    } catch (e) {
+      console.error("Lỗi gửi bài đăng:", e);
+      alert(e.message || "Đã xảy ra lỗi.");
     } finally {
       setIsLoading(false);
     }
   };
 
+  // ====== STEP NAV ======
   const handleNextStep = () => {
-    if (currentStep < 3) {
-      setCurrentStep(currentStep + 1);
-    }
+    if (currentStep < 3) setCurrentStep((s) => s + 1);
   };
 
   const handlePrevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
+    if (currentStep > 1) setCurrentStep((s) => s - 1);
   };
 
   const StepIndicator = () => (
@@ -310,6 +403,7 @@ const ThemPhongTro = () => {
     </div>
   );
 
+  // ====== RENDER ======
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-indigo-900 dark:to-purple-900 py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -357,14 +451,12 @@ const ThemPhongTro = () => {
                       icon={Building}
                       required
                       value={formData.ma_khu}
-                      onChange={handleInputChange}
+                      onChange={handleKhuChange}
                       options={[
                         { value: "", label: "Chọn khu" },
                         ...khuData.map((khu) => ({
                           value: khu.MaKhu,
-                          label: `${
-                            khu.TenKhu
-                          } - ${khu.GiaTien.toLocaleString()}đ`,
+                          label: `${khu.TenKhu} - ${khu.GiaTien.toLocaleString()}đ`,
                         })),
                       ]}
                     />
@@ -496,7 +588,7 @@ const ThemPhongTro = () => {
                 </div>
               )}
 
-              {/* Step 3: Ảnh và thông tin liên hệ */}
+              {/* Step 3: Ảnh & Liên hệ */}
               {currentStep === 3 && (
                 <div className="space-y-6">
                   <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3 mb-6">
@@ -510,7 +602,11 @@ const ThemPhongTro = () => {
                       Ảnh phòng trọ
                     </label>
 
-                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-indigo-400 transition-colors">
+                    <div
+                      className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-indigo-400 transition-colors"
+                      onDragOver={handleDragOver}
+                      onDrop={handleDrop}
+                    >
                       <input
                         type="file"
                         multiple
@@ -519,30 +615,67 @@ const ThemPhongTro = () => {
                         className="hidden"
                         id="image-upload"
                       />
-                      <label htmlFor="image-upload" className="cursor-pointer">
-                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                        <p className="text-gray-600 dark:text-gray-400">
-                          Click để chọn ảnh hoặc kéo thả vào đây
-                        </p>
+
+                      {/* Nhấn để chọn ảnh */}
+                      <label htmlFor="image-upload" className="block cursor-pointer">
+                        <div className="flex flex-col items-center justify-center space-y-2">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-10 w-10 text-gray-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M3 15a4 4 0 004 4h10a4 4 0 100-8h-1.26A8 8 0 103 15z"
+                            />
+                          </svg>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">
+                            <span className="font-semibold text-indigo-600">
+                              Bấm để chọn ảnh
+                            </span>{" "}
+                            hoặc kéo-thả vào đây
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            PNG, JPG, JPEG • có thể chọn nhiều ảnh
+                          </p>
+                        </div>
                       </label>
+
+                      {/* Nút xoá tất cả */}
+                      {images.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearAllImages}
+                          className="mt-4 inline-flex items-center px-3 py-1.5 text-sm rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-300"
+                        >
+                          Xoá tất cả ảnh đã chọn
+                        </button>
+                      )}
                     </div>
 
                     {/* Preview ảnh */}
                     {previewImages.length > 0 && (
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {previewImages.map((preview, index) => (
-                          <div key={index} className="relative group">
+                      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        {previewImages.map((src, idx) => (
+                          <div
+                            key={idx}
+                            className="relative group rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700"
+                          >
                             <img
-                              src={preview}
-                              alt={`Preview ${index}`}
-                              className="w-full h-32 object-cover rounded-lg"
+                              src={src}
+                              alt={`preview-${idx}`}
+                              className="w-full h-32 object-cover"
                             />
                             <button
                               type="button"
-                              onClick={() => removeImage(index)}
-                              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => removeImage(idx)}
+                              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-xs bg-black/60 text-white px-2 py-1 rounded inline-flex items-center gap-1"
                             >
-                              <X size={16} />
+                              <X size={14} /> Xoá
                             </button>
                           </div>
                         ))}

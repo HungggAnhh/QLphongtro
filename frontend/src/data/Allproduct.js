@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import BASE_URL from "../config";
 
@@ -56,22 +55,16 @@ const defaultProducts = [
       owner: "Chị Hoa",
       phone: "0901 234 567",
       email: "chihoa@gmail.com",
-      createdAt: "15/12/2024"
+      createdAt: "15/12/2024",
     },
     amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Chỗ đậu xe", icon: "car" },
-      { name: "Điều hòa", icon: "snowflake" },
-      { name: "TV", icon: "tv" },
-      { name: "Bếp riêng", icon: "utensils" },
-      { name: "Máy giặt chung", icon: "washing-machine" }
+      "Wifi miễn phí",
+      "Chỗ đậu xe",
+      "Điều hòa",
+      "TV",
+      "Bếp riêng",
+      "Máy giặt chung",
     ],
-    additional: {
-      deposit: "1 tháng tiền phòng",
-      electricCost: "4,000đ/số",
-      waterCost: "25,000đ/người/tháng",
-      internetCost: "Miễn phí"
-    }
   },
   {
     id: "room-2",
@@ -82,19 +75,15 @@ const defaultProducts = [
     rating: 4.7,
     thumbnail: img12,
     images: [img12, img13, img14, img15, img16],
-    description: "Phòng khép kín, yên tĩnh, phù hợp với sinh viên hoặc nhân viên văn phòng.",
+    description:
+      "Phòng khép kín, yên tĩnh, phù hợp với sinh viên hoặc nhân viên văn phòng.",
     contact: {
       owner: "Anh Minh",
       phone: "0912 345 678",
       email: "anhminh@gmail.com",
-      createdAt: "10/12/2024"
+      createdAt: "10/12/2024",
     },
-    amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Điều hòa", icon: "snowflake" },
-      { name: "TV", icon: "tv" },
-      { name: "Tủ lạnh", icon: "refrigerator" }
-    ]
+    amenities: ["Wifi miễn phí", "Điều hòa", "TV", "Tủ lạnh"],
   },
   {
     id: "room-3",
@@ -105,17 +94,15 @@ const defaultProducts = [
     rating: 4.8,
     thumbnail: img21,
     images: [img21, img22, img23, img24, img25],
-    description: "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
+    description:
+      "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
     contact: {
       owner: "Cô Lan",
       phone: "0923 456 789",
       email: "colan@gmail.com",
-      createdAt: "08/12/2024"
+      createdAt: "08/12/2024",
     },
-    amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Ban công", icon: "balcony" }
-    ]
+    amenities: ["Wifi miễn phí", "Ban công"],
   },
   {
     id: "room-4",
@@ -126,17 +113,15 @@ const defaultProducts = [
     rating: 4.8,
     thumbnail: img27,
     images: [img27, img28, img29, img30, img31],
-    description: "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
+    description:
+      "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
     contact: {
       owner: "Anh Tú",
       phone: "0923 456 789",
       email: "tudu@gmail.com",
-      createdAt: "08/12/2025"
+      createdAt: "08/12/2025",
     },
-    amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Bếp riêng", icon: "utensils" }
-    ]
+    amenities: ["Wifi miễn phí", "Bếp riêng"],
   },
   {
     id: "room-5",
@@ -147,17 +132,15 @@ const defaultProducts = [
     rating: 4.8,
     thumbnail: img32,
     images: [img32, img33, img34, img35, img36],
-    description: "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
+    description:
+      "Phòng lớn có đầy đủ tiện nghi, gần các tuyến xe bus và trung tâm mua sắm.",
     contact: {
       owner: "Anh Bảo",
       phone: "0923 456 789",
       email: "baongu@gmail.com",
-      createdAt: "08/12/2025"
+      createdAt: "08/12/2025",
     },
-    amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Máy giặt riêng", icon: "washing-machine" }
-    ]
+    amenities: ["Wifi miễn phí", "Máy giặt riêng"],
   },
   {
     id: "room-6",
@@ -173,58 +156,50 @@ const defaultProducts = [
       owner: "Chị Nhi",
       phone: "0923 456 789",
       email: "nhi@gmail.com",
-      createdAt: "08/9/2025"
+      createdAt: "08/09/2025",
     },
-    amenities: [
-      { name: "Wifi miễn phí", icon: "wifi" },
-      { name: "Ban công", icon: "balcony" }
-    ]
-  }
+    amenities: ["Wifi miễn phí", "Ban công"],
+  },
 ];
 
 // ======= HÀM LẤY ALL PRODUCT =======
 let AllProduct = [...defaultProducts];
 
 try {
-  const response = await axios.get(`${BASE_URL}/api/bai-dang/all-product`, {
-    headers: { "ngrok-skip-browser-warning": "true" }
+  const res = await axios.get(`${BASE_URL}/api/bai-dang/all-product`, {
+    headers: { "ngrok-skip-browser-warning": "true", Accept: "application/json" },
   });
 
-  let backendData = [];
+  const raw = Array.isArray(res.data) ? res.data : res.data?.content ?? [];
 
-  if (Array.isArray(response.data)) {
-    backendData = response.data.map(item => ({
-      ...item,
-      images: item.imageUrls || [`${BASE_URL}/uploads/${item.tenFileAnh}`],
-      thumbnail: item.imageUrls?.[0] || `${BASE_URL}/uploads/${item.tenFileAnh}`,
-      amenities: item.amenities || [],
-      contact: {
-        owner: item.owner || "Chủ trọ",
-        phone: item.phone || "0123 456 789",
-        email: item.email || "contact@example.com",
-        createdAt: item.ngayDang || "15/12/2024"
-      }
-    }));
-  } else if (response.data.content) {
-    backendData = response.data.content.map(item => ({
-      ...item,
-      images: item.imageUrls || [`${BASE_URL}/uploads/${item.tenFileAnh}`],
-      thumbnail: item.imageUrls?.[0] || `${BASE_URL}/uploads/${item.tenFileAnh}`,
-      amenities: item.amenities || [],
-      contact: {
-        owner: item.owner || "Chủ trọ",
-        phone: item.phone || "0123 456 789",
-        email: item.email || "contact@example.com",
-        createdAt: item.ngayDang || "15/12/2024"
-      }
-    }));
-  }
+  const backendData = raw.map((item) => {
+    const images = Array.isArray(item.images) ? item.images : [];
+    const thumbnail =
+      item.thumbnail ||
+      images[0] ||
+      (item.tenFileAnh ? `${BASE_URL}/uploads/${item.tenFileAnh}` : null);
 
-  // ✅ Merge dữ liệu cứng + dữ liệu từ backend
+    const amenities = Array.isArray(item.amenities) ? item.amenities : [];
+    const contact = {
+      owner: item.contact?.owner ?? "Chủ trọ",
+      phone: item.contact?.phone ?? "0123 456 789",
+      email: item.contact?.email ?? "contact@example.com",
+      createdAt: item.contact?.createdAt ?? item.ngayDang ?? "",
+    };
+
+    return {
+      ...item,
+      thumbnail,
+      images: images.length ? images : (thumbnail ? [thumbnail] : []),
+      amenities,
+      contact,
+    };
+  });
+
   AllProduct = [...defaultProducts, ...backendData];
-} catch (error) {
-  console.error("Lỗi tải dữ liệu AllProduct:", error);
-  AllProduct = defaultProducts; // fallback: chỉ có dữ liệu cứng
+} catch (err) {
+  console.error("Lỗi tải dữ liệu AllProduct:", err);
+  AllProduct = defaultProducts;
 }
 
 export default AllProduct;

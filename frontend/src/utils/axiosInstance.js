@@ -1,12 +1,14 @@
+// src/utils/axiosInstance.js
 import axios from "axios";
-import BASE_URL from "../config"; // BASE_URL = "https://xxx.ngrok-free.app"
+import BASE_URL from "../config";
+import { attachAuthInterceptors } from "./auth";
 
 const api = axios.create({
   baseURL: BASE_URL,
-  headers: {
-    "ngrok-skip-browser-warning": "true", // ✅ bỏ qua trang warning của ngrok
-    "Content-Type": "application/json"
-  }
+  headers: { "Content-Type": "application/json" }
 });
+
+// Tự động chèn Bearer token của Clerk (nếu có)
+attachAuthInterceptors(api);
 
 export default api;

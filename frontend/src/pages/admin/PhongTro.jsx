@@ -1,6 +1,6 @@
 import React, { useState, useEffect,useContext } from "react";
 import BASE_URL from "../../config";
-import { AppContext } from "../../context/AppContext";
+import { useApp } from "../../context/AppContext";
 import {
   Home,
   Users,
@@ -17,7 +17,7 @@ import {
 import axios from "axios";
 
 const PhongTro = () => {
-  const { phongTro, setPhongTro } = useContext(AppContext);
+  const { phongTro, setPhongTro } = useApp(AppContext);
   //const [phongTro, setPhongTro] = useState([]);
   const [newPhong, setNewPhong] = useState({ maPt: "", maKhu: "", slToiDa: 1 });
   const [searchTerm, setSearchTerm] = useState("");
