@@ -23,7 +23,7 @@ public class BaiDang {
         fetch = FetchType.LAZY
     )
     @JsonManagedReference // cặp với @JsonBackReference ở HinhAnh.baiDang
-    private List<HinhAnh> hinhAnhs = new ArrayList<>();
+    private List<HinhAnhBaiDang> hinhAnhs = new ArrayList<>();
 
     // ===== Các field bổ sung / sẵn có =====
     @Column(name = "ma_phong", length = 50)
@@ -105,12 +105,12 @@ public class BaiDang {
     }
 
     // ===== Helpers giữ quan hệ 2 chiều =====
-    public void addHinhAnh(HinhAnh img) {
+    public void addHinhAnh(HinhAnhBaiDang img) {
         if (img == null) return;
         hinhAnhs.add(img);
         img.setBaiDang(this);
     }
-    public void removeHinhAnh(HinhAnh img) {
+    public void removeHinhAnh(HinhAnhBaiDang img) {
         if (img == null) return;
         hinhAnhs.remove(img);
         img.setBaiDang(null);
@@ -120,8 +120,8 @@ public class BaiDang {
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
-    public List<HinhAnh> getHinhAnhs() { return hinhAnhs; }
-    public void setHinhAnhs(List<HinhAnh> hinhAnhs) { this.hinhAnhs = hinhAnhs; }
+    public List<HinhAnhBaiDang> getHinhAnhs() { return hinhAnhs; }
+    public void setHinhAnhs(List<HinhAnhBaiDang> hinhAnhs) { this.hinhAnhs = hinhAnhs; }
 
     public String getMaPhong() { return maPhong; }
     public void setMaPhong(String maPhong) { this.maPhong = maPhong; }

@@ -115,14 +115,14 @@ public class BaiDangController {
     }
 
     private List<String> buildImageUrls(BaiDang b, HttpServletRequest request) {
-        String base = ServletUriComponentsBuilder.fromRequestUri(request)
-                .replacePath(null).build().toUriString();
-        return Optional.ofNullable(b.getHinhAnhs())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(img -> base + "/uploads/" + img.getTenFileAnh())
-                .collect(Collectors.toList());
-    }
+    String base = ServletUriComponentsBuilder.fromRequestUri(request)
+            .replacePath(null).build().toUriString();
+    return Optional.ofNullable(b.getHinhAnhs())
+            .orElse(Collections.emptyList())
+            .stream()
+            .map(img -> base + "/uploads/" + img.getTenFileAnh())
+            .toList();
+}
 
     private String defaultImageUrl(HttpServletRequest request) {
         String base = ServletUriComponentsBuilder.fromRequestUri(request)
