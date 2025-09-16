@@ -1,8 +1,11 @@
 package com.Nhom2.Room_management_project.mapper;
 
+import org.springframework.stereotype.Component;
+
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
 import com.Nhom2.Room_management_project.entity.BaiDang;
 
+@Component
 public class BaiDangMapper {
     public BaiDang toEntity(BaiDangDTO dto) {
         BaiDang e = new BaiDang();
@@ -28,7 +31,6 @@ public class BaiDangMapper {
         e.setSoDienThoai(dto.getSoDienThoai());
         e.setEmail(dto.getEmail());
         e.setTrangThai(dto.getTrangThai());
-        // ngayDang để @PrePersist tự set nếu muốn
 
         return e;
     }
