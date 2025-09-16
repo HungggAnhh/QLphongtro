@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
+import com.Nhom2.Room_management_project.entity.BaiDang;
 import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.service.BaiDangService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,7 +54,7 @@ public class BaiDangController {
             HttpServletRequest request
     ) throws IOException {
         BaiDangDTO dto = objectMapper.readValue(data, BaiDangDTO.class);
-        HinhAnhBaiDang saved = service.createBaiDang(dto, files);
+        BaiDang saved = service.createBaiDang(dto, files);
         return ResponseEntity.ok(buildCardResponse(saved, request));
     }
 
@@ -72,16 +73,15 @@ public class BaiDangController {
         return getAll(request);
     }
 
-    // ---------- DETAIL ----------
-    @GetMapping("/{id}")
+// ---------- DETAIL ----------
+@GetMapping("/{id}")
 public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest request) {
-    HinhAnhBaiDang b = service.getById(id);
+    BaiDang b = service.getById(id);      // ✅ hàm service trả BaiDang (không Optional)
     if (b == null) {
         throw new RuntimeException("Không tìm thấy bài đăng");
     }
     return ResponseEntity.ok(buildCardResponse(b, request));
 }
-
 
     // ---------- DELETE ----------
     @DeleteMapping("/{id}")
@@ -93,7 +93,7 @@ public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest 
     // ======================================================
     // Helpers: build DTO cho FE
     // ======================================================
-    private Map<String, Object> buildCardResponse(HinhAnhBaiDang b, HttpServletRequest request) {
+    private Map<String, Object> buildCardResponse(BaiDang b, HttpServletRequest request) {
         Map<String, Object> map = new LinkedHashMap<>();
 
         map.put("id", String.valueOf(b.getId()));
@@ -132,15 +132,20 @@ public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest 
         return map;
     }
 
-    private List<String> buildImageUrls(HinhAnhBaiDang b, HttpServletRequest request) {
-    String base = ServletUriComponentsBuilder.fromRequestUri(request)
-            .replacePath(null).build().toUriString();
-    return Optional.ofNullable(b.getHinhAnhs())
-            .orElse(Collections.emptyList())
-            .stream()
-            .map(img -> base + "/uploads/" + img.getTenFileAnh())
-            .toList();
-}
+    private List<String> buildImageUrls(BaiDang b, HttpServletRequest request) {
+        String base = ServletUriComponentsBuilder.fromRequestUri(request)
+                .replacePath(null).build().toUriString();
+        return Optional.ofNullable(b.getHinhAnhs())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(img -> {
+                    String fn = img.getTenFileAnh();
+                    return (fn == null || fn.trim().isEmpty())
+                            ? defaultImageUrl(request)
+                            : base + "/uploads/" + fn;
+                })
+                .collect(Collectors.toList());
+    }
 
     private String defaultImageUrl(HttpServletRequest request) {
         String base = ServletUriComponentsBuilder.fromRequestUri(request)

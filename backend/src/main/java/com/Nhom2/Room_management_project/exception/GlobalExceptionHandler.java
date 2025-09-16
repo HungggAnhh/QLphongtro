@@ -1,35 +1,58 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
+// src/main/java/com/Nhom2/Room_management_project/exception/GlobalExceptionHandler.java
 package com.Nhom2.Room_management_project.exception;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
-/**
- *
- * @author ASUS
- */
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<?> handleResourceNotFound(ResourceNotFoundException ex) {
-        return ResponseEntity.status(404).body(ex.getMessage());
+    private ResponseEntity<Map<String,Object>> json(HttpStatus status, String message) {
+        Map<String,Object> body = new LinkedHashMap<>();
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", message);
+        return ResponseEntity
+                .status(status)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
+    // Giữ nguyên mã lỗi & message khi bạn ném ResponseStatusException
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleResponseStatusException(ResponseStatusException ex) {
+        // ex.getReason() chính là chuỗi “Sai tên đăng nhập/email hoặc mật khẩu”
+        return json(ex.getStatusCode(), ex.getReason());
     }
 
+    // Tương thích cả ErrorResponseException (Spring 6+ có thể dùng kiểu này)
+    @ExceptionHandler(ErrorResponseException.class)
+    public ResponseEntity<?> handleErrorResponseException(ErrorResponseException ex) {
+        return json(ex.getStatusCode(), ex.getMessage());
+    }
+
+    // Validate body
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(e -> e.getField() + " " + e.getDefaultMessage())
+                .orElse("Dữ liệu không hợp lệ");
+        return json(HttpStatus.BAD_REQUEST, msg);
+    }
+
+    // Tất cả lỗi khác giữ 500 — nhưng KHÔNG đè các lỗi đã có status
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleException(Exception ex) {
-        return ResponseEntity.status(500).body("Lỗi nội bộ server: " + ex.getMessage());
+    public ResponseEntity<?> handleAll(Exception ex) {
+        return json(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
     }
-    
 }
