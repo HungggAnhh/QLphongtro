@@ -17,12 +17,12 @@ public class HinhAnh {
 
     @ManyToOne
     @JoinColumn(name = "id_bai_dang")
-    private BaiDang baiDang;
+    private HinhAnhBaiDang baiDang;
 
     public HinhAnh() {
     }
 
-    public HinhAnh(BaiDang baiDang, int id, String tenFileAnh) {
+    public HinhAnh(HinhAnhBaiDang baiDang, int id, String tenFileAnh) {
         this.baiDang = baiDang;
         this.id = id;
         this.tenFileAnh = tenFileAnh;
@@ -44,11 +44,11 @@ public class HinhAnh {
         this.tenFileAnh = tenFileAnh;
     }
 
-    public BaiDang getBaiDang() {
+    public HinhAnhBaiDang getBaiDang() {
         return baiDang;
     }
 
-    public void setBaiDang(BaiDang baiDang) {
+    public void setBaiDang(HinhAnhBaiDang baiDang) {
         this.baiDang = baiDang;
     }
 

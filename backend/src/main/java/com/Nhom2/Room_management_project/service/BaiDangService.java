@@ -13,11 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
-import com.Nhom2.Room_management_project.entity.BaiDang;
+import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.mapper.BaiDangMapper;
 import com.Nhom2.Room_management_project.repository.BaiDangRepository;
-import com.Nhom2.Room_management_project.repository.HinhAnhRepository;
+import com.Nhom2.Room_management_project.repository.HinhAnhBaiDangRepository;
 
 @Service
 public class BaiDangService {
@@ -37,8 +37,8 @@ public class BaiDangService {
         this.mapper = mapper;
     }
 
-    public BaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
-        BaiDang saved = baiDangRepo.save(mapper.toEntity(dto));
+    public HinhAnhBaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
+        HinhAnhBaiDang saved = baiDangRepo.save(mapper.toEntity(dto));
 
         if (files != null && !files.isEmpty()) {
             Files.createDirectories(Path.of(uploadDir));
@@ -66,12 +66,12 @@ public class BaiDangService {
         return saved;
     }
 
-    public Optional<BaiDang> getById(int id) { return baiDangRepo.findById(id); }
-    public List<BaiDang> getAll() { return baiDangRepo.findAll(); }
+    public Optional<HinhAnhBaiDang> getById(int id) { return baiDangRepo.findById(id); }
+    public List<HinhAnhBaiDang> getAll() { return baiDangRepo.findAll(); }
 
     @Transactional
     public boolean deleteBaiDang(int id) {
-        Optional<BaiDang> opt = baiDangRepo.findById(id);
+        Optional<HinhAnhBaiDang> opt = baiDangRepo.findById(id);
         if (opt.isEmpty()) return false;
 
         // xoá file ảnh trên đĩa

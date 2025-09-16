@@ -11,5 +11,5 @@ import org.springframework.stereotype.Repository;
 import com.Nhom2.Room_management_project.entity.HinhAnh;
 
 @Repository
-public interface HinhAnhRepository extends JpaRepository<HinhAnh, Integer> {
+public interface HinhAnhBaiDangRepository extends JpaRepository<HinhAnh, Integer> {
 }

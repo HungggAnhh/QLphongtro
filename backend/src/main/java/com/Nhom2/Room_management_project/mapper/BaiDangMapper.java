@@ -3,12 +3,12 @@ package com.Nhom2.Room_management_project.mapper;
 import org.springframework.stereotype.Component;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
-import com.Nhom2.Room_management_project.entity.BaiDang;
+import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 
 @Component
 public class BaiDangMapper {
-    public BaiDang toEntity(BaiDangDTO dto) {
-        BaiDang e = new BaiDang();
+    public HinhAnhBaiDang toEntity(BaiDangDTO dto) {
+        HinhAnhBaiDang e = new HinhAnhBaiDang();
         e.setMaPhong(dto.getMaPhong());
         e.setMaKhu(dto.getMaKhu());
         e.setTenPhong(dto.getTenPhong());

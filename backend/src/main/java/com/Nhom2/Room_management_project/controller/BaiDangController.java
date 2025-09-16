@@ -26,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
-import com.Nhom2.Room_management_project.entity.BaiDang;
+import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.service.BaiDangService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -53,7 +53,7 @@ public class BaiDangController {
             HttpServletRequest request
     ) throws IOException {
         BaiDangDTO dto = objectMapper.readValue(data, BaiDangDTO.class);
-        BaiDang saved = service.createBaiDang(dto, files);
+        HinhAnhBaiDang saved = service.createBaiDang(dto, files);
         return ResponseEntity.ok(buildCardResponse(saved, request));
     }
 
@@ -75,7 +75,7 @@ public class BaiDangController {
     // ---------- DETAIL ----------
     @GetMapping("/{id}")
 public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest request) {
-    BaiDang b = service.getById(id);
+    HinhAnhBaiDang b = service.getById(id);
     if (b == null) {
         throw new RuntimeException("Không tìm thấy bài đăng");
     }
@@ -93,7 +93,7 @@ public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest 
     // ======================================================
     // Helpers: build DTO cho FE
     // ======================================================
-    private Map<String, Object> buildCardResponse(BaiDang b, HttpServletRequest request) {
+    private Map<String, Object> buildCardResponse(HinhAnhBaiDang b, HttpServletRequest request) {
         Map<String, Object> map = new LinkedHashMap<>();
 
         map.put("id", String.valueOf(b.getId()));
@@ -132,7 +132,7 @@ public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest 
         return map;
     }
 
-    private List<String> buildImageUrls(BaiDang b, HttpServletRequest request) {
+    private List<String> buildImageUrls(HinhAnhBaiDang b, HttpServletRequest request) {
     String base = ServletUriComponentsBuilder.fromRequestUri(request)
             .replacePath(null).build().toUriString();
     return Optional.ofNullable(b.getHinhAnhs())

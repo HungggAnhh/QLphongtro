@@ -9,7 +9,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "bai_dang")
-public class BaiDang {
+public class HinhAnhBaiDang {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -75,9 +75,9 @@ public class BaiDang {
     @Column(name = "ten_nguoi_dang", length = 255)
     private String tenNguoiDang;
 
-    public BaiDang() {}
+    public HinhAnhBaiDang() {}
 
-    public BaiDang(String maPhong, String maKhu, String tenPhong, String diaChi,
+    public HinhAnhBaiDang(String maPhong, String maKhu, String tenPhong, String diaChi,
                    String kichThuoc, String loaiPhong, boolean wcRieng, String moTa,
                    String tienNghi, int giaTien, String tenNguoiLienHe, String soDienThoai,
                    String email, LocalDate ngayDang, String trangThai, String tenNguoiDang) {
@@ -175,8 +175,8 @@ public class BaiDang {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof BaiDang)) return false;
-        BaiDang that = (BaiDang) o;
+        if (!(o instanceof HinhAnhBaiDang)) return false;
+        HinhAnhBaiDang that = (HinhAnhBaiDang) o;
         return id != null && Objects.equals(id, that.id);
     }
     @Override
