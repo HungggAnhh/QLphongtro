@@ -1,5 +1,6 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, {  useState, useEffect } from "react";
 import BASE_URL from "../../config";
+import { useApp } from "../../context/AppContext";
 import {
   Users,
   UserPlus,
@@ -11,14 +12,12 @@ import {
   Trash2,
   User,
   User2,
-} from "lucide-react";
-import { useApp } from "../../context/AppContext";
-import axios from "axios"; // Added missing import
+} from "lucide-react"
+import axios from "axios";
 
 
-const KhachTro = () => {
-  const { khachTro, setKhachTro, phongTro, setPhongTro } =
-    useApp(AppContext);
+function KhachTro  ()  {
+  const { khachTro, setKhachTro, phongTro, setPhongTro } = useApp();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoom, setFilterRoom] = useState("all");
   const [filterGender, setFilterGender] = useState("all");

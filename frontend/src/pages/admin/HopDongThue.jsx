@@ -1,5 +1,6 @@
-import React, { useContext, useState } from "react";
+import React, { useEffect, useState } from "react";
 import BASE_URL from "../../config";
+import { useApp } from "../../context/AppContext";
 import {
   FileText,
   FilePlus,
@@ -16,12 +17,10 @@ import {
   Clock,
   Users,
 } from "lucide-react";
-import { useApp } from "../../context/AppContext";
 import axios from "axios";
-import { useEffect } from "react";
 
-const HopDongThue = () => {
-  const { khachTro } = useApp(AppContext);
+function HopDongThue  () {
+  const { khachTro } = useApp();
   const [hopDongs, setHopDongs] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");

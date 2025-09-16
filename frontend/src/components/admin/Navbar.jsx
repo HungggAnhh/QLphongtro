@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -40,14 +39,21 @@ const Navbar = () => {
       setIsLoggedIn(!!token);
     };
 
+    const handleLogout = () => {
+      console.log("Navbar - Logout event received");
+      setIsLoggedIn(false);
+    };
+
     // Lắng nghe custom event
     window.addEventListener("loginSuccess", handleLoginSuccess);
+    window.addEventListener("logout", handleLogout);
     
     // Lắng nghe thay đổi storage
     window.addEventListener("storage", handleStorageChange);
     
     return () => {
       window.removeEventListener("loginSuccess", handleLoginSuccess);
+      window.removeEventListener("logout", handleLogout);
       window.removeEventListener("storage", handleStorageChange);
     };
   }, []);
@@ -72,6 +78,11 @@ const Navbar = () => {
       ? `${base} border-primary-500 text-gray-900 dark:text-white`
       : `${base} border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200`;
   };
+
+  // ✅ Chỉ render navbar khi đã đăng nhập
+  if (!isLoggedIn) {
+    return null;
+  }
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm">
@@ -112,22 +123,13 @@ const Navbar = () => {
               </svg>
             </button>
 
-            {/* ✅ Đăng nhập / Đăng xuất */}
-            {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-              >
-                Đăng xuất
-              </button>
-            ) : (
-              <Link
-                to="/admin/dangnhap"
-                className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-              >
-                Đăng nhập
-              </Link>
-            )}
+            {/* ✅ Nút đăng xuất (chỉ hiển thị khi đã đăng nhập) */}
+            <button
+              onClick={handleLogout}
+              className="text-lg font-medium text-gray-700 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            >
+              Đăng xuất
+            </button>
           </div>
         </div>
       </div>

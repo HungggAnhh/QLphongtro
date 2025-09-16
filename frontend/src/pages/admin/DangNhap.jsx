@@ -128,13 +128,13 @@ const DangNhap = () => {
 
   useEffect(() => {
     setMounted(true);
+    // ✅ Kiểm tra token và chuyển hướng ngay lập tức nếu đã đăng nhập
     const token = localStorage.getItem("token");
-
     if (token) {
-      // Simulate navigation to dashboard
-      console.log("Token found, would navigate to dashboard");
+      console.log("Token found, redirecting to dashboard");
+      navigate("/admin/dashboard", { replace: true });
     }
-  }, []);
+  }, [navigate]);
 
   // Countdown timer cho OTP
   useEffect(() => {
@@ -154,7 +154,7 @@ const DangNhap = () => {
     </div>
   );
 
-  // Login handler
+  // Login handler - ✅ Đã sửa
   const handleLogin = async () => {
     if (!loginForm.tenDangNhap || !loginForm.matKhau) {
       alert("Vui lòng nhập đầy đủ thông tin");
@@ -199,14 +199,16 @@ const DangNhap = () => {
       }
 
       const data = await response.json();
+      
+      // ✅ Lưu token và emit event
       localStorage.setItem("token", data.token);
-
       window.dispatchEvent(new Event("loginSuccess"));
-      console.log("Login successful, token saved");
+      
+      console.log("Login successful, token saved:", data.token);
 
-      // Simulate navigation
-      alert("Đăng nhập thành công!");
-      navigate("/admin");
+      // ✅ Chuyển hướng ngay lập tức với replace: true để tránh quay lại trang login
+      navigate("/admin/dashboard", { replace: true });
+
     } catch (err) {
       console.error("Lỗi đăng nhập:", err);
       alert(err.message);
@@ -256,8 +258,8 @@ const DangNhap = () => {
       }
 
       console.log("OTP sent successfully");
-      setMode("newPassword"); // Đổi từ "otp" thành "newPassword"
-      setCountdown(300); // 5 phút countdown
+      setMode("newPassword");
+      setCountdown(300);
     } catch (err) {
       console.error("Lỗi gửi OTP:", err);
       alert(err.message);
@@ -266,7 +268,6 @@ const DangNhap = () => {
     }
   };
 
-  // Set new password - sẽ gửi OTP sau khi đặt password
   // Set new password - sau khi nhập password mới
   const handleSetNewPassword = async () => {
     if (!passwordForm.matKhauMoi || !passwordForm.xacNhanMatKhau) {
@@ -513,6 +514,15 @@ const DangNhap = () => {
 
   const TitleIcon = getIcon();
 
+  // ✅ Hiển thị loading khi đang kiểm tra token hoặc đang chuyển hướng
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-gray-900 dark:via-indigo-900 dark:to-purple-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-gray-900 dark:via-indigo-900 dark:to-purple-900 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background Animation */}
@@ -553,7 +563,7 @@ const DangNhap = () => {
               </h2>
               <p className="text-white/80 text-sm">{getSubtitle()}</p>
 
-              {/* Progress indicator for password recovery flow - Đã đổi thứ tự */}
+              {/* Progress indicator for password recovery flow */}
               {(mode === "forgot" ||
                 mode === "newPassword" ||
                 mode === "otp") && (
@@ -683,7 +693,7 @@ const DangNhap = () => {
               </div>
             )}
 
-            {/* New Password Form - Bây giờ là bước thứ 2 */}
+            {/* New Password Form */}
             {mode === "newPassword" && (
               <div className="space-y-6">
                 <div className="text-center mb-6">
@@ -713,22 +723,6 @@ const DangNhap = () => {
                   onToggleShow={() => setShowNewPassword(!showNewPassword)}
                   autoComplete="new-password"
                 />
-                {/* <InputField
-// >>>>>>> d8c2a8a703138bddbeae4d70f79c3d28a9c56927
-//                   type={showConfirmNewPassword ? "text" : "password"}
-//                   placeholder="Xác nhận mật khẩu mới"
-//                   value={passwordForm.xacNhanMatKhau}
-//                   onChange={(e) =>
-//                     setPasswordForm({
-//                       ...passwordForm,
-//                       xacNhanMatKhau: e.target.value,
-//                     })
-//                   }
-//                   icon={Lock}
-//                   showToggle={true}
-//                   onToggleShow={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
-//                   autoComplete="new-password"
-//                 /> */}
 
                 <InputField
                   type={showConfirmNewPassword ? "text" : "password"}
@@ -747,20 +741,6 @@ const DangNhap = () => {
                   }
                   autoComplete="new-password"
                 />
-
-                <button
-                  onClick={handleResetPassword}
-                  disabled={isLoading}
-                  className="w-full py-4 rounded-2xl bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex justify-center items-center gap-2"
-                >
-                  {isLoading ? (
-                    <LoadingSpinner />
-                  ) : (
-                    <>
-                      <CheckCircle size={20} /> Đặt lại mật khẩu
-                    </>
-                  )}
-                </button>
 
                 <div className="flex gap-4">
                   <button
@@ -786,7 +766,7 @@ const DangNhap = () => {
               </div>
             )}
 
-            {/* OTP Verification - Bây giờ là bước thứ 3 */}
+            {/* OTP Verification */}
             {mode === "otp" && (
               <div className="space-y-6">
                 <div className="text-center mb-6">

@@ -1,6 +1,6 @@
-import React, { useState, useEffect,useContext } from "react";
+import React, { useState, useEffect } from "react";
 import BASE_URL from "../../config";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/AppContext.jsx";
 import {
   Home,
   Users,
@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-const PhongTro = () => {
-  const { phongTro, setPhongTro } = useApp(AppContext);
+function PhongTro ()  {
+  const { phongTro, setPhongTro } = useApp();
   //const [phongTro, setPhongTro] = useState([]);
   const [newPhong, setNewPhong] = useState({ maPt: "", maKhu: "", slToiDa: 1 });
   const [searchTerm, setSearchTerm] = useState("");
