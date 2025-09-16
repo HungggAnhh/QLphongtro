@@ -17,19 +17,7 @@ import com.Nhom2.Room_management_project.entity.BaiDang;
 import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.mapper.BaiDangMapper;
 import com.Nhom2.Room_management_project.repository.BaiDangRepository;
-<<<<<<< HEAD
 import com.Nhom2.Room_management_project.repository.HinhAnhRepository;
-=======
-import com.Nhom2.Room_management_project.repository.HinhAnhBaiDangRepository;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.nio.file.*;
-import java.io.IOException;
-import java.util.*;
->>>>>>> 0e7ff799e9f7b4896f0b92ecb02ad18cd5fa1e81
 
 @Service
 public class BaiDangService {
