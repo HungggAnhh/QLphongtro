@@ -1,21 +1,36 @@
 package com.Nhom2.Room_management_project.controller;
 
-import com.Nhom2.Room_management_project.dto.BaiDangDTO;
-import com.Nhom2.Room_management_project.entity.BaiDang;
-import com.Nhom2.Room_management_project.service.BaiDangService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import com.Nhom2.Room_management_project.dto.BaiDangDTO;
+import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
+import com.Nhom2.Room_management_project.service.BaiDangService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/bai-dang")
@@ -38,7 +53,7 @@ public class BaiDangController {
             HttpServletRequest request
     ) throws IOException {
         BaiDangDTO dto = objectMapper.readValue(data, BaiDangDTO.class);
-        BaiDang saved = service.createBaiDang(dto, files);
+        HinhAnhBaiDang saved = service.createBaiDang(dto, files);
         return ResponseEntity.ok(buildCardResponse(saved, request));
     }
 
@@ -59,11 +74,14 @@ public class BaiDangController {
 
     // ---------- DETAIL ----------
     @GetMapping("/{id}")
-    public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest request) {
-        BaiDang b = service.getById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy bài đăng"));
-        return ResponseEntity.ok(buildCardResponse(b, request));
+public ResponseEntity<?> getDetail(@PathVariable Integer id, HttpServletRequest request) {
+    HinhAnhBaiDang b = service.getById(id);
+    if (b == null) {
+        throw new RuntimeException("Không tìm thấy bài đăng");
     }
+    return ResponseEntity.ok(buildCardResponse(b, request));
+}
+
 
     // ---------- DELETE ----------
     @DeleteMapping("/{id}")
@@ -75,7 +93,7 @@ public class BaiDangController {
     // ======================================================
     // Helpers: build DTO cho FE
     // ======================================================
-    private Map<String, Object> buildCardResponse(BaiDang b, HttpServletRequest request) {
+    private Map<String, Object> buildCardResponse(HinhAnhBaiDang b, HttpServletRequest request) {
         Map<String, Object> map = new LinkedHashMap<>();
 
         map.put("id", String.valueOf(b.getId()));
@@ -114,7 +132,7 @@ public class BaiDangController {
         return map;
     }
 
-    private List<String> buildImageUrls(BaiDang b, HttpServletRequest request) {
+    private List<String> buildImageUrls(HinhAnhBaiDang b, HttpServletRequest request) {
     String base = ServletUriComponentsBuilder.fromRequestUri(request)
             .replacePath(null).build().toUriString();
     return Optional.ofNullable(b.getHinhAnhs())
