@@ -1,4 +1,3 @@
-// src/main/java/com/Nhom2/Room_management_project/service/BaiDangService.java
 package com.Nhom2.Room_management_project.service;
 
 import java.io.IOException;
@@ -15,76 +14,92 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.Nhom2.Room_management_project.dto.BaiDangDTO;
 import com.Nhom2.Room_management_project.entity.BaiDang;
-import com.Nhom2.Room_management_project.entity.HinhAnh;
+import com.Nhom2.Room_management_project.entity.HinhAnhBaiDang;
 import com.Nhom2.Room_management_project.mapper.BaiDangMapper;
 import com.Nhom2.Room_management_project.repository.BaiDangRepository;
+<<<<<<< HEAD
 import com.Nhom2.Room_management_project.repository.HinhAnhRepository;
+=======
+import com.Nhom2.Room_management_project.repository.HinhAnhBaiDangRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.*;
+import java.io.IOException;
+import java.util.*;
+>>>>>>> 0e7ff799e9f7b4896f0b92ecb02ad18cd5fa1e81
 
 @Service
 public class BaiDangService {
 
-  private final BaiDangRepository baiDangRepository;
-  private final HinhAnhRepository hinhAnhRepository;
-  private final BaiDangMapper mapper;
+    private final BaiDangRepository baiDangRepo;
+    private final HinhAnhBaiDangRepository anhRepo;
+    private final BaiDangMapper mapper;
 
-  @Value("${app.upload-dir:uploads}")
-  private String uploadDir;
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDir;
 
-  public BaiDangService(BaiDangRepository bRepo,
-                        HinhAnhRepository imgRepo,
-                        BaiDangMapper mapper) {
-    this.baiDangRepository = bRepo;
-    this.hinhAnhRepository = imgRepo;
-    this.mapper = mapper;
-  }
-
-  public BaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
-    BaiDang saved = baiDangRepository.save(mapper.toEntity(dto));
-
-    if (files != null && !files.isEmpty()) {
-      Files.createDirectories(Paths.get(uploadDir));
-      List<HinhAnh> imgs = new ArrayList<>();
-
-      for (MultipartFile mf : files) {
-        if (mf.isEmpty()) continue;
-        String clean = Paths.get(mf.getOriginalFilename()).getFileName().toString().replaceAll("\\s+", "_");
-        String fileName = System.currentTimeMillis() + "_" + clean;
-        Path dest = Paths.get(uploadDir).resolve(fileName);
-        mf.transferTo(dest.toFile());
-
-        HinhAnh ha = new HinhAnh();
-        ha.setTenFileAnh(fileName);
-        ha.setBaiDang(saved);
-        imgs.add(ha);
-      }
-
-      hinhAnhRepository.saveAll(imgs);
-      saved.setHinhAnhs(imgs); // để trả JSON có ảnh
+    public BaiDangService(BaiDangRepository baiDangRepo,
+                          HinhAnhBaiDangRepository anhRepo,
+                          BaiDangMapper mapper) {
+        this.baiDangRepo = baiDangRepo;
+        this.anhRepo = anhRepo;
+        this.mapper = mapper;
     }
 
-    return saved;
-  }
+    public BaiDang createBaiDang(BaiDangDTO dto, List<MultipartFile> files) throws IOException {
+        BaiDang saved = baiDangRepo.save(mapper.toEntity(dto));
 
-  public List<BaiDang> getAll() { return baiDangRepository.findAll(); }
-  public BaiDang getById(Integer id) { return baiDangRepository.findById(id).orElse(null); }
+        if (files != null && !files.isEmpty()) {
+            Files.createDirectories(Path.of(uploadDir));
+            List<HinhAnhBaiDang> imgs = new ArrayList<>();
 
-  @Transactional
-  public void deleteBaiDang(Integer id) {
-    BaiDang b = baiDangRepository.findById(id)
-        .orElseThrow(() -> new IllegalArgumentException("Bài đăng không tồn tại: " + id));
+            for (MultipartFile mf : files) {
+                if (mf.isEmpty()) continue;
 
-    // Xoá file vật lý trước (nếu có)
-    if (b.getHinhAnhs() != null) {
-      for (HinhAnh img : b.getHinhAnhs()) {
-        String f = img.getTenFileAnh();
-        if (f != null && !f.isBlank()) {
-          try { Files.deleteIfExists(Paths.get(uploadDir).resolve(f).normalize()); }
-          catch (Exception ignored) {}
+                String original = Path.of(mf.getOriginalFilename()).getFileName().toString();
+                String clean = original.replaceAll("\\s+", "_");
+                String fileName = System.currentTimeMillis() + "_" + clean;
+
+                Path dest = Path.of(uploadDir).resolve(fileName).normalize();
+                mf.transferTo(dest.toFile());
+
+                HinhAnhBaiDang ha = new HinhAnhBaiDang();
+                ha.setTenFileAnh(fileName);
+                ha.setBaiDang(saved);
+                imgs.add(ha);
+            }
+
+            anhRepo.saveAll(imgs);
+            saved.setHinhAnhs(imgs);
         }
-      }
+        return saved;
     }
 
-    // orphanRemoval=true sẽ tự xoá HinhAnh con khi xoá BaiDang
-    baiDangRepository.delete(b);
-  }
+    public Optional<BaiDang> getById(int id) { return baiDangRepo.findById(id); }
+    public List<BaiDang> getAll() { return baiDangRepo.findAll(); }
+
+    @Transactional
+    public boolean deleteBaiDang(int id) {
+        Optional<BaiDang> opt = baiDangRepo.findById(id);
+        if (opt.isEmpty()) return false;
+
+        // xoá file ảnh trên đĩa
+        List<HinhAnhBaiDang> imgs = anhRepo.findByBaiDangId(id);
+        for (HinhAnhBaiDang img : imgs) {
+            String fn = img.getTenFileAnh();
+            if (fn != null && !fn.isBlank()) {
+                try {
+                    Files.deleteIfExists(Path.of(uploadDir).resolve(fn).normalize());
+                } catch (Exception ignore) {}
+            }
+        }
+
+        // xoá bản ghi ảnh, rồi xoá bài đăng
+        anhRepo.deleteByBaiDangId(id);
+        baiDangRepo.delete(opt.get());
+        return true;
+    }
 }
