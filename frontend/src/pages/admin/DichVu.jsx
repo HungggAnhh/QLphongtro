@@ -79,14 +79,29 @@ const DichVu = () => {
   };
 
   // Xóa dịch vụ
+//   const handleDelete = (ma) => {
+//   if (confirm("Bạn có chắc chắn muốn xóa dịch vụ này?")) {
+//     axios
+//       .delete(`${BASE_URL}/api/dich-vu/${ma}`) // ✅ ma chắc chắn có
+//       .then(() => fetchDichVu())
+//       .catch((err) => console.error("Lỗi xóa dịch vụ:", err));
+//   }
+  // };
   const handleDelete = (ma) => {
+  // ✅ chặn mọi trường hợp ma rỗng/undefined hoặc toàn khoảng trắng
+  if (!ma || String(ma).trim() === "") return;
+
+  // ✅ nếu mã có ký tự đặc biệt (ví dụ khoảng trắng), encode để không vỡ URL
+  const safeId = encodeURIComponent(String(ma).trim());
+
   if (confirm("Bạn có chắc chắn muốn xóa dịch vụ này?")) {
     axios
-      .delete(`${BASE_URL}/api/dich-vu/${ma}`) // ✅ ma chắc chắn có
+      .delete(`${BASE_URL}/api/dich-vu/${safeId}`)
       .then(() => fetchDichVu())
       .catch((err) => console.error("Lỗi xóa dịch vụ:", err));
   }
 };
+
 
 
   // Đổi trạng thái dịch vụ

@@ -253,7 +253,7 @@ const Home = () => {
             {roomsToDisplay.map((room) => (
               <Link
                 to={`/product/${room.id}`}
-                key={room.id}
+                key={`home-${room._raw ? 'be' : 'st'}-${room.id}`}
                 className="group block transform transition-all duration-300 hover:-translate-y-2"
               >
                 <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300">

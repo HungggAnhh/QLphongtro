@@ -27,7 +27,7 @@ const Dashboard = () => {
     );
     setTongKhach(khachTro.length);
 
-    console.log("[Dashboard] raw thanhToan (context) =", thanhToan);
+    //console.log("[Dashboard] raw thanhToan (context) =", thanhToan);
 
     // helper lấy value theo list tên khả thi, có case-insensitive
     const getVal = (obj, candidates = []) => {

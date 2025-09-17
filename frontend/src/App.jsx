@@ -28,6 +28,9 @@ import Favorites from "./pages/public/Favorites";
 import AdminRoute from "./components/public/AdminRoute";
 
 function App() {
+
+
+  
   return (
     <AppProvider>
       <FavoritesProvider>

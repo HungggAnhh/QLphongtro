@@ -74,7 +74,11 @@ const InputField = ({
             }`}
           >
             {options.map((option, index) => (
-              <option key={index} value={option.value || option}>
+              // 🔧 CHỈ SỬA KEY: dùng giá trị ổn định thay vì index
+              <option
+                key={`opt-${String(option?.value ?? option)}`}
+                value={option.value || option}
+              >
                 {option.label || option}
               </option>
             ))}
@@ -117,6 +121,18 @@ const InputField = ({
       {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
     </div>
   );
+};
+
+const handleSelectImages = (e) => {
+  const files = Array.from(e.target.files || []);
+  const next = files.map((f) => ({
+    id: crypto.randomUUID(),          // ✅ id duy nhất
+    file: f,
+    preview: URL.createObjectURL(f),
+  }));
+
+  setImages((prev) => [...prev, ...next]);
+  setPreviewImages((prev) => [...prev, ...next.map((x) => x.preview)]);
 };
 
 const ThemPhongTro = () => {
@@ -662,7 +678,8 @@ const ThemPhongTro = () => {
                       <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                         {previewImages.map((src, idx) => (
                           <div
-                            key={idx}
+                            // 🔧 CHỈ SỬA KEY: bám theo id của ảnh thay vì index
+                            key={`imgp-${images[idx]?.id ?? idx}`}
                             className="relative group rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700"
                           >
                             <img

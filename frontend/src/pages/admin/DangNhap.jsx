@@ -132,16 +132,22 @@ const DangNhap = () => {
     const token = localStorage.getItem("token");
     if (token) {
       console.log("Token found, redirecting to dashboard");
-      navigate("/admin/dashboard", { replace: true });
+      navigate("/admin", { replace: true });
     }
   }, [navigate]);
+  // đặt ngay dưới các useState, trước countdown useEffect
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  
 
   // Countdown timer cho OTP
   useEffect(() => {
     let interval;
     if (countdown > 0) {
       interval = setInterval(() => {
-        setCountdown(countdown - 1);
+        setCountdown((countdown) => countdown - 1);
       }, 1000);
     }
     return () => clearInterval(interval);

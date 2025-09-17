@@ -3,6 +3,7 @@ package com.Nhom2.Room_management_project.service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,8 +26,11 @@ public class BaiDangService {
     private final HinhAnhBaiDangRepository anhRepo;
     private final BaiDangMapper mapper;
 
-    @Value("${app.upload-dir:uploads}")
+    // @Value("${app.upload-dir:uploads}")
+    // private String uploadDir;
+    @Value("${upload.folder}")
     private String uploadDir;
+
 
     public BaiDangService(BaiDangRepository baiDangRepo,
                           HinhAnhBaiDangRepository anhRepo,
@@ -42,7 +46,8 @@ public class BaiDangService {
         BaiDang saved = baiDangRepo.save(mapper.toEntity(dto));
 
         if (files != null && !files.isEmpty()) {
-            Files.createDirectories(Path.of(uploadDir));
+            // Files.createDirectories(Path.of(uploadDir));
+            Files.createDirectories(Paths.get(uploadDir));
             List<HinhAnhBaiDang> imgs = new ArrayList<>();           // ✅ đúng kiểu list
 
             for (MultipartFile mf : files) {
