@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponseException;
@@ -16,10 +17,11 @@ import org.springframework.web.server.ResponseStatusException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private ResponseEntity<Map<String,Object>> json(HttpStatus status, String message) {
-        Map<String,Object> body = new LinkedHashMap<>();
+    private ResponseEntity<Map<String, Object>> json(HttpStatusCode status, String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", status.value());
-        body.put("error", status.getReasonPhrase());
+        // Nếu là HttpStatus thì lấy getReasonPhrase(), nếu không thì toString()
+        body.put("error", (status instanceof HttpStatus hs) ? hs.getReasonPhrase() : status.toString());
         body.put("message", message);
         return ResponseEntity
                 .status(status)
@@ -30,7 +32,6 @@ public class GlobalExceptionHandler {
     // Giữ nguyên mã lỗi & message khi bạn ném ResponseStatusException
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> handleResponseStatusException(ResponseStatusException ex) {
-        // ex.getReason() chính là chuỗi “Sai tên đăng nhập/email hoặc mật khẩu”
         return json(ex.getStatusCode(), ex.getReason());
     }
 

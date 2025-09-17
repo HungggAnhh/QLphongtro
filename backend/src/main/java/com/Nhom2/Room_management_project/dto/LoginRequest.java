@@ -1,19 +1,20 @@
-// dto/LoginResponse.java
 package com.Nhom2.Room_management_project.dto;
 
-public class LoginResponse {
-  private String token;
-  private String username;
-  private String role;
+public class LoginRequest {
+    // Cho phép đăng nhập bằng tên đăng nhập hoặc email
+    private String identifier;
+    private String matKhau;
 
-  public LoginResponse() {}
-  public LoginResponse(String token, String username, String role) {
-    this.token = token; this.username = username; this.role = role;
-  }
-  public String getToken() { return token; }
-  public void setToken(String token) { this.token = token; }
-  public String getUsername() { return username; }
-  public void setUsername(String username) { this.username = username; }
-  public String getRole() { return role; }
-  public void setRole(String role) { this.role = role; }
+    public LoginRequest() {}
+
+    public LoginRequest(String identifier, String matKhau) {
+        this.identifier = identifier;
+        this.matKhau = matKhau;
+    }
+
+    public String getIdentifier() { return identifier; }
+    public void setIdentifier(String identifier) { this.identifier = identifier; }
+
+    public String getMatKhau() { return matKhau; }
+    public void setMatKhau(String matKhau) { this.matKhau = matKhau; }
 }
