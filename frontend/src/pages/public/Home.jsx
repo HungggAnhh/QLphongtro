@@ -25,77 +25,182 @@ const FALLBACK_IMAGES = AllProduct
   .filter(Boolean);
 
 // Chuẩn hoá 1 item từ BE thành cấu trúc giống item bên AllProduct
-function normalizeBackendItem(item, idx = 0) {
-  const id = String(item.id ?? item.maPt ?? `be-${idx}`);
-  const title = item.title || item.tenPhong || "Phòng trọ";
-  const location = item.location || item.diaChi || "";
-  const area =
-    item.area ||
-    (item.kichThuoc ? `${item.kichThuoc}` : ""); // bạn đã render m² trong UI
-  const price =
-    item.price || (item.giaTien != null ? toVND(item.giaTien) : "");
-  const description = item.description || item.moTa || "";
-  const rating = item.rating ?? 4.5;
+// function normalizeBackendItem(item, idx = 0) {
+//   const id = String(item.id ?? item.maPt ?? `be-${idx}`);
+//   const title = item.title || item.tenPhong || "Phòng trọ";
+//   const location = item.location || item.diaChi || "";
+//   const area =
+//     item.area ||
+//     (item.kichThuoc ? `${item.kichThuoc}` : ""); // bạn đã render m² trong UI
+//   const price =
+//     item.price || (item.giaTien != null ? toVND(item.giaTien) : "");
+//   const description = item.description || item.moTa || "";
+//   const rating = item.rating ?? 4.5;
 
-  // Ảnh
-  let images = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
-  let thumbnail = item.thumbnail || images[0];
+//   // Ảnh
+//   let images = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
+//   let thumbnail = item.thumbnail || images[0];
 
-  // Fallback ảnh cố định nếu thiếu
-  if (!thumbnail) {
-    const fb = FALLBACK_IMAGES.length
-      ? FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length]
-      : null;
-    if (fb) {
-      thumbnail = fb;
-    }
-  }
-  if (!images.length && thumbnail) images = [thumbnail];
+//   // Fallback ảnh cố định nếu thiếu
+//   if (!thumbnail) {
+//     const fb = FALLBACK_IMAGES.length
+//       ? FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length]
+//       : null;
+//     if (fb) {
+//       thumbnail = fb;
+//     }
+//   }
+//   if (!images.length && thumbnail) images = [thumbnail];
+
+//   return {
+//     id,
+//     title,
+//     location,
+//     area,
+//     price,
+//     description,
+//     rating,
+//     thumbnail,
+//     images,
+//     // giữ lại raw cho trang detail nếu cần
+//     _raw: item,
+//     amenities: Array.isArray(item.amenities) ? item.amenities : [],
+//     contact: item.contact || {},
+//   };
+// }
+const normalizeBackendItem = (it) => {
+  // Ảnh: ưu tiên it.hinhAnhs -> /uploads/tenFileAnh
+  const imgsFromRel = Array.isArray(it.hinhAnhs)
+    ? it.hinhAnhs
+      .map(x => x?.url || (x?.tenFileAnh ? `/uploads/${x.tenFileAnh}` : null))
+      .filter(Boolean)
+    : [];
+
+  const imgs = Array.isArray(it.images) && it.images.length ? it.images : imgsFromRel;
+  const thumb = it.thumbnail || imgs[0] || "";
+
+  // Giá: ưu tiên field BE giaTien (number) -> format VND
+  const priceStr = it.price ?? (it.giaTien != null ? toVND(it.giaTien) : "");
 
   return {
-    id,
-    title,
-    location,
-    area,
-    price,
-    description,
-    rating,
-    thumbnail,
-    images,
-    // giữ lại raw cho trang detail nếu cần
-    _raw: item,
-    amenities: Array.isArray(item.amenities) ? item.amenities : [],
-    contact: item.contact || {},
+    id: String(it.id ?? it.maPt ?? ""),     // luôn là string
+    title: it.title ?? it.tenPhong ?? "Phòng trọ",
+    price: priceStr,
+    area: it.area ?? it.kichThuoc ?? "",
+    location: it.location ?? it.diaChi ?? "",
+    rating: Number(it.rating ?? 4.5),
+    thumbnail: thumb,
+    images: imgs.length ? imgs : (thumb ? [thumb] : []),
+    description: it.description ?? it.moTa ?? "",
+    contact: it.contact ?? {
+      owner: it.tenNguoiDang ?? it.tenNguoiLienHe ?? "Chủ trọ",
+      phone: it.soDienThoai ?? "",
+      email: it.email ?? "",
+      createdAt: it.ngayDang ?? "",
+    },
+    amenities: Array.isArray(it.amenities) ? it.amenities : [],
   };
-}
+};
 
 // Chuẩn hoá 1 item cứng trong AllProduct (đảm bảo có string id)
-function normalizeStaticItem(item) {
-  return {
-    ...item,
-    id: String(item.id ?? item.maPt ?? crypto.randomUUID()),
-    title: item.title || item.tenPhong || "Phòng trọ",
-    location: item.location || item.diaChi || "",
-    area: item.area || (item.kichThuoc ? `${item.kichThuoc}` : ""),
-    price: item.price || (item.giaTien != null ? toVND(item.giaTien) : ""),
-    description: item.description || item.moTa || "",
-    rating: item.rating ?? 4.5,
-    thumbnail:
-      item.thumbnail ||
-      (Array.isArray(item.images) ? item.images[0] : undefined) ||
-      "",
-    images: Array.isArray(item.images) ? item.images : (item.thumbnail ? [item.thumbnail] : []),
-  };
-}
+const normalizeStaticItem = (it) => ({
+  id: String(it.id),                // ví dụ: "room-1"
+  title: it.title ?? "",
+  price: it.price ?? "",
+  area: it.area ?? "",
+  location: it.location ?? "",
+  rating: Number(it.rating ?? 4.5),
+  thumbnail: it.thumbnail ?? "",
+  images: Array.isArray(it.images) ? it.images : (it.thumbnail ? [it.thumbnail] : []),
+  description: it.description ?? "",
+  contact: it.contact ?? { owner: "Chủ trọ", phone: "", email: "", createdAt: "" },
+  amenities: Array.isArray(it.amenities) ? it.amenities : [],
+});
+const mergeUniqueById = (staticList, backendList) => {
+  const map = new Map();
+  [...staticList, ...backendList].forEach((item) => {
+    map.set(String(item.id), item); // phần sau (BE) sẽ ghi đè nếu trùng id
+  });
+  return [...map.values()];
+};
+// Chuẩn hoá text để so khớp "lỏng"
+const normText = (s) =>
+  (s || "")
+    .toString()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "") // bỏ dấu
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 
+// Lấy số từ price ( "2.500.000đ/tháng" -> 2500000 )
+const priceToNumber = (p) => {
+  if (p == null) return 0;
+  if (typeof p === "number") return p;
+  const m = String(p).match(/\d+/g);
+  return m ? Number(m.join("")) : 0;
+};
+
+// Khử trùng theo "nội dung": title+location+area+price (đã chuẩn hoá)
+const uniqueByLooseSignature = (arr) => {
+  const m = new Map();
+  for (const it of arr || []) {
+    const sig = [
+      normText(it.title || "phong tro"),
+      normText(it.location || ""),
+      normText(it.area || ""),
+      priceToNumber(it.price),
+    ].join("|");
+
+    const old = m.get(sig);
+    if (!old) m.set(sig, it);
+    else {
+      // Ưu tiên bản "đẹp" hơn: id số (BE) + có nhiều ảnh + có thumbnail
+      const score = (o) =>
+        (/\d+$/.test(String(o.id)) ? 10 : 0) +
+        (Array.isArray(o.images) ? o.images.length : 0) +
+        (o.thumbnail ? 1 : 0);
+      if (score(it) > score(old)) m.set(sig, it);
+    }
+  }
+  return [...m.values()];
+};
+
+const uniqueBySignature = (arr) => {
+  const sigOf = (x) =>
+    `${(x.title || "").trim().toLowerCase()}|` +
+    `${(x.location || "").trim().toLowerCase()}|` +
+    `${(x.price || "").trim().toLowerCase()}`;
+  const m = new Map();
+  for (const it of arr || []) {
+    const k = sigOf(it);
+    if (!m.has(k)) m.set(k, it);
+    else {
+      // ưu tiên bản có ảnh/đủ thông tin hơn
+      const old = m.get(k);
+      const score = (o) => (o?.images?.length ? 1 : 0) + (o?.thumbnail ? 1 : 0) + (o?.price ? 1 : 0);
+      if (score(it) > score(old)) m.set(k, it);
+    }
+  }
+  return [...m.values()];
+};
 const Home = () => {
   const [showAll, setShowAll] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errMsg, setErrMsg] = useState("");
-
+  const dedupPreferBackendById = (items) => {
+    const m = new Map();
+    for (const x of items || []) {
+      const key = String(x?.id ?? "");
+      if (!key) continue;          // bỏ phần tử không có id
+      m.set(key, x);               // set lại -> ghi đè sample bằng bản từ API
+    }
+    return Array.from(m.values());
+  };
   // Tải dữ liệu: merge AllProduct (chuẩn hoá) + BE (chuẩn hoá + fallback ảnh)
+  // --- trong component Home (giữ nguyên state rooms/loading/errMsg bạn đang dùng) ---
   useEffect(() => {
     let mounted = true;
 
@@ -104,32 +209,31 @@ const Home = () => {
       setErrMsg("");
 
       try {
-        // 1) Danh sách cứng
+        // 1) Dữ liệu cứng
         const staticList = AllProduct.map(normalizeStaticItem);
 
         // 2) Gọi BE
         const data = await fetchAllBaiDang().catch((e) => {
           console.error("Lỗi fetchAllBaiDang:", e);
-          return null; // fallback
+          return null;
         });
 
-        let backendList = [];
-        if (Array.isArray(data)) backendList = data;
-        else if (data?.content && Array.isArray(data.content))
-          backendList = data.content;
+        let backendRaw = [];
+        if (Array.isArray(data)) backendRaw = data;
+        else if (data?.content && Array.isArray(data.content)) backendRaw = data.content;
 
-        const normalizedBackend = backendList.map((it, i) =>
-          normalizeBackendItem(it, i)
+        const backendList = backendRaw.map(normalizeBackendItem);
+
+        // 3) Merge & khử trùng theo id (BE override nếu trùng)
+        const merged = mergeUniqueById(staticList, backendList);
+        const finalList = uniqueByLooseSignature(merged).filter(
+          (x) => normText(x.title) || normText(x.location) || priceToNumber(x.price) > 0
         );
-
-        // 3) Merge: dữ liệu cứng trước, rồi đến BE
-        const merged = [...staticList, ...normalizedBackend];
-
         if (mounted) setRooms(merged);
       } catch (e) {
         console.error(e);
         if (mounted) {
-          setRooms(AllProduct.map(normalizeStaticItem)); // chỉ dữ liệu cứng
+          setRooms(AllProduct.map(normalizeStaticItem)); // fallback chỉ dữ liệu cứng
           setErrMsg("Không tải được danh sách mới, đang hiển thị dữ liệu mẫu.");
         }
       } finally {
@@ -138,8 +242,9 @@ const Home = () => {
     }
 
     load();
-    return () => (mounted = false);
+    return () => { mounted = false; };
   }, []);
+
 
   // Filter theo từ khoá
   const filteredRooms = useMemo(() => {

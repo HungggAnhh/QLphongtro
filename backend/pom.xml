@@ -122,6 +122,7 @@
                     <compilerArgs>
                         <arg>--enable-preview</arg>
                     </compilerArgs>
+                    
                 </configuration>
             </plugin>
 

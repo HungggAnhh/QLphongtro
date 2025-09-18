@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import BASE_URL from "../../config";
+import { useNavigate } from "react-router-dom";
 import {
   Home,
   MapPin,
@@ -152,7 +153,8 @@ const ThemPhongTro = () => {
     email: "",
     trang_thai: "draft",
   });
-
+  const submittingRef = useRef(false);
+  const navigate = useNavigate();
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [images, setImages] = useState([]); // [{file, id, preview}]
   const [previewImages, setPreviewImages] = useState([]); // ["blob:/..."]
@@ -295,95 +297,101 @@ const ThemPhongTro = () => {
     setPreviewImages([]);
   };
 
-  // ====== SUBMIT (khớp DTO hiện tại) ======
-  const handleSubmit = async () => {
-    setIsLoading(true);
-    try {
-      const baiDangData = {
-        // DTO hiện tại dùng maPt (không phải maPhong)
-        maPt: (formData.ma_phong || "").trim(),
-        idNguoiDung: 1,
+// ====== SUBMIT (khớp DTO hiện tại) ======
+const handleSubmit = async (e) => {
+  e?.preventDefault();
 
-        tenPhong: (formData.ten_phong || "").trim(),
-        diaChi: (formData.dia_chi || "").trim(),
-        kichThuoc: (formData.kich_thuoc || "").trim(),
-        loaiPhong: formData.loai_phong || "Phòng đơn",
-        wcRieng: !!formData.wc_rieng,
-        moTa: (formData.mo_ta || "").trim(),
+  // ⛔ chặn submit lần 2 khi request chưa xong
+  if (submittingRef.current) return;
+  submittingRef.current = true;
 
-        // tiện nghi dạng chuỗi
-        tienNghi:
-          Array.isArray(selectedAmenities) && selectedAmenities.length
-            ? selectedAmenities.join(",")
-            : "",
+  setIsLoading(true);
+  try {
+    const baiDangData = {
+      // DTO hiện tại dùng maPt (không phải maPhong)
+      maPt: (formData.ma_phong || "").trim(),
+      idNguoiDung: 1,
 
-        giaTien: Number(formData.gia_tien || 0),
+      tenPhong: (formData.ten_phong || "").trim(),
+      diaChi: (formData.dia_chi || "").trim(),
+      kichThuoc: (formData.kich_thuoc || "").trim(),
+      loaiPhong: formData.loai_phong || "Phòng đơn",
+      wcRieng: !!formData.wc_rieng,
+      moTa: (formData.mo_ta || "").trim(),
 
-        // DTO hiện tại có "tenNguoiDang"
-        tenNguoiDang: (formData.ten_nguoi_lien_he || "").trim(),
-        soDienThoai: (formData.so_dien_thoai || "").trim(),
-        email: (formData.email || "").trim(),
-        trangThai: formData.trang_thai || "draft",
-      };
+      // tiện nghi dạng chuỗi
+      tienNghi:
+        Array.isArray(selectedAmenities) && selectedAmenities.length
+          ? selectedAmenities.join(",")
+          : "",
 
-      const formUpload = new FormData();
-      formUpload.append(
-        "data",
-        new Blob([JSON.stringify(baiDangData)], {
-          type: "application/json",
-        })
-      );
+      giaTien: Number(formData.gia_tien || 0),
 
-      images.forEach((image) => formUpload.append("files", image.file));
+      // DTO hiện tại có "tenNguoiDang"
+      tenNguoiDang: (formData.ten_nguoi_lien_he || "").trim(),
+      soDienThoai: (formData.so_dien_thoai || "").trim(),
+      email: (formData.email || "").trim(),
+      trangThai: formData.trang_thai || "draft",
+    };
 
-      const res = await fetch(`${BASE_URL}/api/bai-dang`, {
-        method: "POST",
-        body: formUpload,
-      });
+    const formUpload = new FormData();
+    formUpload.append(
+      "data",
+      new Blob([JSON.stringify(baiDangData)], { type: "application/json" })
+    );
+    (images || []).forEach((image) => {
+      if (image?.file) formUpload.append("files", image.file, image.file.name || "upload.jpg");
+    });
 
-      if (!res.ok) {
-        const err = await res.text().catch(() => "");
-        console.error("POST /api/bai-dang failed:", err, baiDangData);
-        throw new Error("Có lỗi xảy ra khi gửi dữ liệu.");
-      }
+    const res = await fetch(`${BASE_URL}/api/bai-dang`, {
+      method: "POST",
+      body: formUpload,
+    });
 
-      const result = await res.json();
-
-      // nếu BE trả danh sách ảnh
-      if (Array.isArray(result.hinhAnhs)) {
-        setPreviewImages(
-          result.hinhAnhs.map((img) => `${BASE_URL}/uploads/${img.tenFileAnh}`)
-        );
-      }
-
-      alert("Đăng bài thành công!");
-
-      // reset cơ bản (tuỳ chỉnh theo nhu cầu)
-      setFormData({
-        ma_phong: "",
-        ma_khu: "",
-        ten_phong: "",
-        dia_chi: "",
-        kich_thuoc: "",
-        loai_phong: "Phòng đơn",
-        wc_rieng: false,
-        mo_ta: "",
-        gia_tien: "",
-        ten_nguoi_lien_he: "",
-        so_dien_thoai: "",
-        email: "",
-        trang_thai: "draft",
-      });
-      setSelectedAmenities([]);
-      clearAllImages();
-      setCurrentStep(1);
-    } catch (e) {
-      console.error("Lỗi gửi bài đăng:", e);
-      alert(e.message || "Đã xảy ra lỗi.");
-    } finally {
-      setIsLoading(false);
+    if (!res.ok) {
+      const err = await res.text().catch(() => "");
+      console.error("POST /api/bai-dang failed:", err, baiDangData);
+      throw new Error(err || "Có lỗi xảy ra khi gửi dữ liệu.");
     }
-  };
+
+    const result = await res.json().catch(() => null);
+
+    if (Array.isArray(result?.hinhAnhs)) {
+      setPreviewImages(result.hinhAnhs.map((img) => `${BASE_URL}/uploads/${img.tenFileAnh}`));
+    }
+
+    alert("Đăng bài thành công!");
+
+    // reset form
+    setFormData({
+      ma_phong: "",
+      ma_khu: "",
+      ten_phong: "",
+      dia_chi: "",
+      kich_thuoc: "",
+      loai_phong: "Phòng đơn",
+      wc_rieng: false,
+      mo_ta: "",
+      gia_tien: "",
+      ten_nguoi_lien_he: "",
+      so_dien_thoai: "",
+      email: "",
+      trang_thai: "draft",
+    });
+    setSelectedAmenities([]);
+    clearAllImages();
+    setCurrentStep(1);
+
+    // ✅ Điều hướng về danh sách admin (không đụng đến state list => không bị nhân đôi)
+    navigate("/admin/phongtro", { replace: true, state: { flash: "created" } });
+  } catch (e) {
+    console.error("Lỗi gửi bài đăng:", e);
+    alert(e.message || "Đã xảy ra lỗi.");
+  } finally {
+    setIsLoading(false);
+    submittingRef.current = false;
+  }
+};
 
   // ====== STEP NAV ======
   const handleNextStep = () => {

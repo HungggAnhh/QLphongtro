@@ -1,5 +1,7 @@
-import axios from "axios";
-import BASE_URL from "../config";
+// src/data/Allproduct.js
+
+// ❗️KHÔNG gọi API ở file này nữa. Chỉ giữ dữ liệu demo cứng.
+// Việc fetch từ backend và merge sẽ làm ở Home.jsx.
 
 // ======= Ảnh local (cứng) =======
 import img1 from "../image/image1.jpg";
@@ -162,44 +164,4 @@ const defaultProducts = [
   },
 ];
 
-// ======= HÀM LẤY ALL PRODUCT =======
-let AllProduct = [...defaultProducts];
-
-try {
-  const res = await axios.get(`${BASE_URL}/api/bai-dang/all-product`, {
-    headers: { "ngrok-skip-browser-warning": "true", Accept: "application/json" },
-  });
-
-  const raw = Array.isArray(res.data) ? res.data : res.data?.content ?? [];
-
-  const backendData = raw.map((item) => {
-    const images = Array.isArray(item.images) ? item.images : [];
-    const thumbnail =
-      item.thumbnail ||
-      images[0] ||
-      (item.tenFileAnh ? `${BASE_URL}/uploads/${item.tenFileAnh}` : null);
-
-    const amenities = Array.isArray(item.amenities) ? item.amenities : [];
-    const contact = {
-      owner: item.contact?.owner ?? "Chủ trọ",
-      phone: item.contact?.phone ?? "0123 456 789",
-      email: item.contact?.email ?? "contact@example.com",
-      createdAt: item.contact?.createdAt ?? item.ngayDang ?? "",
-    };
-
-    return {
-      ...item,
-      thumbnail,
-      images: images.length ? images : (thumbnail ? [thumbnail] : []),
-      amenities,
-      contact,
-    };
-  });
-
-  AllProduct = [...defaultProducts, ...backendData];
-} catch (err) {
-  console.error("Lỗi tải dữ liệu AllProduct:", err);
-  AllProduct = defaultProducts;
-}
-
-export default AllProduct;
+export default defaultProducts;

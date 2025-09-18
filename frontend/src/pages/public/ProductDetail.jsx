@@ -15,6 +15,7 @@ import {
   FaUser, FaCalendarAlt, FaCheckCircle, FaHeart,
 } from "react-icons/fa";
 import { isAdminClientSide } from "../../utils/auth";
+import { mergePreferBackend } from "../../utils/unique";
 
 // ===== Helpers (function declaration để tránh TDZ) =====
 function isNumericId(v) {
@@ -46,7 +47,12 @@ const AMENITY_MAP = {
   "10": "Bãi đỗ xe",
   "12": "An ninh 24/7",
 };
-
+// Dedup theo id (giữ phần tử xuất hiện sau cùng)
+function uniqueById(arr) {
+  const m = new Map();
+  arr.forEach((x) => m.set(String(x?.id), x));
+  return Array.from(m.values());
+}
 const defaultAmenities = [
   { name: "Wifi miễn phí" },
   { name: "Chỗ đậu xe" },
@@ -113,7 +119,11 @@ export default function ProductDetail() {
       try {
         const data = await fetchAllBaiDang().catch(() => null);
         const backend = Array.isArray(data) ? data : data?.content ?? [];
-        if (!cancelled) setList([...AllProductStatic, ...backend]);
+       // ✅ Ưu tiên API, loại bỏ bài trùng ID
+       const merged = backend.length
+         ? mergePreferBackend(AllProductStatic, backend)
+      : AllProductStatic;
+    if (!cancelled) setList(merged);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -126,16 +136,35 @@ export default function ProductDetail() {
     () => list.find((p) => String(p.id) === String(id)),
     [list, id]
   );
-
+function uniqueImages(arr) {
+  const seen = new Set();
+  return (arr || [])
+    .map((u) => String(u || "").trim())
+    .filter(Boolean)
+    .filter((u) => {
+      let key = u.toLowerCase();
+      try {
+        const url = new URL(u, window.location.origin);
+        key = url.pathname.toLowerCase();
+      } catch {}
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
   // ảnh
-  const normImages = useMemo(() => {
-    if (Array.isArray(product?.images) && product.images.length) return product.images;
-    if (product?.thumbnail) return [product.thumbnail];
-    if (Array.isArray(product?.hinhAnhs) && product.hinhAnhs.length) {
-      return product.hinhAnhs.map((x) => x.url || `/uploads/${x.tenFileAnh}`);
-    }
-    return [];
-  }, [product]);
+const normImages = useMemo(() => {
+  let arr = [];
+  if (Array.isArray(product?.images) && product.images.length) {
+    arr = product.images;
+  } else if (product?.thumbnail) {
+    arr = [product.thumbnail];
+  } else if (Array.isArray(product?.hinhAnhs) && product.hinhAnhs.length) {
+    arr = product.hinhAnhs.map((x) => x.url || `/uploads/${x.tenFileAnh}`);
+  }
+  return uniqueImages(arr);
+}, [product]);
+
 
   // tiện nghi
   const normAmenities = useMemo(() => {

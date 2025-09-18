@@ -17,8 +17,8 @@ import {
 import axios from "axios";
 
 function PhongTro ()  {
-  const { phongTro, setPhongTro } = useApp();
-  //const [phongTro, setPhongTro] = useState([]);
+  // const { phongTro, setPhongTro } = useApp();
+  const [phongTro, setPhongTro] = useState([]);
   const [newPhong, setNewPhong] = useState({ maPt: "", maKhu: "", slToiDa: 1 });
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -47,7 +47,7 @@ useEffect(() => {
         data = [];
       }
 
-      setPhongTro(data);
+      setPhongTro(Array.isArray(data) ? data : []);
     })
     .catch((err) => console.error("Lỗi tải danh sách phòng:", err));
 }, []);
