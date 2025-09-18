@@ -94,8 +94,11 @@ const fetchKhachTro = async () => {
     console.error("Lỗi tải khách trọ:", error);
     setKhachTro([]); // fallback để UI không crash
   }
-};
-
+}; 
+const getAuthHeader = () => {
+  const token = localStorage.getItem("token");
+   return token ? { Authorization: `Bearer ${token}` } : {};
+ };
   // Fixed handleAddKhach function with proper async/await syntax
   const handleAddKhach = async () => {
     if (!newKhach.maKt || !newKhach.hoTen || !newKhach.maPt) {
@@ -104,14 +107,17 @@ const fetchKhachTro = async () => {
     }
 
     try {
-      const response = await axios.post(`${BASE_URL}/api/khachtro`, {
+      const response = await axios.post(`${BASE_URL}/api/khach-tro`, {
         maKt: newKhach.maKt,
         hoTen: newKhach.hoTen,
         cccd: newKhach.cccd,
         sdt: newKhach.sdt,
         gioiTinh: newKhach.gioiTinh,
-        maPt: newKhach.maPt,
-        // bổ sung nếu cần: ngaySinh, queQuan
+        maPt: newKhach.maPt,},{
+               headers: {
+       "Content-Type": "application/json",
+      ...getAuthHeader(),                                          // ✅ gửi JWT nếu có
+    },
       });
 
       if (response.status === 201) {
@@ -139,7 +145,9 @@ const fetchKhachTro = async () => {
 
     if (confirm(`Xoá khách ${khach.hoTen}?`)) {
       try {
-        await axios.delete(`${BASE_URL}/api/khach-tro/${maKt}`);
+         await axios.delete(`${BASE_URL}/api/khach-tro/${maKt}`, {
+       headers: { ...getAuthHeader() },                            // ✅ kèm JWT
+     });
         await fetchKhachTro();
         await fetchPhongTro();
 

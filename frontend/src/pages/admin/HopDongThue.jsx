@@ -29,9 +29,12 @@ function HopDongThue  () {
     maKt: "",
     ngayLap: "",
     tienCoc: 0,
-    trangThai: "Đang hiệu lực",
+    trangThai: "true",
   });
-
+const authHeader = () => {
+    const token = localStorage.getItem("token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
   useEffect(() => {
     axios
       .get(`${BASE_URL}/api/hop-dong-thue`)

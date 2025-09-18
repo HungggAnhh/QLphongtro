@@ -24,50 +24,7 @@ const FALLBACK_IMAGES = AllProduct
   .map((p) => p.thumbnail || (Array.isArray(p.images) ? p.images[0] : null))
   .filter(Boolean);
 
-// Chuẩn hoá 1 item từ BE thành cấu trúc giống item bên AllProduct
-// function normalizeBackendItem(item, idx = 0) {
-//   const id = String(item.id ?? item.maPt ?? `be-${idx}`);
-//   const title = item.title || item.tenPhong || "Phòng trọ";
-//   const location = item.location || item.diaChi || "";
-//   const area =
-//     item.area ||
-//     (item.kichThuoc ? `${item.kichThuoc}` : ""); // bạn đã render m² trong UI
-//   const price =
-//     item.price || (item.giaTien != null ? toVND(item.giaTien) : "");
-//   const description = item.description || item.moTa || "";
-//   const rating = item.rating ?? 4.5;
 
-//   // Ảnh
-//   let images = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
-//   let thumbnail = item.thumbnail || images[0];
-
-//   // Fallback ảnh cố định nếu thiếu
-//   if (!thumbnail) {
-//     const fb = FALLBACK_IMAGES.length
-//       ? FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length]
-//       : null;
-//     if (fb) {
-//       thumbnail = fb;
-//     }
-//   }
-//   if (!images.length && thumbnail) images = [thumbnail];
-
-//   return {
-//     id,
-//     title,
-//     location,
-//     area,
-//     price,
-//     description,
-//     rating,
-//     thumbnail,
-//     images,
-//     // giữ lại raw cho trang detail nếu cần
-//     _raw: item,
-//     amenities: Array.isArray(item.amenities) ? item.amenities : [],
-//     contact: item.contact || {},
-//   };
-// }
 const normalizeBackendItem = (it) => {
   // Ảnh: ưu tiên it.hinhAnhs -> /uploads/tenFileAnh
   const imgsFromRel = Array.isArray(it.hinhAnhs)
