@@ -1,4 +1,4 @@
-import React, {  useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import BASE_URL from "../../config";
 import { useApp } from "../../context/AppContext";
 import {
@@ -16,7 +16,7 @@ import {
 import axios from "axios";
 
 
-function KhachTro  ()  {
+function KhachTro() {
   const { khachTro, setKhachTro, phongTro, setPhongTro } = useApp();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoom, setFilterRoom] = useState("all");
@@ -36,35 +36,35 @@ function KhachTro  ()  {
     fetchKhachTro();
   }, []);
 
-//   const fetchPhongTro = async () => {
-//   try {
-//     const res = await axios.get(`${BASE_URL}/api/phong-tro`);
-//     console.log("Danh sách phòng:", res.data);
-//     setPhongTro(res.data);
-//   } catch (error) {
-//     console.error("Lỗi tải phòng trọ:", error);
-//   }
-// };
-const fetchPhongTro = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/api/phong-tro`);
-    console.log("API /phong-tro trả về:", res.data);
+  //   const fetchPhongTro = async () => {
+  //   try {
+  //     const res = await axios.get(`${BASE_URL}/api/phong-tro`);
+  //     console.log("Danh sách phòng:", res.data);
+  //     setPhongTro(res.data);
+  //   } catch (error) {
+  //     console.error("Lỗi tải phòng trọ:", error);
+  //   }
+  // };
+  const fetchPhongTro = async () => {
+    try {
+      const res = await axios.get(`${BASE_URL}/api/phong-tro`);
+      console.log("API /phong-tro trả về:", res.data);
 
-    let data = [];
-    if (Array.isArray(res.data)) {
-      data = res.data;
-    } else if (res.data.content) {
-      data = res.data.content;
-    } else if (res.data.data) {
-      data = res.data.data;
+      let data = [];
+      if (Array.isArray(res.data)) {
+        data = res.data;
+      } else if (res.data.content) {
+        data = res.data.content;
+      } else if (res.data.data) {
+        data = res.data.data;
+      }
+
+      setPhongTro(data);
+    } catch (error) {
+      console.error("Lỗi tải phòng trọ:", error);
+      setPhongTro([]); // fallback để tránh crash
     }
-
-    setPhongTro(data);
-  } catch (error) {
-    console.error("Lỗi tải phòng trọ:", error);
-    setPhongTro([]); // fallback để tránh crash
-  }
-};
+  };
 
 
   // const fetchKhachTro = async () => {
@@ -75,30 +75,30 @@ const fetchPhongTro = async () => {
   //     console.error("Lỗi tải khách trọ:", error);
   //   }
   // };
-const fetchKhachTro = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/api/khach-tro`);
-    console.log("API /khach-tro trả về:", res.data);
+  const fetchKhachTro = async () => {
+    try {
+      const res = await axios.get(`${BASE_URL}/api/khach-tro`);
+      console.log("API /khach-tro trả về:", res.data);
 
-    let data = [];
-    if (Array.isArray(res.data)) {
-      data = res.data;
-    } else if (res.data.content) {
-      data = res.data.content;
-    } else if (res.data.data) {
-      data = res.data.data;
+      let data = [];
+      if (Array.isArray(res.data)) {
+        data = res.data;
+      } else if (res.data.content) {
+        data = res.data.content;
+      } else if (res.data.data) {
+        data = res.data.data;
+      }
+
+      setKhachTro(data);
+    } catch (error) {
+      console.error("Lỗi tải khách trọ:", error);
+      setKhachTro([]); // fallback để UI không crash
     }
-
-    setKhachTro(data);
-  } catch (error) {
-    console.error("Lỗi tải khách trọ:", error);
-    setKhachTro([]); // fallback để UI không crash
-  }
-}; 
-const getAuthHeader = () => {
-  const token = localStorage.getItem("token");
-   return token ? { Authorization: `Bearer ${token}` } : {};
- };
+  };
+  const getAuthHeader = () => {
+    const token = localStorage.getItem("token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
   // Fixed handleAddKhach function with proper async/await syntax
   const handleAddKhach = async () => {
     if (!newKhach.maKt || !newKhach.hoTen || !newKhach.maPt) {
@@ -113,11 +113,12 @@ const getAuthHeader = () => {
         cccd: newKhach.cccd,
         sdt: newKhach.sdt,
         gioiTinh: newKhach.gioiTinh,
-        maPt: newKhach.maPt,},{
-               headers: {
-       "Content-Type": "application/json",
-      ...getAuthHeader(),                                          // ✅ gửi JWT nếu có
-    },
+        maPt: newKhach.maPt,
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeader(),  // ✅ gộp vào đây
+        }
       });
 
       if (response.status === 201) {
@@ -145,9 +146,9 @@ const getAuthHeader = () => {
 
     if (confirm(`Xoá khách ${khach.hoTen}?`)) {
       try {
-         await axios.delete(`${BASE_URL}/api/khach-tro/${maKt}`, {
-       headers: { ...getAuthHeader() },                            // ✅ kèm JWT
-     });
+        await axios.delete(`${BASE_URL}/api/khach-tro/${maKt}`, {
+          headers: { ...getAuthHeader() },                            // ✅ kèm JWT
+        });
         await fetchKhachTro();
         await fetchPhongTro();
 
@@ -156,10 +157,10 @@ const getAuthHeader = () => {
         const updatedPhongTro = phongTro.map((p) =>
           p.maPt === khach.maPt
             ? {
-                ...p,
-                soNguoi: p.soNguoi > 0 ? p.soNguoi - 1 : 0,
-                trangThai: p.soNguoi - 1 <= 0 ? "Trống" : p.trangThai,
-              }
+              ...p,
+              soNguoi: p.soNguoi > 0 ? p.soNguoi - 1 : 0,
+              trangThai: p.soNguoi - 1 <= 0 ? "Trống" : p.trangThai,
+            }
             : p
         );
         setPhongTro(updatedPhongTro);
@@ -186,7 +187,7 @@ const getAuthHeader = () => {
 
   const getAvailableRooms = () => {
     return phongTro.filter((p) => p.soLuongHienTai < p.slToiDa);
-};
+  };
 
 
   const filteredKhach = khachTro.filter((khach) => {
@@ -388,7 +389,7 @@ const getAuthHeader = () => {
                 <option value="">Chọn phòng</option>
                 {getAvailableRooms().map((p) => (
                   <option key={p.maPt} value={p.maPt}>
-                     {p.maPt} - {p.maKhu} ({p.soLuongHienTai}/{p.slToiDa})
+                    {p.maPt} - {p.maKhu} ({p.soLuongHienTai}/{p.slToiDa})
                   </option>
                 ))}
               </select>

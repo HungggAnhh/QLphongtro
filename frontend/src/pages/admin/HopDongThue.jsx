@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-function HopDongThue  () {
+function HopDongThue() {
   const { khachTro } = useApp();
   const [hopDongs, setHopDongs] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -31,24 +31,23 @@ function HopDongThue  () {
     tienCoc: 0,
     trangThai: "true",
   });
-const authHeader = () => {
+  const authHeader = () => {
     const token = localStorage.getItem("token");
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
   useEffect(() => {
     axios
-      .get(`${BASE_URL}/api/hop-dong-thue`)
+      .get(`${BASE_URL}/api/hop-dong-thue`, { headers: { ...authHeader() } })
       .then((res) => {
-        const formattedData = res.data.map((hd) => ({
+        const list = Array.isArray(res.data) ? res.data : res.data?.content ?? [];
+        const formatted = list.map((hd) => ({
           ...hd,
           trangThai: hd.trangThai ? "Đang hiệu lực" : "Kết thúc",
         }));
-        setHopDongs(formattedData);
+        setHopDongs(formatted);
       })
-
       .catch((err) => console.error("Lỗi khi tải hợp đồng:", err));
   }, []);
-
   const handleAdd = () => {
     if (!newHD.maHdt || !newHD.maKt || !newHD.ngayLap) {
       alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
@@ -61,17 +60,27 @@ const authHeader = () => {
       return;
     }
 
-    const newContract = {
-      ...newHD,
-      id: Date.now(),
-      ngayTao: new Date().toLocaleDateString("vi-VN"),
-      tienCoc: parseFloat(newHD.tienCoc),
+    // ✅ Gửi đúng DTO BE (trangThai là boolean)
+    const payload = {
+      maHdt: newHD.maHdt.trim(),
+      maKt: newHD.maKt.trim(),
+      ngayLap: newHD.ngayLap,                         // "YYYY-MM-DD"
+      tienCoc: Number(newHD.tienCoc || 0),
+      trangThai:
+        newHD.trangThai === true ||
+        String(newHD.trangThai).toLowerCase().includes("đang"),
     };
 
     axios
-      .post(`${BASE_URL}/api/hop-dong-thue`, newContract)
+      .post(`${BASE_URL}/api/hop-dong-thue`, payload, {
+        headers: { "Content-Type": "application/json", ...authHeader() },
+      })
       .then((res) => {
-        setHopDongs([...hopDongs, res.data]);
+        const hd = res.data || payload;
+        setHopDongs([
+          ...hopDongs,
+          { ...hd, trangThai: hd.trangThai ? "Đang hiệu lực" : "Kết thúc" },
+        ]);
         setNewHD({
           maHdt: "",
           maKt: "",
@@ -80,7 +89,10 @@ const authHeader = () => {
           trangThai: "Đang hiệu lực",
         });
       })
-      .catch((err) => console.error("Lỗi khi thêm hợp đồng:", err));
+      .catch((err) => {
+        console.error("Lỗi khi thêm hợp đồng:", err?.response?.data || err);
+        alert(err?.response?.data?.message || "Thêm hợp đồng thất bại (500).");
+      });
 
     setNewHD({
       maHdt: "",
@@ -94,7 +106,7 @@ const authHeader = () => {
   const ketThuc = (maHdt) => {
     if (confirm("Bạn có chắc chắn muốn kết thúc hợp đồng này?")) {
       axios
-        .put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, {
+        .put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, { trangThai: false }, { headers: { ...authHeader() } }, {
           trangThai: false,
         })
 
@@ -111,9 +123,9 @@ const authHeader = () => {
 
   const kichHoat = (maHdt) => {
     axios
-      .put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, {
-        trangThai: true,
-      })
+    axios.put(`${BASE_URL}/api/hop-dong-thue/${maHdt}`, { trangThai: true }, { headers: { ...authHeader() } }, {
+      trangThai: true,
+    })
 
       .then(() => {
         setHopDongs(
@@ -146,7 +158,7 @@ const authHeader = () => {
 
   const getKhachPhone = (maKt) => {
     const khach = khachTro.find((k) => k.maKt === maKt);
-    return khach ? khach.soDienThoai : "";
+    return khach?.sdt || khach?.soDienThoai || "";
   };
 
   const filteredHopDongs = hopDongs.filter((hd) => {
@@ -463,7 +475,7 @@ const authHeader = () => {
                       <div className="flex items-center justify-center gap-2">
                         <Calendar className="w-4 h-4 text-gray-400" />
                         <span className="text-sm">
-                          {new Date(hd.ngayLap).toLocaleDateString("vi-VN")}
+                          {hd.ngayLap ? new Date(hd.ngayLap).toLocaleDateString("vi-VN") : "-"}
                         </span>
                       </div>
                     </td>
